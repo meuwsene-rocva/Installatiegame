@@ -1,6 +1,10 @@
 # MonteurPro — Installatietechniek Simulatie (MBO Niveau 2–4)
 
-Interactieve monteur-simulatie op pure HTML5/CSS/JS-basis (geen externe afhankelijkheden of CDN's), speciaal ontwikkeld om te hosten via **GitHub Pages** en direct te embedden in **Canvas LMS**.
+Interactieve, stap-voor-stap begeleide monteur-simulatie op pure HTML5/CSS/JS-basis (geen externe afhankelijkheden of CDN's), speciaal ontwikkeld om te hosten via **GitHub Pages** en direct te embedden in **Canvas LMS**.
+
+Elke werkbon begeleidt studenten door **4 vaste stappen** met optionele leermeester-tips en eindigt met **3 interactieve praktijktests (proefdraaien)** op het geanimeerde installatieschema:
+- **Aanleg & Inregelen (`WB-01`, `WB-03`, `WB-05`):** 1. Monteren → 2. Inregelen → 3. Werking testen → 4. Opleveren
+- **Storing & Diagnose (`WB-02`, `WB-04`, `WB-06`):** 1. Meten → 2. Diagnose → 3. Herstellen → 4. Werking testen (eindcontrole)
 
 ## Vakgebieden & Praktijkklussen
 

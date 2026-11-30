@@ -4,42 +4,42 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MonteurPro — Installatietechniek Simulatie (MBO 2–4)</title>
-  <meta name="description" content="Interactieve monteur-simulatie voor MBO Installatietechniek (niveau 2–4): verwarming, warmtepomp, water, sanitair en riolering. Geschikt voor GitHub Pages en Canvas LMS." />
+  <meta name="description" content="Stap-voor-stap interactieve monteur-simulatie voor MBO Installatietechniek (niveau 2–4): monteren, inregelen, storing zoeken en live de werking testen. Geschikt voor GitHub Pages en Canvas LMS." />
   <style>
     :root {
-      --bg-page: #f1f4f8;
+      --bg-page: #eef2f6;
       --bg-surface: #ffffff;
-      --bg-subtle: #f7f9fc;
-      --bg-board: #edf2f7;
-      --border: #d5dde8;
-      --border-strong: #b6c3d4;
-      --ink: #162230;
-      --ink-muted: #4b5d73;
-      --ink-light: #6d7f94;
+      --bg-subtle: #f6f8fb;
+      --bg-board: #e9eff6;
+      --border: #d4dde8;
+      --border-strong: #b4c2d4;
+      --ink: #142230;
+      --ink-muted: #495b71;
+      --ink-light: #6a7d93;
 
-      --accent-heat: #c94726;
+      --accent-heat: #c84624;
       --accent-heat-bg: #fdf1ed;
-      --accent-heat-border: #f3c6b9;
+      --accent-heat-border: #f3c4b7;
 
-      --accent-water: #1565a8;
+      --accent-water: #1463a8;
       --accent-water-bg: #edf5fc;
-      --accent-water-border: #bad7f2;
+      --accent-water-border: #b6d5f2;
 
-      --accent-copper: #b86221;
-      --accent-brand: #1c3552;
-      --accent-brand-hover: #284b73;
+      --accent-copper: #b6601e;
+      --accent-brand: #183452;
+      --accent-brand-hover: #244a72;
 
-      --ok: #157a4c;
-      --ok-bg: #eaf7f0;
-      --ok-border: #a7dec1;
+      --ok: #14794b;
+      --ok-bg: #e9f7ef;
+      --ok-border: #a4dcc0;
 
-      --warn: #b4690e;
-      --warn-bg: #fef7ea;
-      --warn-border: #f2d299;
+      --warn: #b0650b;
+      --warn-bg: #fef7e9;
+      --warn-border: #f1cf91;
 
-      --err: #bf2626;
-      --err-bg: #fdeeee;
-      --err-border: #f2b8b8;
+      --err: #be2525;
+      --err-bg: #fdeded;
+      --err-border: #f1b5b5;
 
       --radius-sm: 6px;
       --radius-md: 10px;
@@ -69,16 +69,13 @@
       font-size: inherit;
     }
 
-    button {
-      cursor: pointer;
-    }
+    button { cursor: pointer; }
 
     button:focus-visible, input:focus-visible {
       outline: 2px solid var(--accent-water);
       outline-offset: 2px;
     }
 
-    /* Layout shell */
     .app-shell {
       max-width: 1280px;
       margin: 0 auto;
@@ -92,13 +89,13 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px 14px;
       background: var(--bg-surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
       padding: 10px 16px;
       box-shadow: var(--shadow-sm);
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .brand {
@@ -137,14 +134,14 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
     }
 
     .stat-chip {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 5px 10px;
+      padding: 4px 10px;
       border-radius: 999px;
       background: var(--bg-subtle);
       border: 1px solid var(--border);
@@ -172,7 +169,7 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      padding: 7px 13px;
+      padding: 8px 14px;
       border-radius: var(--radius-sm);
       border: 1px solid var(--border-strong);
       background: var(--bg-surface);
@@ -187,12 +184,10 @@
       border-color: var(--ink-muted);
     }
 
-    .btn:active:not(:disabled) {
-      transform: translateY(1px);
-    }
+    .btn:active:not(:disabled) { transform: translateY(1px); }
 
     .btn:disabled {
-      opacity: 0.48;
+      opacity: 0.45;
       cursor: not-allowed;
     }
 
@@ -214,8 +209,8 @@
     }
 
     .btn-success:hover:not(:disabled) {
-      background: #11663f;
-      border-color: #11663f;
+      background: #0f643d;
+      border-color: #0f643d;
     }
 
     .btn-sm {
@@ -236,12 +231,7 @@
     }
 
     /* Overview / Job Board */
-    .overview-intro {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
+    .overview-hero {
       background: var(--bg-surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
@@ -250,18 +240,75 @@
       box-shadow: var(--shadow-sm);
     }
 
-    .overview-intro h2 {
+    .overview-hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .overview-hero h2 {
       margin: 0 0 4px;
       font-size: 18px;
       font-weight: 700;
       letter-spacing: -0.02em;
     }
 
-    .overview-intro p {
+    .overview-hero p {
       margin: 0;
       color: var(--ink-muted);
       max-width: 68ch;
       font-size: 13.5px;
+    }
+
+    .how-steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid var(--bg-board);
+    }
+
+    @media (max-width: 760px) {
+      .how-steps { grid-template-columns: 1fr; }
+    }
+
+    .how-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+    }
+
+    .how-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: var(--accent-brand);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .how-step strong {
+      display: block;
+      font-size: 13px;
+      color: var(--ink);
+    }
+
+    .how-step span {
+      font-size: 12px;
+      color: var(--ink-muted);
+      line-height: 1.35;
     }
 
     .filter-row {
@@ -269,7 +316,7 @@
       flex-wrap: wrap;
       align-items: center;
       gap: 8px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .filter-pill {
@@ -307,10 +354,9 @@
       padding: 16px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 9px;
       box-shadow: var(--shadow-sm);
       transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
-      position: relative;
     }
 
     .job-card:hover {
@@ -321,12 +367,12 @@
 
     .job-card.completed {
       border-color: var(--ok-border);
-      background: linear-gradient(180deg, #ffffff 0%, #f8fdf9 100%);
+      background: linear-gradient(180deg, #ffffff 0%, #f7fdf9 100%);
     }
 
     .job-card-head {
       display: flex;
-      align-items: flex-start;
+      align-items: center;
       justify-content: space-between;
       gap: 8px;
     }
@@ -356,35 +402,11 @@
       border: 1px solid transparent;
     }
 
-    .badge-heat {
-      background: var(--accent-heat-bg);
-      color: var(--accent-heat);
-      border-color: var(--accent-heat-border);
-    }
-
-    .badge-water {
-      background: var(--accent-water-bg);
-      color: var(--accent-water);
-      border-color: var(--accent-water-border);
-    }
-
-    .badge-combi {
-      background: #f5f0ea;
-      color: #8a4a12;
-      border-color: #e4cbb3;
-    }
-
-    .badge-neutral {
-      background: var(--bg-subtle);
-      color: var(--ink-muted);
-      border-color: var(--border);
-    }
-
-    .badge-ok {
-      background: var(--ok-bg);
-      color: var(--ok);
-      border-color: var(--ok-border);
-    }
+    .badge-heat { background: var(--accent-heat-bg); color: var(--accent-heat); border-color: var(--accent-heat-border); }
+    .badge-water { background: var(--accent-water-bg); color: var(--accent-water); border-color: var(--accent-water-border); }
+    .badge-combi { background: #f5f0ea; color: #8a4a12; border-color: #e4cbb3; }
+    .badge-neutral { background: var(--bg-subtle); color: var(--ink-muted); border-color: var(--border); }
+    .badge-ok { background: var(--ok-bg); color: var(--ok); border-color: var(--ok-border); }
 
     .job-title {
       margin: 0;
@@ -399,6 +421,15 @@
       font-size: 13px;
       color: var(--ink-muted);
       flex: 1;
+    }
+
+    .job-flow-preview {
+      font-size: 11.5px;
+      color: var(--ink-light);
+      background: var(--bg-subtle);
+      border-radius: 6px;
+      padding: 5px 8px;
+      font-weight: 500;
     }
 
     .job-footer {
@@ -420,7 +451,7 @@
     .star-on { color: #d98a16; }
     .star-off { color: #cfd8e3; }
 
-    /* Workbench View */
+    /* Workbench Header & Stepper */
     .workbench-header {
       background: var(--bg-surface);
       border: 1px solid var(--border);
@@ -428,19 +459,6 @@
       padding: 12px 16px;
       margin-bottom: 12px;
       box-shadow: var(--shadow-sm);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .wb-title-block {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      min-width: 0;
-      flex: 1;
     }
 
     .wb-title-line {
@@ -448,6 +466,7 @@
       flex-wrap: wrap;
       align-items: center;
       gap: 8px;
+      margin-bottom: 6px;
     }
 
     .wb-title-line h2 {
@@ -458,7 +477,7 @@
     }
 
     .client-quote {
-      margin: 0;
+      margin: 0 0 12px;
       font-size: 13px;
       color: var(--ink-muted);
       background: var(--bg-subtle);
@@ -467,20 +486,160 @@
       border-radius: 0 6px 6px 0;
     }
 
+    /* 4-Step Progress Bar */
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    @media (max-width: 720px) {
+      .stepper { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .step-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--ink-light);
+      text-align: left;
+      transition: all 0.14s ease;
+    }
+
+    .step-pill.clickable { cursor: pointer; }
+    .step-pill.clickable:hover { border-color: var(--border-strong); background: #fff; }
+
+    .step-pill.done {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: #0f5635;
+    }
+
+    .step-pill.active {
+      background: #edf4fc;
+      border-color: var(--accent-water);
+      color: var(--ink);
+      box-shadow: 0 0 0 2px rgba(20, 99, 168, 0.12);
+    }
+
+    .step-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+      background: #dce4ee;
+      color: var(--ink-muted);
+    }
+
+    .step-pill.active .step-dot {
+      background: var(--accent-water);
+      color: #fff;
+    }
+
+    .step-pill.done .step-dot {
+      background: var(--ok);
+      color: #fff;
+    }
+
+    .step-meta {
+      min-width: 0;
+    }
+
+    .step-kicker {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      opacity: 0.78;
+      line-height: 1.1;
+    }
+
+    .step-name {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Coach Banner */
+    .coach-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #f0f6fc;
+      border: 1px solid #b9d4ee;
+      border-left: 4px solid var(--accent-water);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      margin-bottom: 12px;
+    }
+
+    .coach-bar.test-mode {
+      background: #edf9f2;
+      border-color: #a6dcbf;
+      border-left-color: var(--ok);
+    }
+
+    .coach-text {
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .coach-label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent-water);
+      margin-bottom: 2px;
+    }
+
+    .coach-bar.test-mode .coach-label { color: var(--ok); }
+
+    .coach-msg {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .coach-hint-box {
+      width: 100%;
+      margin-top: 6px;
+      padding: 8px 10px;
+      background: #fff;
+      border: 1px solid #c9dff2;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+
+    /* Workbench Grid */
     .workbench-grid {
       display: grid;
-      grid-template-columns: minmax(0, 1.48fr) minmax(300px, 1fr);
+      grid-template-columns: minmax(0, 1.44fr) minmax(320px, 1fr);
       gap: 14px;
       align-items: start;
     }
 
     @media (max-width: 920px) {
-      .workbench-grid {
-        grid-template-columns: 1fr;
-      }
+      .workbench-grid { grid-template-columns: 1fr; }
     }
 
-    /* Schematic panel */
     .panel {
       background: var(--bg-surface);
       border: 1px solid var(--border);
@@ -507,6 +666,8 @@
       color: var(--ink);
     }
 
+    .panel-body { padding: 14px; }
+
     .legend {
       display: flex;
       flex-wrap: wrap;
@@ -531,7 +692,6 @@
     .schematic-wrap {
       padding: 12px;
       background: #f9fbfd;
-      position: relative;
     }
 
     .schematic-svg {
@@ -540,96 +700,179 @@
       display: block;
       border-radius: var(--radius-md);
       background: #ffffff;
-      border: 1px solid #e1e8f0;
+      border: 1px solid #dfe7f0;
       user-select: none;
     }
 
+    /* Live Telemetry Strip under Schematic */
+    .telemetry-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding: 10px 12px;
+      background: var(--bg-subtle);
+      border-top: 1px solid var(--border);
+    }
+
+    .tele-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 6px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .tele-card.t-ok { border-color: var(--ok-border); background: var(--ok-bg); }
+    .tele-card.t-warn { border-color: var(--warn-border); background: var(--warn-bg); }
+    .tele-card.t-err { border-color: var(--err-border); background: var(--err-bg); }
+
+    .tele-label {
+      font-size: 10.5px;
+      color: var(--ink-muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .tele-val {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .tele-card.t-ok .tele-val { color: var(--ok); }
+    .tele-card.t-warn .tele-val { color: var(--warn); }
+    .tele-card.t-err .tele-val { color: var(--err); }
+
     /* SVG interactive styles */
-    .slot-group { cursor: pointer; transition: opacity 0.15s; }
-    .slot-group:hover .slot-box { stroke: #1565a8; stroke-width: 2.5; }
+    .slot-group { cursor: pointer; }
+    .slot-group:hover .slot-box { stroke: var(--accent-water); stroke-width: 2.5; }
     .slot-box { transition: fill 0.15s, stroke 0.15s, stroke-width 0.15s; }
-    .slot-box.highlight-target {
-      stroke: #c94726;
-      stroke-width: 2.6;
-      stroke-dasharray: 5 3;
-      fill: #fff7f4;
+    .slot-box.focused-slot {
+      stroke: var(--accent-heat);
+      stroke-width: 2.8;
+      stroke-dasharray: 6 3;
+      fill: #fff6f2;
     }
     .slot-box.filled {
-      fill: #eef5fc;
-      stroke: #1c3552;
+      fill: #edf5fc;
+      stroke: var(--accent-brand);
       stroke-width: 2;
       stroke-dasharray: none;
     }
+    .slot-box.filled.focused-slot {
+      stroke: var(--accent-heat);
+      stroke-width: 2.6;
+    }
     .slot-box.state-ok {
       fill: #e8f8ef;
-      stroke: #157a4c;
-      stroke-width: 2.5;
+      stroke: var(--ok);
+      stroke-width: 2.4;
       stroke-dasharray: none;
     }
     .slot-box.state-err {
       fill: #fdeeee;
-      stroke: #bf2626;
+      stroke: var(--err);
       stroke-width: 2.5;
       stroke-dasharray: none;
     }
 
     .probe-node { cursor: pointer; }
-    .probe-node:hover .probe-ring { stroke-width: 3; transform-box: fill-box; transform-origin: center; }
     .probe-pulse {
       animation: probePulse 2.1s infinite ease-out;
       transform-box: fill-box;
       transform-origin: center;
     }
     @keyframes probePulse {
-      0% { opacity: 0.7; transform: scale(1); }
+      0% { opacity: 0.75; transform: scale(1); }
       70% { opacity: 0; transform: scale(1.75); }
       100% { opacity: 0; transform: scale(1.75); }
     }
 
     .flow-anim {
       stroke-dasharray: 10 10;
-      animation: pipeFlow 1.1s linear infinite;
+      animation: pipeFlow 0.9s linear infinite;
     }
     .flow-anim-rev {
       stroke-dasharray: 10 10;
-      animation: pipeFlowRev 1.1s linear infinite;
+      animation: pipeFlowRev 0.9s linear infinite;
     }
-    @keyframes pipeFlow {
-      to { stroke-dashoffset: -20; }
+    @keyframes pipeFlow { to { stroke-dashoffset: -20; } }
+    @keyframes pipeFlowRev { to { stroke-dashoffset: 20; } }
+
+    .bubble-anim {
+      animation: bubbleRise 1.6s ease-in infinite;
     }
-    @keyframes pipeFlowRev {
-      to { stroke-dashoffset: 20; }
+    @keyframes bubbleRise {
+      0% { transform: translateY(8px); opacity: 0; }
+      30% { opacity: 1; }
+      100% { transform: translateY(-16px); opacity: 0; }
     }
 
-    .schematic-caption {
-      padding: 8px 14px 12px;
-      font-size: 12px;
-      color: var(--ink-muted);
-      border-top: 1px solid #eef2f6;
+    /* Slot selector tabs in Step 1 */
+    .slot-tabs {
       display: flex;
       flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .slot-tab {
+      display: inline-flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      background: var(--bg-surface);
+      gap: 5px;
+      padding: 5px 9px;
+      border-radius: 6px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-subtle);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-muted);
     }
 
-    /* Right panel sections */
-    .side-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
+    .slot-tab.active {
+      border-color: var(--accent-heat);
+      background: var(--accent-heat-bg);
+      color: var(--accent-heat);
     }
 
-    .panel-body {
-      padding: 14px;
+    .slot-tab.filled {
+      border-color: var(--accent-water-border);
+      background: var(--accent-water-bg);
+      color: var(--accent-water);
     }
+
+    .slot-tab.ok {
+      border-color: var(--ok-border);
+      background: var(--ok-bg);
+      color: var(--ok);
+    }
+
+    .slot-tab.err {
+      border-color: var(--err-border);
+      background: var(--err-bg);
+      color: var(--err);
+    }
+
+    .active-slot-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 9px 11px;
+      margin-bottom: 10px;
+      font-size: 12.5px;
+    }
+
+    .active-slot-card strong { color: var(--ink); }
 
     /* Component tray */
     .part-list {
       display: grid;
       grid-template-columns: 1fr;
-      gap: 8px;
+      gap: 7px;
     }
 
     .part-item {
@@ -650,38 +893,26 @@
       background: var(--bg-subtle);
     }
 
-    .part-item.selected {
-      border-color: var(--accent-heat);
-      background: var(--accent-heat-bg);
-      box-shadow: 0 0 0 2px rgba(201, 71, 38, 0.15);
-    }
-
     .part-item.placed {
-      opacity: 0.55;
       background: var(--bg-subtle);
       border-style: dashed;
+      opacity: 0.68;
     }
 
-    .part-meta {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
+    .part-item.placed-here {
+      border-style: solid;
+      border-color: var(--accent-water);
+      background: var(--accent-water-bg);
+      opacity: 1;
     }
 
-    .part-name {
-      font-weight: 700;
-      font-size: 13px;
-      color: var(--ink);
-    }
-
-    .part-sub {
-      font-size: 11.5px;
-      color: var(--ink-muted);
-    }
+    .part-meta { display: flex; flex-direction: column; gap: 1px; }
+    .part-name { font-weight: 700; font-size: 13px; color: var(--ink); }
+    .part-sub { font-size: 11.5px; color: var(--ink-muted); }
 
     .part-tag {
       font-family: var(--font-mono);
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
       padding: 2px 6px;
       border-radius: 4px;
@@ -695,8 +926,7 @@
       background: var(--bg-subtle);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
-      padding: 11px 12px;
-      margin-top: 10px;
+      padding: 12px 13px;
     }
 
     .control-head {
@@ -707,20 +937,16 @@
       margin-bottom: 6px;
     }
 
-    .control-label {
-      font-size: 12.5px;
-      font-weight: 700;
-      color: var(--ink);
-    }
+    .control-label { font-size: 13px; font-weight: 700; color: var(--ink); }
 
     .control-val {
       font-family: var(--font-mono);
-      font-size: 13px;
+      font-size: 13.5px;
       font-weight: 700;
       color: var(--accent-brand);
       background: #fff;
       border: 1px solid var(--border);
-      padding: 2px 8px;
+      padding: 2px 9px;
       border-radius: 5px;
       font-variant-numeric: tabular-nums;
     }
@@ -746,19 +972,8 @@
       text-align: center;
     }
 
-    .meter-card .m-label {
-      font-size: 11px;
-      color: var(--ink-muted);
-      display: block;
-    }
-
-    .meter-card .m-val {
-      font-family: var(--font-mono);
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--ink);
-    }
-
+    .meter-card .m-label { font-size: 11px; color: var(--ink-muted); display: block; }
+    .meter-card .m-val { font-family: var(--font-mono); font-size: 14px; font-weight: 700; color: var(--ink); }
     .meter-card.m-ok { border-color: var(--ok-border); background: var(--ok-bg); }
     .meter-card.m-ok .m-val { color: var(--ok); }
     .meter-card.m-warn { border-color: var(--warn-border); background: var(--warn-bg); }
@@ -766,7 +981,7 @@
     .meter-card.m-err { border-color: var(--err-border); background: var(--err-bg); }
     .meter-card.m-err .m-val { color: var(--err); }
 
-    /* Toolbox for Diagnose cases */
+    /* Toolbox & Probe Inspector */
     .tool-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -777,8 +992,8 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 4px;
-      padding: 9px 6px;
+      gap: 3px;
+      padding: 8px 6px;
       border-radius: var(--radius-md);
       border: 1.5px solid var(--border);
       background: var(--bg-surface);
@@ -787,32 +1002,72 @@
       font-weight: 600;
       text-align: center;
       transition: all 0.14s ease;
+      position: relative;
     }
 
-    .tool-btn:hover {
-      border-color: var(--accent-water);
-      background: var(--bg-subtle);
-    }
-
+    .tool-btn:hover { border-color: var(--accent-water); background: var(--bg-subtle); }
     .tool-btn.active {
       border-color: var(--accent-water);
       background: var(--accent-water-bg);
       color: var(--accent-water);
-      box-shadow: 0 0 0 2px rgba(21, 101, 168, 0.15);
+      box-shadow: 0 0 0 2px rgba(20, 99, 168, 0.14);
+    }
+    .tool-btn.checked::after {
+      content: '✓';
+      position: absolute;
+      top: 4px;
+      right: 6px;
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--ok);
     }
 
-    .tool-icon {
-      font-size: 18px;
-      line-height: 1;
+    .tool-icon { font-size: 17px; line-height: 1; }
+
+    .probe-inspector {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+
+    .probe-inspector-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .probe-inspector-title {
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--ink);
+    }
+
+    .probe-reading-box {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: #fff;
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+    }
+
+    .probe-reading-box.alert {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: #6b3d06;
     }
 
     .log-list {
       display: flex;
       flex-direction: column;
       gap: 6px;
-      max-height: 210px;
+      max-height: 200px;
       overflow-y: auto;
-      margin-top: 10px;
+      margin-top: 8px;
     }
 
     .log-empty {
@@ -829,7 +1084,7 @@
       border-radius: var(--radius-sm);
       border: 1px solid var(--border);
       background: var(--bg-subtle);
-      font-size: 12.5px;
+      font-size: 12px;
     }
 
     .log-entry.alert {
@@ -842,18 +1097,33 @@
       justify-content: space-between;
       gap: 8px;
       font-weight: 700;
-      font-size: 12px;
+      font-size: 11.5px;
       margin-bottom: 2px;
     }
 
     .log-tool {
       font-family: var(--font-mono);
-      font-size: 11px;
+      font-size: 10.5px;
       color: var(--ink-muted);
       font-weight: 600;
     }
 
-    /* Diagnose options */
+    /* Findings recap box in Step 2 */
+    .findings-recap {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      border-radius: var(--radius-md);
+      padding: 9px 11px;
+      margin-bottom: 12px;
+      font-size: 12px;
+      color: #663a06;
+    }
+
+    .findings-recap strong { display: block; margin-bottom: 4px; font-size: 12px; }
+    .findings-recap ul { margin: 0; padding-left: 16px; }
+    .findings-recap li { margin-bottom: 3px; }
+
+    /* Option Cards (Diagnose / Repair) */
     .option-list {
       display: flex;
       flex-direction: column;
@@ -865,7 +1135,7 @@
       display: flex;
       align-items: flex-start;
       gap: 9px;
-      padding: 8px 10px;
+      padding: 9px 11px;
       border: 1.5px solid var(--border);
       border-radius: var(--radius-sm);
       background: var(--bg-surface);
@@ -875,15 +1145,8 @@
       text-align: left;
     }
 
-    .option-card:hover {
-      border-color: var(--border-strong);
-      background: var(--bg-subtle);
-    }
-
-    .option-card.selected {
-      border-color: var(--accent-brand);
-      background: #eef4fa;
-    }
+    .option-card:hover { border-color: var(--border-strong); background: var(--bg-subtle); }
+    .option-card.selected { border-color: var(--accent-brand); background: #edf4fb; }
 
     .option-marker {
       width: 18px;
@@ -901,13 +1164,8 @@
     }
 
     .option-card.radio .option-marker { border-radius: 999px; }
+    .option-card.selected .option-marker { background: var(--accent-brand); border-color: var(--accent-brand); }
 
-    .option-card.selected .option-marker {
-      background: var(--accent-brand);
-      border-color: var(--accent-brand);
-    }
-
-    /* Step ordering */
     .order-badge {
       min-width: 22px;
       height: 22px;
@@ -923,10 +1181,91 @@
       color: var(--ink-muted);
     }
 
-    .option-card.selected .order-badge {
-      background: var(--accent-brand);
-      border-color: var(--accent-brand);
+    .option-card.selected .order-badge { background: var(--accent-brand); border-color: var(--accent-brand); color: #fff; }
+
+    /* Live Operational Test Cards */
+    .test-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .test-card {
+      width: 100%;
+      text-align: left;
+      padding: 11px 12px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border);
+      background: var(--bg-surface);
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .test-card:hover {
+      border-color: var(--accent-water);
+      background: var(--bg-subtle);
+    }
+
+    .test-card.running {
+      border-color: var(--accent-water);
+      background: var(--accent-water-bg);
+      box-shadow: 0 0 0 2px rgba(20, 99, 168, 0.14);
+    }
+
+    .test-card.tested {
+      border-color: var(--ok-border);
+      background: #f4fbf7;
+    }
+
+    .test-card.running.tested {
+      border-color: var(--ok);
+      background: var(--ok-bg);
+      box-shadow: 0 0 0 2px rgba(20, 121, 75, 0.15);
+    }
+
+    .test-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .test-card-title {
+      font-weight: 700;
+      font-size: 13.5px;
+      color: var(--ink);
+    }
+
+    .test-status {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--bg-board);
+      color: var(--ink-muted);
+      flex-shrink: 0;
+    }
+
+    .test-card.tested .test-status {
+      background: var(--ok);
       color: #fff;
+    }
+
+    .test-card-desc {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .test-result-box {
+      margin-top: 4px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: #ffffff;
+      border: 1px solid var(--ok-border);
+      font-size: 12.5px;
+      color: #0e4f31;
     }
 
     /* Feedback banner */
@@ -938,37 +1277,13 @@
       margin-top: 12px;
     }
 
-    .feedback-box.ok {
-      background: var(--ok-bg);
-      border-color: var(--ok-border);
-      color: #0e4f31;
-    }
+    .feedback-box.ok { background: var(--ok-bg); border-color: var(--ok-border); color: #0e4f31; }
+    .feedback-box.err { background: var(--err-bg); border-color: var(--err-border); color: #7c1818; }
+    .feedback-box.warn { background: var(--warn-bg); border-color: var(--warn-border); color: #6b3d06; }
 
-    .feedback-box.err {
-      background: var(--err-bg);
-      border-color: var(--err-border);
-      color: #7c1818;
-    }
-
-    .feedback-box.warn {
-      background: var(--warn-bg);
-      border-color: var(--warn-border);
-      color: #6b3d06;
-    }
-
-    .feedback-box h4 {
-      margin: 0 0 6px;
-      font-size: 14px;
-    }
-
-    .feedback-box ul {
-      margin: 6px 0 0;
-      padding-left: 18px;
-    }
-
-    .feedback-box li {
-      margin-bottom: 4px;
-    }
+    .feedback-box h4 { margin: 0 0 6px; font-size: 14px; }
+    .feedback-box ul { margin: 6px 0 0; padding-left: 18px; }
+    .feedback-box li { margin-bottom: 4px; }
 
     .action-bar {
       display: flex;
@@ -982,12 +1297,6 @@
       min-width: 170px;
     }
 
-    .section-divider {
-      border: 0;
-      border-top: 1px solid var(--border);
-      margin: 12px 0;
-    }
-
     .subhead {
       font-size: 12px;
       font-weight: 700;
@@ -997,7 +1306,7 @@
       margin: 0 0 6px;
     }
 
-    /* Modal */
+    /* Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -1009,9 +1318,7 @@
       z-index: 100;
     }
 
-    .modal-backdrop.open {
-      display: flex;
-    }
+    .modal-backdrop.open { display: flex; }
 
     .modal {
       background: var(--bg-surface);
@@ -1035,14 +1342,8 @@
       top: 0;
     }
 
-    .modal-head h3 {
-      margin: 0;
-      font-size: 16px;
-    }
-
-    .modal-body {
-      padding: 16px 18px 20px;
-    }
+    .modal-head h3 { margin: 0; font-size: 16px; }
+    .modal-body { padding: 16px 18px 20px; }
 
     .norm-grid {
       display: grid;
@@ -1057,19 +1358,8 @@
       background: var(--bg-subtle);
     }
 
-    .norm-card h4 {
-      margin: 0 0 6px;
-      font-size: 13.5px;
-      color: var(--ink);
-    }
-
-    .norm-card ul {
-      margin: 0;
-      padding-left: 16px;
-      font-size: 12.5px;
-      color: var(--ink-muted);
-    }
-
+    .norm-card h4 { margin: 0 0 6px; font-size: 13.5px; color: var(--ink); }
+    .norm-card ul { margin: 0; padding-left: 16px; font-size: 12.5px; color: var(--ink-muted); }
     .norm-card li { margin-bottom: 4px; }
 
     .cert-card {
@@ -1099,9 +1389,7 @@
     }
 
     @media (max-width: 560px) {
-      .input-row { grid-template-columns: 1fr; }
-      .jobs-grid { grid-template-columns: 1fr; }
-      .meter-grid { grid-template-columns: 1fr; }
+      .input-row, .jobs-grid, .meter-grid, .telemetry-strip { grid-template-columns: 1fr; }
     }
 
     .field label {
@@ -1139,11 +1427,7 @@
       z-index: 200;
     }
 
-    .toast.show {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
+    .toast.show { opacity: 1; transform: translateY(0); }
     .hidden { display: none !important; }
   </style>
 </head>
@@ -1159,7 +1443,7 @@
         </div>
         <div>
           <h1 class="brand-title">MonteurPro</h1>
-          <div class="brand-sub">MBO Installatietechniek • Niveau 2–4</div>
+          <div class="brand-sub">MBO Installatietechniek • Stap-voor-stap Simulatie</div>
         </div>
       </div>
 
@@ -1179,15 +1463,39 @@
 
     <!-- OVERVIEW VIEW -->
     <main id="viewOverview">
-      <section class="overview-intro">
-        <div>
-          <h2>Werkbonnenbord — Praktijksimulatie</h2>
-          <p>
-            Ga aan de slag als installatiemonteur voor <strong>Verwarming &amp; Klimaat</strong> en <strong>Water, Sanitair &amp; Riolering</strong>.
-            Sluit installaties aan volgens de normen, regel systemen hydraulisch in, of spoor storingen op met je meetgereedschap.
-          </p>
+      <section class="overview-hero">
+        <div class="overview-hero-top">
+          <div>
+            <h2>Werkbonnenbord — Praktijksimulatie</h2>
+            <p>
+              Werk als installatiemonteur stap voor stap door 6 praktijkopdrachten uit <strong>Verwarming &amp; Klimaat</strong> en <strong>Water, Sanitair &amp; Riolering</strong>. Elke klus eindigt met live proefdraaien op de werkende installatie.
+            </p>
+          </div>
+          <button class="btn btn-primary" type="button" onclick="startNextUnfinished()">Start volgende klus →</button>
         </div>
-        <button class="btn btn-primary" type="button" onclick="startNextUnfinished()">Start volgende klus →</button>
+        <div class="how-steps">
+          <div class="how-step">
+            <span class="how-num">1</span>
+            <div>
+              <strong>Kies een werkbon</strong>
+              <span>Aanleg (monteren &amp; inregelen) of Storing zoeken (meten &amp; herstellen).</span>
+            </div>
+          </div>
+          <div class="how-step">
+            <span class="how-num">2</span>
+            <div>
+              <strong>Volg de 4 monteurstappen</strong>
+              <span>De blauwe stap-balk begeleidt je één taak tegelijk — met optionele leermeester-tips.</span>
+            </div>
+          </div>
+          <div class="how-step">
+            <span class="how-num">3</span>
+            <div>
+              <strong>Test de werkende installatie</strong>
+              <span>Draai proef met echte bedieningsknoppen (opstoken, kraan openen, spoelen) en bekijk het resultaat live!</span>
+            </div>
+          </div>
+        </div>
       </section>
 
       <div class="filter-row" role="tablist" aria-label="Filter klussen">
@@ -1204,20 +1512,21 @@
     <!-- WORKBENCH VIEW -->
     <main id="viewWorkbench" class="hidden">
       <section class="workbench-header" id="wbHeader"></section>
+      <section class="coach-bar" id="coachBar"></section>
 
       <section class="workbench-grid">
-        <!-- Left: Interactive Technical Schematic -->
+        <!-- Left: Interactive Technical Schematic + Live Telemetry -->
         <div class="panel">
           <div class="panel-head">
             <h3 id="schematicTitle">Technisch Installatieschema</h3>
             <div class="legend" id="schematicLegend"></div>
           </div>
           <div class="schematic-wrap" id="schematicContainer"></div>
-          <div class="schematic-caption" id="schematicCaption"></div>
+          <div class="telemetry-strip" id="telemetryStrip"></div>
         </div>
 
-        <!-- Right: Interactive Controls / Toolbox -->
-        <div class="side-stack" id="sidePanel"></div>
+        <!-- Right: Focused Step Panel -->
+        <div id="sidePanel"></div>
       </section>
     </main>
   </div>
@@ -1309,7 +1618,7 @@
 
   <script>
     // =========================================================================
-    // DATA MODEL: 6 PRAKTIJKKLUSSEN (MBO INSTALLATIETECHNIEK NIVEAU 2-4)
+    // DATA MODEL: 6 PRAKTIJKKLUSSEN MET 4-STAPPEN WORKFLOW & LIVE PROEFDRAAIEN
     // =========================================================================
     const JOBS = [
       {
@@ -1322,19 +1631,19 @@
         modeLabel: 'Aanleg & Test',
         level: 'MBO 2',
         client: 'Fam. De Vries — Tussenwoning (zolder)',
-        quote: '“We hebben een nieuwe HR-combiketel hangen. Kun jij alle veiligheidsappendages op de juiste leidingen aansluiten en het systeem op werkdruk zetten?”',
-        summary: 'Plaats 5 essentiële CV- en tapwatercomponenten op het leidingschema en vul de installatie af tot de juiste werkdruk.',
+        quote: '“We hebben een nieuwe HR-combiketel hangen. Sluit stap voor stap alle veiligheidsappendages aan, zet het systeem op druk en test daarna of verwarming en warm water veilig werken.”',
+        summary: 'Plaats 5 CV- en tapwatercomponenten op het schema, vul de CV op druk en test daarna verwarming, tapwater en ontluchting live.',
         legend: [
           { color: '#d43d2a', label: 'CV-aanvoer / Warm water' },
           { color: '#1b6db0', label: 'CV-retour / Koud water' },
           { color: '#586675', label: 'Afvoer / Condens' }
         ],
         slots: [
-          { id: 'slotA', label: 'A', x: 520, y: 270, w: 124, h: 42, hint: 'CV-retour (laagste temp.)', expected: 'expansievat' },
-          { id: 'slotB', label: 'B', x: 96, y: 50, w: 128, h: 42, hint: 'Hoogste punt aanvoer', expected: 'ontluchter' },
-          { id: 'slotC', label: 'C', x: 248, y: 170, w: 126, h: 42, hint: 'CV-aanvoer nabij ketel', expected: 'overstort3' },
-          { id: 'slotD', label: 'D', x: 405, y: 186, w: 132, h: 42, hint: 'Koudwater naar ketel', expected: 'inlaatcombi' },
-          { id: 'slotE', label: 'E', x: 356, y: 318, w: 124, h: 42, hint: 'CV-retour (bereikbaar)', expected: 'vulkraan' }
+          { id: 'slotA', label: 'A', x: 520, y: 270, w: 124, h: 42, hint: 'CV-retour (laagste temp.)', tip: 'Welk onderdeel vangt wateruitzetting op en hoort op het koelste deel (de retour)?', expected: 'expansievat' },
+          { id: 'slotB', label: 'B', x: 96, y: 50, w: 128, h: 42, hint: 'Hoogste punt aanvoer', tip: 'Lucht stijgt omhoog in een CV-installatie. Wat plaats je op het allerhoogste punt?', expected: 'ontluchter' },
+          { id: 'slotC', label: 'C', x: 248, y: 170, w: 126, h: 42, hint: 'CV-aanvoer nabij ketel', tip: 'Een CV-circuit mag nooit boven 3 bar komen. Let op: kies de juiste drukwaarde!', expected: 'overstort3' },
+          { id: 'slotD', label: 'D', x: 405, y: 186, w: 132, h: 42, hint: 'Koudwater naar ketel', tip: 'Voor warmwatertoestellen is op de koudwaterleiding een 8 bar beveiliging + keerklep verplicht.', expected: 'inlaatcombi' },
+          { id: 'slotE', label: 'E', x: 356, y: 318, w: 124, h: 42, hint: 'CV-retour (bereikbaar)', tip: 'Waarmee vul en tap je het CV-circuit op een goed bereikbare plek?', expected: 'vulkraan' }
         ],
         parts: [
           { id: 'expansievat', name: 'Expansievat 18L', sub: 'Voordruk 1,0 bar (CV-expansie)', tag: 'CV' },
@@ -1342,14 +1651,15 @@
           { id: 'overstort3', name: 'Overstortventiel 3 bar', sub: 'Overdrukbeveiliging CV-circuit', tag: '3 BAR' },
           { id: 'inlaatcombi', name: 'Inlaatcombinatie 8 bar', sub: 'Afsluiter + keerklep + 8 bar overstort', tag: 'KW' },
           { id: 'vulkraan', name: 'Vul- en aftapkraan', sub: 'Vullen en aftappen CV-installatie', tag: 'CV' },
-          { id: 'overstort8_fake', name: 'Overstortventiel 8 bar', sub: 'Losse overdrukbeveiliging 8 bar', tag: '8 BAR' }
+          { id: 'overstort8_fake', name: 'Overstortventiel 8 bar', sub: 'Losse overdrukbeveiliging 8 bar', tag: 'INSTINKER?' }
         ],
         slider: {
           id: 'cvPressure',
           label: 'CV-installatie vullen (werkdruk koud)',
           min: 0.4, max: 3.1, step: 0.1, initial: 0.8, unit: 'bar',
           minOk: 1.5, maxOk: 2.0,
-          help: 'Vul de koude CV-installatie bij tot een veilige werkdruk.'
+          help: 'Draai virtueel de vulkraan open met de schuifregelaar tot een veilige koude werkdruk.',
+          stepHint: 'Een koude CV-installatie in een woning vul je altijd tussen 1,5 en 2,0 bar (meestal 1,8 bar). Onder 1,5 bar krijg je drukstoring; boven 2,0 bar loopt de druk bij opwarmen te dicht tegen de 3 bar overstort.'
         },
         validateExtra(state) {
           const p = state.sliders.cvPressure;
@@ -1358,12 +1668,65 @@
           return { ok: true, msg: `Werkdruk ${p.toFixed(1)} bar is perfect binnen 1,5–2,0 bar.` };
         },
         slotErrors: {
-          slotA: 'Slot A zit in de CV-retour (koelste zijde, zuigzijde pomp): hier hoort het Expansievat 18L.',
-          slotB: 'Slot B is het hoogste punt van de CV-leiding: hier verzamelt lucht zich → Automatische ontluchter.',
-          slotC: 'Slot C zit direct in de CV-aanvoer bij de ketel: hier moet het Overstortventiel 3 bar (nooit 8 bar op een CV-circuit!).',
-          slotD: 'Slot D is de koudwatertoevoer naar de combiketel: hier is een Inlaatcombinatie (8 bar + keerklep) verplicht.',
-          slotE: 'Slot E is een laag/bereikbaar punt in de CV-retour: hier monteer je de Vul- en aftapkraan.'
-        }
+          slotA: 'Vak A zit in de CV-retour (koelste zijde, zuigzijde pomp): hier hoort het Expansievat 18L.',
+          slotB: 'Vak B is het hoogste punt van de CV-leiding: hier verzamelt lucht zich → Automatische ontluchter.',
+          slotC: 'Vak C zit direct in de CV-aanvoer bij de ketel: hier moet het Overstortventiel 3 bar (nooit 8 bar op een CV-circuit!).',
+          slotD: 'Vak D is de koudwatertoevoer naar de combiketel: hier is een Inlaatcombinatie (8 bar + keerklep) verplicht.',
+          slotE: 'Vak E is een bereikbaar punt in de CV-retour: hier monteer je de Vul- en aftapkraan.'
+        },
+        tests: [
+          {
+            id: 't_heat',
+            icon: '🔥',
+            title: 'CV opstoken (thermostaat op 21 °C)',
+            desc: 'Test of warm CV-water circuleert en het expansievat de drukstijging opvangt.',
+            result(state) {
+              const p = state.sliders.cvPressure;
+              return `Ketel brandt op 70 °C! Het expansievat vangt de uitzetting op: de druk stijgt slechts van ${p.toFixed(1)} naar ${(p + 0.2).toFixed(1)} bar en het 3 bar overstortventiel blijft veilig gesloten.`;
+            },
+            telemetry(state) {
+              const p = state.sliders.cvPressure;
+              return [
+                { label: 'CV-aanvoer', val: '70 °C', tone: 'ok' },
+                { label: 'Werkdruk warm', val: `${(p + 0.2).toFixed(1)} bar`, tone: 'ok' },
+                { label: 'Overstort 3 bar', val: 'Dicht ✓', tone: 'ok' }
+              ];
+            }
+          },
+          {
+            id: 't_tap',
+            icon: '🚿',
+            title: 'Warmwaterkraan openen (tapwatertest)',
+            desc: 'Controleer de koudwatertoevoer via de inlaatcombinatie en 60 °C warm tapwater.',
+            result() {
+              return 'Koud drinkwater (13 °C) stroomt via de inlaatcombinatie (8 bar + keerklep) naar de ketel en levert direct 60 °C warm tapwater zonder terugstroming.';
+            },
+            telemetry() {
+              return [
+                { label: 'Warm tapwater', val: '60 °C ✓', tone: 'ok' },
+                { label: 'Koud toevoer', val: '13 °C', tone: 'ok' },
+                { label: 'Inlaatcombi 8 bar', val: 'Keerklep OK', tone: 'ok' }
+              ];
+            }
+          },
+          {
+            id: 't_air',
+            icon: '💨',
+            title: 'Ontluchting & lekdichtheid controleren',
+            desc: 'Check of lucht op het hoogste punt ontsnapt en alle koppelingen droog blijven.',
+            result(state) {
+              return `Luchtbellen stijgen naar het hoogste punt en verdwijnen via de automatische ontluchter. De druk blijft strak op ${state.sliders.cvPressure.toFixed(1)} bar en de vulkraan is droog afgesloten.`;
+            },
+            telemetry(state) {
+              return [
+                { label: 'Lucht in CV', val: 'Ontlucht ✓', tone: 'ok' },
+                { label: 'Vulkraan', val: 'Dicht & droog', tone: 'ok' },
+                { label: 'Druk stabiel', val: `${state.sliders.cvPressure.toFixed(1)} bar`, tone: 'ok' }
+              ];
+            }
+          }
+        ],
+        successExplain: 'Je hebt de HR-combiketel volgens voorschrift aangesloten, op de juiste koude werkdruk gezet en alle drie de bedrijfsfuncties (CV, tapwater en ontluchting) succesvol proefgedraaid!'
       },
 
       {
@@ -1377,13 +1740,18 @@
         level: 'MBO 3',
         client: 'Bakkerij Visser — Bovenwoning',
         quote: '“Elke week staat mijn ketel op drukstoring. Als hij opwarmt loopt de druk hard op en druppelt er water uit de buis onder de ketel.”',
-        summary: 'Gebruik manometer, IR-thermometer en inspectie om de oorzaak te vinden en stel de juiste reparatievolgorde op.',
+        summary: 'Meet stap voor stap de CV-installatie, stel de diagnose, voer het herstel in de juiste volgorde uit en test de gerepareerde ketel.',
         legend: [
           { color: '#d43d2a', label: 'CV-aanvoer' },
           { color: '#1b6db0', label: 'CV-retour' },
           { color: '#d98a16', label: 'Klikbare meetpunten' }
         ],
         minMeasurements: 3,
+        stepHints: {
+          1: 'Meet in ieder geval de CV-manometer (1), het overstortventiel (2) en het expansievat (3) met zowel Manometer als Inspectie.',
+          2: 'Let op de drie signalen samen: voordruk 0,0 bar + water uit stikstofventiel + dof geluid over het hele vat + sterk schommelende CV-druk.',
+          3: 'Veilig werken gaat altijd in vaste volgorde: eerst ketel uit & drukloos maken → onderdelen vervangen → vullen & ontluchten → opstoken & testen.'
+        },
         probes: [
           {
             id: 'manometer', name: 'CV-manometer', x: 185, y: 120,
@@ -1426,7 +1794,7 @@
             }
           }
         ],
-        causeQuestion: '1. Wat is de hoofdoorzaak van deze storing?',
+        causeQuestion: 'Wat is de hoofdoorzaak van deze storing? (kies 1 antwoord)',
         causeMulti: false,
         causes: [
           { id: 'c_vat', text: 'Membraan van het expansievat is gescheurd (voordruk weg), waardoor uitzettingswater via de 3 bar overstort weglekt.', correct: true },
@@ -1435,14 +1803,64 @@
           { id: 'c_lucht', text: 'Alleen lucht in de radiatoren; ontluchten is voldoende.', correct: false }
         ],
         actionType: 'order',
-        actionQuestion: '2. Klik de 4 herstelstappen in de JUISTE werkvolgorde aan (1 t/m 4):',
+        actionQuestion: 'Klik de 4 herstelstappen in de JUISTE, veilige werkvolgorde aan (1 t/m 4):',
         orderSteps: [
           { id: 's1', text: 'Ketel uitschakelen en CV-installatie drukloos maken / aftappen', order: 1 },
           { id: 's2', text: 'Defect expansievat én nadruppelend 3 bar overstortventiel vervangen', order: 2 },
           { id: 's3', text: 'Installatie bijvullen tot 1,5–2,0 bar en op hoogste punten ontluchten', order: 3 },
           { id: 's4', text: 'Ketel opstoken en controleren of druk stabiel blijft (< 2,2 bar)', order: 4 }
         ],
-        successExplain: 'Uitstekend! Een kapot expansievat kan de uitzetting van warm CV-water niet meer opvangen. De druk schiet naar 3 bar, het overstortventiel opent en blijft door vuil/kalk vaak lekken. Vervang daarom altijd beide en werk veilig drukloos.'
+        tests: [
+          {
+            id: 't_cold',
+            icon: '💧',
+            title: 'Koude werkdruk & nieuw expansievat checken',
+            desc: 'Controleer de statische vuldruk en voordruk na vervanging.',
+            result() {
+              return 'Manometer staat netjes op 1,8 bar (was 0,7 bar). Het nieuwe 18L expansievat heeft 1,0 bar stikstofvoordruk en klinkt onderaan hol.';
+            },
+            telemetry() {
+              return [
+                { label: 'Koude druk', val: '1,8 bar ✓', tone: 'ok' },
+                { label: 'Voordruk vat', val: '1,0 bar ✓', tone: 'ok' },
+                { label: 'Membraan', val: 'Heel ✓', tone: 'ok' }
+              ];
+            }
+          },
+          {
+            id: 't_warm',
+            icon: '🔥',
+            title: 'Ketel vollast opstoken (70 °C)',
+            desc: 'Test of de druk tijdens opwarmen nu rustig en veilig blijft.',
+            result() {
+              return 'De ketel stookt op naar 70 °C en de radiator warmt volledig op. De druk stijgt beheerst van 1,8 naar 2,1 bar (was bijna 3,0 bar!).';
+            },
+            telemetry() {
+              return [
+                { label: 'Aanvoer / Retour', val: '70 / 54 °C', tone: 'ok' },
+                { label: 'Druk warm', val: '2,1 bar ✓', tone: 'ok' },
+                { label: 'Stijging', val: '+0,3 bar ✓', tone: 'ok' }
+              ];
+            }
+          },
+          {
+            id: 't_drip',
+            icon: '🔎',
+            title: 'Overstortventiel & afvoertrechter inspecteren',
+            desc: 'Controleer na opstoken of het overstortventiel 100% dicht blijft.',
+            result() {
+              return 'Het nieuwe 3 bar overstortventiel blijft dicht en de afvoertrechter blijft kurkdroog. De klant heeft geen drukstoringen meer!';
+            },
+            telemetry() {
+              return [
+                { label: 'Overstort 3 bar', val: 'Dicht ✓', tone: 'ok' },
+                { label: 'Afvoertrechter', val: 'Kurkdroog ✓', tone: 'ok' },
+                { label: 'Storing', val: 'Opgelost ✓', tone: 'ok' }
+              ];
+            }
+          }
+        ],
+        successExplain: 'Uitstekend! Een kapot expansievat kan de uitzetting van warm CV-water niet meer opvangen. De druk schiet naar 3 bar, het overstortventiel opent en blijft door kalk vaak lekken. Vervang altijd beide en werk veilig drukloos.'
       },
 
       {
@@ -1455,19 +1873,19 @@
         modeLabel: 'Aanleg & Test',
         level: 'MBO 2–3',
         client: 'Appartementencomplex De Kade — 2e verdieping',
-        quote: '“De badkamer wordt gerenoveerd. Zorg voor een veilige drinkwaterinstallatie zonder terugstroming en een stankvrije binnenriolering.”',
-        summary: 'Plaats 5 drinkwater- en rioleringscomponenten op de juiste plek en stel het juiste afschot van de verzamelleiding in.',
+        quote: '“De badkamer wordt gerenoveerd. Monteer de drinkwater- en rioleringsbeveiligingen, stel het afschot in en test daarna op terugstroming, onderdruk en doorstroming.”',
+        summary: 'Plaats 5 drinkwater- en rioleringscomponenten, stel het afschot (NEN 3215) in en test de werkende badkamerinstallatie.',
         legend: [
           { color: '#1565a8', label: 'Koud drinkwater' },
           { color: '#d43d2a', label: 'Warm tapwater' },
           { color: '#4c5764', label: 'Binnenriolering' }
         ],
         slots: [
-          { id: 'slotA', label: 'A', x: 74, y: 292, w: 122, h: 40, hint: 'Direct na watermeter', expected: 'keerklep_ea' },
-          { id: 'slotB', label: 'B', x: 205, y: 146, w: 132, h: 40, hint: 'Wasmachine-aansluiting', expected: 'beluchte_kraan' },
-          { id: 'slotC', label: 'C', x: 356, y: 214, w: 118, h: 40, hint: 'Onder wastafel', expected: 'sifon' },
-          { id: 'slotD', label: 'D', x: 526, y: 40, w: 132, h: 40, hint: 'Standleiding dakdoorvoer', expected: 'ontspanning' },
-          { id: 'slotE', label: 'E', x: 454, y: 314, w: 126, h: 40, hint: 'Aansluiting op verzamelleiding', expected: 'tstuk45' }
+          { id: 'slotA', label: 'A', x: 74, y: 292, w: 122, h: 40, hint: 'Direct na watermeter', tip: 'Direct achter de watermeter voorkomt een NEN 1006 keerklep dat water terug het openbare net in stroomt.', expected: 'keerklep_ea' },
+          { id: 'slotB', label: 'B', x: 205, y: 146, w: 132, h: 40, hint: 'Wasmachine-aansluiting', tip: 'Een slangaansluiting (wasmachine) heeft extra beveiliging tegen terughevelen nodig (beluchter + keerklep).', expected: 'beluchte_kraan' },
+          { id: 'slotC', label: 'C', x: 356, y: 214, w: 118, h: 40, hint: 'Onder wastafel', tip: 'Wat houdt rioollucht tegen onder een wastafel door middel van een waterslot van 50 mm?', expected: 'sifon' },
+          { id: 'slotD', label: 'D', x: 526, y: 40, w: 132, h: 40, hint: 'Standleiding dakdoorvoer', tip: 'Hoe voorkom je dat een vallende waterprop in de standleiding onderdruk veroorzaakt?', expected: 'ontspanning' },
+          { id: 'slotE', label: 'E', x: 454, y: 314, w: 126, h: 40, hint: 'Aansluiting verzamelleiding', tip: 'Sluit op een liggende verzamelleiding nooit haaks aan — kies het juiste stroomlijn-hulpstuk!', expected: 'tstuk45' }
         ],
         parts: [
           { id: 'keerklep_ea', name: 'Keerklep type EA', sub: 'Terugstroombeveiliging na watermeter', tag: 'NEN 1006' },
@@ -1475,14 +1893,15 @@
           { id: 'sifon', name: 'Bekersifon (50 mm)', sub: 'Stankafsluiter / waterslot onder wastafel', tag: 'RIOOL' },
           { id: 'ontspanning', name: 'Ontspanningsleiding', sub: 'Open dakuitmonding voor drukvereffening', tag: 'NEN 3215' },
           { id: 'tstuk45', name: '45° stroom-T-stuk', sub: 'Stroomlijn-aansluiting in stroomrichting', tag: 'RIOOL' },
-          { id: 'tstuk90_fake', name: '90° haaks T-stuk', sub: 'Haakse aftakking (stroomverstoring)', tag: 'RIOOL' }
+          { id: 'tstuk90_fake', name: '90° haaks T-stuk', sub: 'Haakse aftakking (stroomverstoring)', tag: 'INSTINKER?' }
         ],
         slider: {
           id: 'pipeSlope',
           label: 'Afschot liggende verzamelleiding',
           min: 0, max: 40, step: 2, initial: 0, unit: 'mm/m',
           minOk: 5, maxOk: 20,
-          help: 'Stel het afschot zo in dat water en vaste delen samen wegstromen (NEN 3215).'
+          help: 'Stel het afschot zo in dat water en vaste delen samen wegstromen (kijk ook hoe de buis in het schema meebeweegt).',
+          stepHint: 'Volgens NEN 3215 ligt het juiste afschot tussen 5 en 20 mm per meter (0,5 tot 2 cm/m; in de praktijk vaak 10 mm/m). Te vlak = bezinking; te steil = water loopt vooruit en vuil blijft achter!'
         },
         validateExtra(state) {
           const s = state.sliders.pipeSlope;
@@ -1491,12 +1910,63 @@
           return { ok: true, msg: `Afschot ${s} mm/m ligt keurig binnen de NEN 3215-norm (5–20 mm/m).` };
         },
         slotErrors: {
-          slotA: 'Slot A zit direct achter de watermeter: hier is een controleerbare Keerklep type EA verplicht (NEN 1006).',
-          slotB: 'Slot B is de wasmachinekraan (slangaansluiting): gebruik een Beluchte kraan met keerklep (EB) tegen terughevelen.',
-          slotC: 'Slot C zit onder de wastafel: hier hoort een Bekersifon met minimaal 50 mm waterslot.',
-          slotD: 'Slot D is de bovenzijde van de standleiding: een Primaire ontspanningsleiding naar buitenlucht voorkomt onderdruk.',
-          slotE: 'Slot E is een aansluiting op de liggende verzamelleiding: gebruik altijd een 45° stroom-T-stuk (geen 90° haaks!).'
-        }
+          slotA: 'Vak A zit direct achter de watermeter: hier is een controleerbare Keerklep type EA verplicht (NEN 1006).',
+          slotB: 'Vak B is de wasmachinekraan (slangaansluiting): gebruik een Beluchte kraan met keerklep (EB) tegen terughevelen.',
+          slotC: 'Vak C zit onder de wastafel: hier hoort een Bekersifon met minimaal 50 mm waterslot.',
+          slotD: 'Vak D is de bovenzijde van de standleiding: een Ontspanningsleiding door het dak voorkomt onderdruk.',
+          slotE: 'Vak E is een aansluiting op de liggende verzamelleiding: gebruik altijd een 45° stroom-T-stuk (geen 90° haaks!).'
+        },
+        tests: [
+          {
+            id: 't_drink',
+            icon: '🚰',
+            title: 'Terugstroomtest drinkwater (NEN 1006)',
+            desc: 'Simuleer drinkwaterafname én een plotselinge drukval in de hoofdleiding.',
+            result() {
+              return 'Wasmachine en wastafel krijgen schoon drinkwater (2,8 bar). Bij een drukval sluiten keerklep EA en de beluchte kraan (EB) direct — nul risico op verontreiniging!';
+            },
+            telemetry() {
+              return [
+                { label: 'Waterdruk', val: '2,8 bar', tone: 'ok' },
+                { label: 'Keerklep EA', val: 'Blokkeert ✓', tone: 'ok' },
+                { label: 'Beluchte kraan EB', val: 'Beveiligd ✓', tone: 'ok' }
+              ];
+            }
+          },
+          {
+            id: 't_vent',
+            icon: '🚽',
+            title: 'Spoel- & ontspanningstest (standleiding)',
+            desc: 'Laat een grote waterprop door de standleiding vallen en check het waterslot.',
+            result() {
+              return 'Via de open ontspanningsleiding op het dak stroomt direct buitenlucht mee naar binnen. De druk blijft 0 Pa en het 50 mm waterslot in de bekersifon blijft volledig gevuld!';
+            },
+            telemetry() {
+              return [
+                { label: 'Druk standleiding', val: '0 Pa ✓', tone: 'ok' },
+                { label: 'Waterslot sifon', val: '50 mm ✓', tone: 'ok' },
+                { label: 'Rioollucht', val: 'Geen ✓', tone: 'ok' }
+              ];
+            }
+          },
+          {
+            id: 't_drain',
+            icon: '💧',
+            title: 'Doorstromingstest verzamelleiding',
+            desc: 'Spoel de wastafel door en bekijk de afvoer over het ingestelde afschot.',
+            result(state) {
+              return `Dankzij het afschot van ${state.sliders.pipeSlope} mm/m en het 45° stroom-T-stuk stromen water en vuildeeltjes vloeiend mee de standleiding in zonder verstopping.`;
+            },
+            telemetry(state) {
+              return [
+                { label: 'Afschot', val: `${state.sliders.pipeSlope} mm/m ✓`, tone: 'ok' },
+                { label: 'Aansluiting', val: '45° stroom ✓', tone: 'ok' },
+                { label: 'Afvoer', val: 'Zelfreinigend ✓', tone: 'ok' }
+              ];
+            }
+          }
+        ],
+        successExplain: 'Perfect opgeleverd! De badkamer voldoet volledig aan NEN 1006 (terugstroombeveiliging) en NEN 3215 (stankvrij waterslot, ontspanning en zelfreinigend afschot).'
       },
 
       {
@@ -1510,13 +1980,18 @@
         level: 'MBO 3',
         client: 'Woningcorporatie Stadshart — Huurwoning',
         quote: '“Sinds de dakrenovatie stinkt de badkamer na elk toiletbezoek naar riool. Ook komt er uit de koude kraan eerst een tijd lauw water!”',
-        summary: 'Spoor 2 aparte praktijkproblemen op (binnenriolering + drinkwaterhygiëne/legionella) met je meetgereedschap.',
+        summary: 'Spoor 2 aparte praktijkproblemen op (binnenriolering + legionella-hotspot), kies het herstelplan en test het resultaat live.',
         legend: [
           { color: '#1565a8', label: 'Koud drinkwater' },
           { color: '#d43d2a', label: 'CV / Warm water' },
           { color: '#4c5764', label: 'Standleiding & afvoer' }
         ],
         minMeasurements: 3,
+        stepHints: {
+          1: 'Er zijn 2 losse klachten! Check voor de rioollucht punten 1 (Sifon) en 2 (Standleiding dak) met Manometer & Inspectie. Check voor het lauwe water punt 4 (Leidingschacht) met IR-Thermometer!',
+          2: 'Kies precies 2 oorzaken: één voor het leegzuigen van de sifons (dak/standleiding) en één voor het opwarmen van koud water boven 25 °C (schacht).',
+          3: 'Kies de 2 maatregelen die de oorzaak echt wegnemen — verlaag NOOIT het warme tapwater onder 60 °C (legionellagevaar!).'
+        },
         probes: [
           {
             id: 'sifon', name: 'Douche-/wastafelsifon', x: 255, y: 245,
@@ -1559,7 +2034,7 @@
             }
           }
         ],
-        causeQuestion: '1. Selecteer de 2 werkelijke oorzaken (meerkeuze — precies 2):',
+        causeQuestion: 'Selecteer de 2 werkelijke oorzaken (kies precies 2):',
         causeMulti: true,
         causes: [
           { id: 'c_dak', text: 'Afgedopte ontspanningsleiding veroorzaakt onderdruk bij spoelen en zuigt sifons leeg.', correct: true },
@@ -1568,14 +2043,64 @@
           { id: 'c_druk', text: 'De waterdruk bij de watermeter is te laag.', correct: false }
         ],
         actionType: 'multi',
-        actionQuestion: '2. Selecteer de 2 juiste herstelmaatregelen (precies 2):',
+        actionQuestion: 'Selecteer de 2 juiste herstelmaatregelen (kies precies 2):',
         actions: [
           { id: 'a_dak', text: 'Eindkap verwijderen en ontspanningsleiding door het dak vrijmaken (open naar buitenlucht).', correct: true },
           { id: 'a_iso', text: 'Koudwaterleiding uit de warmtezone verleggen en CV-/waterleidingen apart isoleren (< 25 °C).', correct: true },
           { id: 'a_sifon', text: 'Alle sifons vervangen door grotere buisdiameter zonder iets aan de standleiding te doen.', correct: false },
           { id: 'a_temp', text: 'Warmwatertemperatuur verlagen naar 45 °C zodat de schacht koeler blijft.', correct: false }
         ],
-        successExplain: 'Topwerk! Je hebt zowel de onderdruk in de binnenriolering (afgedopte ontspanning) als de legionella-hotspot in de leidingschacht (> 25 °C conform ISSO 55.1 / Waterwerkbladen) opgespoord en duurzaam opgelost.'
+        tests: [
+          {
+            id: 't_flush',
+            icon: '🚽',
+            title: 'Toilet doorspoelen (stank- & druktest)',
+            desc: 'Test of de open dakuitmonding onderdruk en leegzuigen voorkomt.',
+            result() {
+              return 'Bij het doorspoelen stroomt direct lucht via de open ontspanningsleiding mee naar binnen (0 Pa onderdruk). Het waterslot blijft vol op 50 mm — geen rioollucht meer!';
+            },
+            telemetry() {
+              return [
+                { label: 'Onderdruk', val: '0 Pa ✓', tone: 'ok' },
+                { label: 'Waterslot', val: '50 mm ✓', tone: 'ok' },
+                { label: 'Badkamerlucht', val: 'Fris ✓', tone: 'ok' }
+              ];
+            }
+          },
+          {
+            id: 't_cold',
+            icon: '🚰',
+            title: 'Koudwaterkraan testen (legionellacheck)',
+            desc: 'Meet de temperatuur van stilstaand koud water uit de schacht.',
+            result() {
+              return 'Na het verleggen en isoleren van de leidingen meet het koude water nu 13,5 °C (was 28,5 °C!). Ruim onder de 25 °C legionellagrens.';
+            },
+            telemetry() {
+              return [
+                { label: 'Koud water', val: '13,5 °C ✓', tone: 'ok' },
+                { label: 'Norm (ISSO 55.1)', val: '< 25 °C', tone: 'ok' },
+                { label: 'Hotspot', val: 'Opgelost ✓', tone: 'ok' }
+              ];
+            }
+          },
+          {
+            id: 't_hot',
+            icon: '🌡️',
+            title: 'Warmwatertemperatuur controleren',
+            desc: 'Controleer of warm tapwater nog steeds veilig ≥ 60 °C bereikt.',
+            result() {
+              return 'Warm tapwater bereikt keurig 61,0 °C (≥ 60 °C) terwijl de geïsoleerde CV-/warmwaterleiding het koude water niet meer opwarmt.';
+            },
+            telemetry() {
+              return [
+                { label: 'Warm tapwater', val: '61,0 °C ✓', tone: 'ok' },
+                { label: 'Norm', val: '≥ 60 °C', tone: 'ok' },
+                { label: 'Hygiëne', val: 'Veilig ✓', tone: 'ok' }
+              ];
+            }
+          }
+        ],
+        successExplain: 'Topwerk! Je hebt zowel de onderdruk in de binnenriolering (afgedopte ontspanning) als de legionella-hotspot in de leidingschacht (> 25 °C conform ISSO 55.1 / Waterwerkbladen) opgespoord, verholpen en getest.'
       },
 
       {
@@ -1588,34 +2113,33 @@
         modeLabel: 'Aanleg & Inregelen',
         level: 'MBO 3–4',
         client: 'Verduurzaming hoekwoning — Hybride L/W-warmtepomp (6 kW)',
-        quote: '“De nieuwe warmtepomp moet zuinig samenwerken met de vloerverwarming. Sluit de juiste componenten aan en regel aanvoertemperatuur en flow in voor een top-COP!”',
-        summary: 'Plaats 4 essentiële LTV-componenten en regel stooklijn (T-aanvoer) en volumestroom (Q) in voor een optimale ΔT en COP.',
+        quote: '“De nieuwe warmtepomp moet zuinig samenwerken met de vloerverwarming. Monteer de LTV-componenten, regel aanvoertemperatuur en flow in en test daarna LTV-bedrijf, defrost en vloerbeveiliging.”',
+        summary: 'Plaats 4 LTV-componenten, regel stooklijn & flow in voor hoge COP en test het hele warmtepompsysteem live.',
         legend: [
           { color: '#d43d2a', label: 'LTV-aanvoer (35 °C)' },
           { color: '#1b6db0', label: 'LTV-retour (30 °C)' },
           { color: '#157a4c', label: 'Warmtepomp-circuit' }
         ],
         slots: [
-          { id: 'slotA', label: 'A', x: 185, y: 286, w: 138, h: 42, hint: 'Retour vóór warmtepomp', expected: 'vuilscheider' },
-          { id: 'slotB', label: 'B', x: 266, y: 120, w: 128, h: 44, hint: 'Tussen WP & afgifte', expected: 'buffervat' },
-          { id: 'slotC', label: 'C', x: 472, y: 190, w: 140, h: 42, hint: 'Vloerverwarmingsverdeler', expected: 'ltv_verdeler' },
-          { id: 'slotD', label: 'D', x: 448, y: 108, w: 134, h: 40, hint: 'Aanvoer naar vloer', expected: 'maxthermostaat' }
+          { id: 'slotA', label: 'A', x: 185, y: 286, w: 138, h: 42, hint: 'Retour vóór warmtepomp', tip: 'Welk onderdeel beschermt de fijne platenwisselaar van de warmtepomp tegen magnetiet/vuil en microbellen?', expected: 'vuilscheider' },
+          { id: 'slotB', label: 'B', x: 266, y: 120, w: 128, h: 44, hint: 'Tussen WP & afgifte', tip: 'Een warmtepomp heeft voldoende systeemvolume nodig tegen pendelen en voor ontdooien (defrost).', expected: 'buffervat' },
+          { id: 'slotC', label: 'C', x: 472, y: 190, w: 140, h: 42, hint: 'Vloerverwarmingsverdeler', tip: 'Op een lage-temperatuur warmtepomp wil je GEEN mengverdeler die de COP omlaag haalt!', expected: 'ltv_verdeler' },
+          { id: 'slotD', label: 'D', x: 448, y: 108, w: 134, h: 40, hint: 'Aanvoer naar vloer', tip: 'Wat beschermt de vloer als de hybride CV-ketel bij strenge vorst bijspringt met heet water?', expected: 'maxthermostaat' }
         ],
         parts: [
           { id: 'vuilscheider', name: 'Magn. vuil- & luchtscheider', sub: 'Beschermt platenwisselaar WP', tag: 'WP' },
           { id: 'buffervat', name: 'Buffervat (50L)', sub: 'Ontdooi-energie & tegen pendelen', tag: 'HYDR' },
           { id: 'ltv_verdeler', name: 'Pomploze LTV-verdeler', sub: 'Open verdeler voor lage temp.', tag: 'LTV' },
           { id: 'maxthermostaat', name: 'Maximaalthermostaat 50°C', sub: 'Beveiligt vloer bij hybride ketel', tag: 'VEILIG' },
-          { id: 'htv_verdeler_fake', name: 'HTV-mengverdeler (70/50)', sub: 'Mengt retour bij — ongeschikt voor WP', tag: 'HTV' }
+          { id: 'htv_verdeler_fake', name: 'HTV-mengverdeler (70/50)', sub: 'Mengt retour bij — ongeschikt voor WP', tag: 'INSTINKER?' }
         ],
         dualSliders: {
           temp: { id: 'wpTemp', label: 'Aanvoertemperatuur stooklijn', min: 28, max: 62, step: 1, initial: 55, unit: '°C', minOk: 32, maxOk: 40 },
-          flow: { id: 'wpFlow', label: 'Volumestroom (flow) over vloer', min: 5, max: 22, step: 1, initial: 6, unit: 'L/min' }
+          flow: { id: 'wpFlow', label: 'Volumestroom (flow) over vloer', min: 5, max: 22, step: 1, initial: 6, unit: 'L/min' },
+          stepHint: 'Zet de aanvoertemperatuur laag voor vloerverwarming (32–40 °C → hoge COP) en verhoog de flow totdat ΔT tussen 4,5 en 7,5 K uitkomt (rond 12–18 L/min).'
         },
         computeHydraulics(temp, flow) {
-          // P = 6.0 kW => dT = P / (0.0698 * Q)
           const dT = 6.0 / (0.0698 * flow);
-          // Realistic COP model for air-water heat pump at +2C outside
           let cop = 5.6 - (temp - 28) * 0.085;
           if (dT > 8) cop -= (dT - 8) * 0.08;
           if (dT < 3.5) cop -= (3.5 - dT) * 0.12;
@@ -1630,21 +2154,72 @@
           const flow = state.sliders.wpFlow;
           const h = this.computeHydraulics(temp, flow);
           const msgs = [];
-          if (!h.tempOk) {
-            msgs.push(`Aanvoertemperatuur ${temp} °C is niet optimaal voor LTV (doel: 32–40 °C voor hoge COP).`);
-          }
-          if (!h.dtOk) {
-            msgs.push(`ΔT is ${h.dT.toFixed(1)} K (flow ${flow} L/min). Voor een warmtepomp moet ΔT tussen 4,5 en 7,5 K liggen!`);
-          }
+          if (!h.tempOk) msgs.push(`Aanvoertemperatuur ${temp} °C is niet optimaal voor LTV (doel: 32–40 °C voor hoge COP).`);
+          if (!h.dtOk) msgs.push(`ΔT is ${h.dT.toFixed(1)} K (flow ${flow} L/min). Voor een warmtepomp moet ΔT tussen 4,5 en 7,5 K liggen!`);
           if (msgs.length > 0) return { ok: false, msg: msgs.join(' ') };
           return { ok: true, msg: `Perfect ingeregeld! T-aanvoer ${temp} °C, ΔT = ${h.dT.toFixed(1)} K → hoge COP van ${h.cop.toFixed(2)}.` };
         },
         slotErrors: {
-          slotA: 'Slot A is de retourleiding vóór de warmtepomp: monteer hier een Magnetische vuil- & luchtscheider ter bescherming van de platenwisselaar.',
-          slotB: 'Slot B zit tussen warmtepomp en afgifte: plaats een Buffervat voor voldoende waterinhoud en ontdooi-energie.',
-          slotC: 'Slot C is de vloerverwarming op LTV: gebruik een Pomploze LTV-verdeler (geen HTV-mengverdeler, die verlaagt de COP en laat de WP pendelen!).',
-          slotD: 'Slot D zit op de vloeraanvoer: een Maximaalthermostaat (50 °C) voorkomt vloerschade als de hybride CV-ketel bijspringt.'
-        }
+          slotA: 'Vak A is de retourleiding vóór de warmtepomp: monteer hier een Magnetische vuil- & luchtscheider ter bescherming van de platenwisselaar.',
+          slotB: 'Vak B zit tussen warmtepomp en afgifte: plaats een Buffervat voor voldoende waterinhoud en ontdooi-energie.',
+          slotC: 'Vak C is de vloerverwarming op LTV: gebruik een Pomploze LTV-verdeler (geen HTV-mengverdeler, die verlaagt de COP en laat de WP pendelen!).',
+          slotD: 'Vak D zit op de vloeraanvoer: een Maximaalthermostaat (50 °C) voorkomt vloerschade als de hybride CV-ketel bijspringt.'
+        },
+        tests: [
+          {
+            id: 't_ltv',
+            icon: '♻️',
+            title: 'LTV-verwarmingsbedrijf starten (COP & ΔT)',
+            desc: 'Draai proef op de ingestelde stooklijn en flow en bekijk de vloerverwarming.',
+            result(state) {
+              const t = state.sliders.wpTemp, f = state.sliders.wpFlow;
+              const h = JOBS[4].computeHydraulics(t, f);
+              return `De warmtepomp draait zuinig op ${t} °C aanvoer en ${f} L/min (ΔT = ${h.dT.toFixed(1)} K). De vloer warmt gelijkmatig op met een uitstekende COP van ${h.cop.toFixed(2)}!`;
+            },
+            telemetry(state) {
+              const t = state.sliders.wpTemp, f = state.sliders.wpFlow;
+              const h = JOBS[4].computeHydraulics(t, f);
+              return [
+                { label: 'Aanvoer / Retour', val: `${t} / ${(t - h.dT).toFixed(0)} °C`, tone: 'ok' },
+                { label: 'ΔT warmtepomp', val: `${h.dT.toFixed(1)} K ✓`, tone: 'ok' },
+                { label: 'Live COP', val: `${h.cop.toFixed(2)} ✓`, tone: 'ok' }
+              ];
+            }
+          },
+          {
+            id: 't_defrost',
+            icon: '❄️',
+            title: 'Ontdooicyclus (defrost) bij -2 °C testen',
+            desc: 'Simuleer vorst op de buitenunit en kijk wat het 50L buffervat doet.',
+            result() {
+              return 'Tijdens de ontdooicyclus haalt de warmtepomp kort warmte uit het 50L buffervat. De vloer koelt niet af en de warmtepomp voorkomt een laag-debiet storing!';
+            },
+            telemetry() {
+              return [
+                { label: 'Buitentemp', val: '-2 °C (Defrost)', tone: 'warn' },
+                { label: 'Buffervat 50L', val: 'Levert energie ✓', tone: 'ok' },
+                { label: 'Vloercomfort', val: 'Stabiel ✓', tone: 'ok' }
+              ];
+            }
+          },
+          {
+            id: 't_hybride',
+            icon: '🔥',
+            title: 'Hybride piektest (maximaalthermostaat)',
+            desc: 'Simuleer bijspringende CV-ketel (55 °C) en check de vloerbeveiliging.',
+            result() {
+              return 'Zodra de hybride CV-ketel een piek boven 50 °C richting vloer stuurt, grijpt de maximaalthermostaat direct in. De vloerverwarming blijft veilig beschermd!';
+            },
+            telemetry() {
+              return [
+                { label: 'Hybride ketelpiek', val: '55 °C', tone: 'warn' },
+                { label: 'Max.thermostaat', val: 'Grijpt in (50 °C) ✓', tone: 'ok' },
+                { label: 'Vloer', val: 'Beveiligd ✓', tone: 'ok' }
+              ];
+            }
+          }
+        ],
+        successExplain: 'Uitstekend! De hybride warmtepomp is hydraulisch beschermd, optimaal ingeregeld voor hoge COP en doorstaat zowel ontdooien als hybride pieklast zonder problemen.'
       },
 
       {
@@ -1658,13 +2233,18 @@
         level: 'MBO 4',
         client: 'SV De Molen — Sportkantine & Kleedkamers',
         quote: '“Chaos na de zomerstop! De radiatoren achterin de kantine blijven koud terwijl de ketel draait, én de douches geven schommelend lauw water.”',
-        summary: 'Meesterproef: meet systematisch alle 5 punten, scheid echte defecten van rode haringen en kies het complete herstelplan.',
+        summary: 'Meesterproef: meet systematisch alle 5 punten, scheid de 3 echte defecten van gezonde delen, herstel ze en draai de eindtest.',
         legend: [
           { color: '#d43d2a', label: 'CV-aanvoer / Warm tapwater' },
           { color: '#1b6db0', label: 'CV-retour / Koud water' },
           { color: '#d98a16', label: 'Klikbare meetpunten' }
         ],
         minMeasurements: 4,
+        stepHints: {
+          1: 'Meet alle 5 punten met IR-Thermometer én Inspectie! Eén onderdeel (het expansievat) is gewoon goed — laat je niet foppen.',
+          2: 'Er zijn 3 echte storingen: kijk naar de driewegklep (punt 1), het temperatuurverschil tussen radiator 1 en 2 (punten 2 & 3), en de koudwaterleiding bij de douche (punt 4).',
+          3: 'Kies voor elke gevonden storing de passende reparatie: cartridge vervangen, waterzijdig inregelen (knijpen voorste radiator), en keerklep douchekraan reinigen/vervangen.'
+        },
         probes: [
           {
             id: 'drieweg', name: 'Driewegklep (ketel)', x: 170, y: 156,
@@ -1707,7 +2287,7 @@
             }
           }
         ],
-        causeQuestion: '1. Selecteer alle 3 werkelijke storingen (precies 3):',
+        causeQuestion: 'Selecteer alle 3 werkelijke storingen (kies precies 3):',
         causeMulti: true,
         causes: [
           { id: 'c_3weg', text: 'Driewegklep zit vast in de middenstand (mengt CV en tapwaterwisselaar).', correct: true },
@@ -1717,7 +2297,7 @@
           { id: 'c_lucht', text: 'Verste radiator zit vol lucht en hoeft alleen ontlucht te worden.', correct: false }
         ],
         actionType: 'multi',
-        actionQuestion: '2. Kies het complete herstelplan (precies 3 maatregelen):',
+        actionQuestion: 'Kies het complete herstelplan (precies 3 maatregelen):',
         actions: [
           { id: 'a_3weg', text: 'Binnenwerk (cartridge) van de driewegklep vervangen en werking testen.', correct: true },
           { id: 'a_inreg', text: 'Radiatoren waterzijdig inregelen (voorste radiatoren knijpen tot ΔT ≈ 15–20 K).', correct: true },
@@ -1725,12 +2305,62 @@
           { id: 'a_pomp', text: 'Pompsnelheid maximaal zetten zonder in te regelen.', correct: false },
           { id: 'a_vat', text: 'CV aftappen en het goede expansievat vervangen.', correct: false }
         ],
-        successExplain: 'Meesterlijk opgelost! Je hebt niet gegokt maar alle 5 meetpunten geanalyseerd, de 3 echte storingen (driewegklep, waterzijdig inregelen, keerklep mengkraan) onderscheiden van het gezonde expansievat, en een compleet vaktechnisch herstelplan gekozen.'
+        tests: [
+          {
+            id: 't_3weg',
+            icon: '🔀',
+            title: 'Driewegklep omschakeltest (CV ↔ Tapwater)',
+            desc: 'Controleer of CV en tapwater weer volledig gescheiden schakelen.',
+            result() {
+              return 'Met de nieuwe cartridge sluit de klep strak af: bij tapwatervraag gaat 100% warmte naar het douchewater en blijft de CV-leiding koel.';
+            },
+            telemetry() {
+              return [
+                { label: 'Driewegklep', val: 'Schakelt strak ✓', tone: 'ok' },
+                { label: 'Tapwater', val: '60 °C ✓', tone: 'ok' },
+                { label: 'Warmtelek CV', val: '0% ✓', tone: 'ok' }
+              ];
+            }
+          },
+          {
+            id: 't_balans',
+            icon: '🔥',
+            title: 'Waterzijdige balanstest (Radiator 1 & 2)',
+            desc: 'Stook de kantine op en meet ΔT op zowel de eerste als de verste radiator.',
+            result() {
+              return 'Door het inregelen van radiator 1 (66/48 °C, ΔT 18 K) krijgt de verste radiator in de kantine nu ook volle doorstroming en warmt op naar 62/45 °C (ΔT 17 K)!';
+            },
+            telemetry() {
+              return [
+                { label: 'Radiator 1', val: 'ΔT 18 K ✓', tone: 'ok' },
+                { label: 'Radiator 2 (verst)', val: 'ΔT 17 K ✓', tone: 'ok' },
+                { label: 'Kantine', val: '20,5 °C ✓', tone: 'ok' }
+              ];
+            }
+          },
+          {
+            id: 't_douche',
+            icon: '🚿',
+            title: 'Douchegroep temperatuurtest (keerklep)',
+            desc: 'Open meerdere douches en controleer de koudwaterleiding & stabiliteit.',
+            result() {
+              return 'De nieuwe keerklep voorkomt terugdrukken van warm water: de koudwaterleiding blijft 13 °C (was 43 °C!) en de douches leveren constant 38 °C.';
+            },
+            telemetry() {
+              return [
+                { label: 'Douchetemp', val: '38 °C vast ✓', tone: 'ok' },
+                { label: 'Koudleiding', val: '13 °C ✓', tone: 'ok' },
+                { label: 'Keerklep', val: 'Dicht ✓', tone: 'ok' }
+              ];
+            }
+          }
+        ],
+        successExplain: 'Meesterlijk opgelost! Je hebt systematisch alle 5 meetpunten geanalyseerd, de 3 echte storingen onderscheiden van het gezonde expansievat, hersteld én de hele sportkantine succesvol proefgedraaid.'
       }
     ];
 
     // =========================================================================
-    // PERSISTENCE & APPLICATION STATE (Safe for sandboxed Canvas iframes)
+    // PERSISTENCE & APP STATE
     // =========================================================================
     const STORAGE_KEY = 'monteurpro_mbo_v1';
 
@@ -1746,7 +2376,6 @@
       try {
         window.localStorage.setItem(STORAGE_KEY, JSON.stringify(app.progress));
       } catch (e) {}
-      // Optional safe postMessage for Canvas / LTI wrappers
       try {
         const totals = getTotals();
         window.parent.postMessage({
@@ -1763,44 +2392,56 @@
       progress: loadProgress(),
       filter: 'all',
       activeJobId: null,
-      // Per-job working state
       state: null
     };
 
     function initJobState(job) {
       const s = {
-        attempts: 0,
+        step: 1,
+        maxStep: 1,
+        mistakes: 0,
         solved: false,
-        testingFlow: false,
-        feedback: null, // { type: 'ok'|'err'|'warn', title, items: [] }
-        // Build mode
-        selectedPartId: null,
-        placed: {}, // slotId -> partId
-        slotStatus: {}, // slotId -> 'ok'|'err'|null
+        showHint: false,
+        feedback: null,
+        // Build
+        focusedSlotId: job.slots ? job.slots[0].id : null,
+        placed: {},
+        slotStatus: {},
         sliders: {},
-        // Diagnose mode
-        activeTool: 'pressure', // 'pressure' | 'temp' | 'inspect'
-        logs: [], // { probeId, probeName, tool, toolLabel, text, alert }
+        // Diagnose
+        activeTool: 'pressure',
+        activeProbeId: null,
+        logs: [],
         measuredProbes: new Set(),
+        probeToolsUsed: {},
         selectedCauses: new Set(),
         selectedActions: new Set(),
-        orderedSteps: [] // array of step ids in clicked order
+        orderedSteps: [],
+        repaired: false,
+        // Operational tests
+        activeTestId: null,
+        completedTests: new Set()
       };
       if (job.slider) s.sliders[job.slider.id] = job.slider.initial;
       if (job.dualSliders) {
         s.sliders[job.dualSliders.temp.id] = job.dualSliders.temp.initial;
         s.sliders[job.dualSliders.flow.id] = job.dualSliders.flow.initial;
       }
+      if (job.probes) {
+        job.probes.forEach(p => { s.probeToolsUsed[p.id] = new Set(); });
+      }
       return s;
     }
 
     // =========================================================================
-    // HELPERS: SCORE, RANK, TOAST
+    // HELPERS
     // =========================================================================
+    function getActiveJob() {
+      return JOBS.find(j => j.id === app.activeJobId);
+    }
+
     function getTotals() {
-      let completedCount = 0;
-      let stars = 0;
-      let score = 0;
+      let completedCount = 0, stars = 0, score = 0;
       JOBS.forEach(j => {
         const rec = app.progress.completed[j.id];
         if (rec) {
@@ -1831,10 +2472,9 @@
       el.textContent = msg;
       el.classList.add('show');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
     }
 
-    // Subtle Web Audio click/chime (zero external files)
     let audioCtx = null;
     function playTone(type) {
       try {
@@ -1848,9 +2488,15 @@
         gain.connect(audioCtx.destination);
         if (type === 'click') {
           osc.frequency.setValueAtTime(520, now);
-          gain.gain.setValueAtTime(0.04, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
-          osc.start(now); osc.stop(now + 0.06);
+          gain.gain.setValueAtTime(0.035, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+          osc.start(now); osc.stop(now + 0.055);
+        } else if (type === 'step') {
+          osc.frequency.setValueAtTime(523, now);
+          osc.frequency.setValueAtTime(659, now + 0.08);
+          gain.gain.setValueAtTime(0.05, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          osc.start(now); osc.stop(now + 0.22);
         } else if (type === 'ok') {
           osc.frequency.setValueAtTime(523, now);
           osc.frequency.setValueAtTime(659, now + 0.09);
@@ -1867,6 +2513,14 @@
           osc.start(now); osc.stop(now + 0.26);
         }
       } catch (e) {}
+    }
+
+    function truncate(str, n) {
+      return str.length > n ? str.slice(0, n - 1) + '…' : str;
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
     }
 
     // =========================================================================
@@ -1896,6 +2550,9 @@
         const stars = rec ? rec.stars : 0;
         const domainBadge = j.domain === 'heat' ? 'badge-heat' : j.domain === 'water' ? 'badge-water' : 'badge-combi';
         const starHtml = [1, 2, 3].map(n => `<span class="${n <= stars ? 'star-on' : 'star-off'}">★</span>`).join('');
+        const flowPreview = j.mode === 'build'
+          ? '1. Monteren → 2. Inregelen → 3. Werking testen → 4. Opleveren'
+          : '1. Meten → 2. Diagnose → 3. Herstellen → 4. Werking testen';
         return `
           <article class="job-card ${rec ? 'completed' : ''}">
             <div class="job-card-head">
@@ -1908,10 +2565,11 @@
             </div>
             <h3 class="job-title">${j.title}</h3>
             <p class="job-desc">${j.summary}</p>
+            <div class="job-flow-preview">${flowPreview}</div>
             <div class="job-footer">
               <div class="stars" aria-label="${stars} van 3 sterren">${starHtml}</div>
               <button class="btn btn-sm ${rec ? '' : 'btn-primary'}" type="button" onclick="openJob('${j.id}')">
-                ${rec ? 'Opnieuw spelen' : 'Werkbon openen →'}
+                ${rec ? 'Opnieuw spelen' : 'Start stap 1 →'}
               </button>
             </div>
           </article>
@@ -1945,32 +2603,202 @@
     }
 
     // =========================================================================
-    // WORKBENCH RENDERING
+    // STEP DEFINITIONS & NAVIGATION
     // =========================================================================
-    function getActiveJob() {
-      return JOBS.find(j => j.id === app.activeJobId);
+    function getStepDefs(job) {
+      if (job.mode === 'build') {
+        return [
+          { num: 1, name: 'Monteren' },
+          { num: 2, name: 'Inregelen' },
+          { num: 3, name: 'Werking testen' },
+          { num: 4, name: 'Opleveren' }
+        ];
+      }
+      return [
+        { num: 1, name: 'Meten' },
+        { num: 2, name: 'Diagnose' },
+        { num: 3, name: 'Herstellen' },
+        { num: 4, name: 'Werking testen' }
+      ];
     }
 
+    function goToStep(stepNum) {
+      const job = getActiveJob();
+      if (!job || stepNum > app.state.maxStep || stepNum < 1) return;
+      app.state.step = stepNum;
+      app.state.showHint = false;
+      app.state.feedback = null;
+      playTone('click');
+      renderWorkbench();
+    }
+
+    function toggleStepHint() {
+      app.state.showHint = !app.state.showHint;
+      playTone('click');
+      renderWorkbench();
+    }
+
+    function getCoachInfo(job) {
+      const s = app.state;
+      if (job.mode === 'build') {
+        if (s.step === 1) {
+          const slot = job.slots.find(sl => sl.id === s.focusedSlotId) || job.slots[0];
+          const placedCount = Object.keys(s.placed).length;
+          const allPlaced = placedCount === job.slots.length;
+          return {
+            isTest: false,
+            label: `Stap 1 van 4 — Componenten monteren (${placedCount}/${job.slots.length})`,
+            msg: allPlaced
+              ? 'Alle montagevakken zijn gevuld! Klik rechts op “Controleer montage → Stap 2” om je werk te laten nakijken.'
+              : `Kies rechts het juiste component voor het gemarkeerde vak ${slot.label} (${slot.hint}). Je kunt ook direct op een ander vak in het schema klikken.`,
+            hint: `Tip voor vak ${slot.label}: ${slot.tip}`
+          };
+        }
+        if (s.step === 2) {
+          return {
+            isTest: false,
+            label: 'Stap 2 van 4 — Installatie inregelen',
+            msg: job.slider
+              ? `Gebruik de schuifregelaar rechts voor “${job.slider.label}” en klik daarna op “Bevestig instelling → Stap 3”.`
+              : 'Regel rechts zowel de aanvoertemperatuur (stooklijn) als de volumestroom (flow) in tot alle 3 de meters groen zijn.',
+            hint: job.slider ? job.slider.stepHint : job.dualSliders.stepHint
+          };
+        }
+        if (s.step === 3) {
+          const done = s.completedTests.size;
+          const total = job.tests.length;
+          return {
+            isTest: true,
+            label: `Stap 3 van 4 — Live werking testen (${done}/${total} tests)`,
+            msg: done < total
+              ? 'Voer rechts alle 3 de praktijktests uit en kijk links op het schema en in de live meetbalk hoe jouw installatie reageert!'
+              : 'Alle 3 de praktijktests zijn geslaagd! Klik rechts op “Werkbon opleveren ✓” om deze klus af te ronden (of speel de tests gerust nog eens af).',
+            hint: 'Klik op elke testknop één voor één. De animatie op het schema en de 3 live meetwaarden onder het schema laten zien of de installatie veilig werkt.'
+          };
+        }
+        return {
+          isTest: true,
+          label: 'Stap 4 van 4 — Werkbon opgeleverd ✓',
+          msg: 'Topwerk! Deze installatie is gemonteerd, ingeregeld en live getest. Je kunt hieronder nog tests herhalen of door naar de volgende werkbon.',
+          hint: ''
+        };
+      }
+
+      // Diagnose mode
+      if (s.step === 1) {
+        const count = s.measuredProbes.size;
+        const ready = count >= job.minMeasurements;
+        return {
+          isTest: false,
+          label: `Stap 1 van 4 — Meten & onderzoeken (${count}/${job.probes.length} punten gemeten)`,
+          msg: ready
+            ? 'Je hebt genoeg meetpunten onderzocht! Meet gerust nog extra punten of klik rechts op “Naar Stap 2: Diagnose →”.'
+            : `Klik op de oranje genummerde meetpunten (1 t/m ${job.probes.length}) in het schema. Gebruik rechts Manometer, IR-Thermo én Inspectie om afwijkingen op te sporen.`,
+          hint: job.stepHints[1]
+        };
+      }
+      if (s.step === 2) {
+        return {
+          isTest: false,
+          label: 'Stap 2 van 4 — Oorzaak vaststellen (Diagnose)',
+          msg: 'Bekijk de gevonden afwijkingen uit je meetlogboek en selecteer de juiste oorzaak/oorzaken.',
+          hint: job.stepHints[2]
+        };
+      }
+      if (s.step === 3) {
+        return {
+          isTest: false,
+          label: 'Stap 3 van 4 — Herstelplan uitvoeren',
+          msg: job.actionType === 'order'
+            ? 'Klik de 4 herstelstappen in de juiste veilige werkvolgorde aan (1 t/m 4) en voer de reparatie uit.'
+            : 'Kies de juiste herstelmaatregelen om alle gevonden storingen duurzaam op te lossen.',
+          hint: job.stepHints[3]
+        };
+      }
+      // Step 4: Live post-repair testing
+      const done = s.completedTests.size;
+      const total = job.tests.length;
+      if (s.solved) {
+        return {
+          isTest: true,
+          label: 'Stap 4 van 4 — Reparatie getest & opgeleverd ✓',
+          msg: 'Geweldig! De storing is verholpen en de eindtests bevestigen dat alles weer volgens de norm werkt.',
+          hint: ''
+        };
+      }
+      return {
+        isTest: true,
+        label: `Stap 4 van 4 — Eindtest na reparatie (${done}/${total} tests)`,
+        msg: done < total
+          ? 'De reparatie is uitgevoerd! Voer rechts alle 3 de eindtests uit om op het schema te controleren of de klachten van de klant echt weg zijn.'
+          : 'Alle 3 de eindtests zijn geslaagd! Klik rechts op “Werkbon opleveren ✓” om je score en sterren op te slaan.',
+        hint: 'Klik één voor één op de 3 testknoppen rechts en controleer op het schema en in de live meetbalk of alle waarden weer binnen de norm liggen.'
+      };
+    }
+
+    // =========================================================================
+    // WORKBENCH RENDERING
+    // =========================================================================
     function renderWorkbench() {
       const job = getActiveJob();
       if (!job) return;
       updateTopbar();
 
       const domainBadge = job.domain === 'heat' ? 'badge-heat' : job.domain === 'water' ? 'badge-water' : 'badge-combi';
+      const steps = getStepDefs(job);
+      const stepperHtml = steps.map(st => {
+        const isActive = app.state.step === st.num;
+        const isDone = (st.num < app.state.step) || (app.state.solved && st.num === 4);
+        const clickable = st.num <= app.state.maxStep;
+        return `
+          <button type="button"
+            class="step-pill ${isActive ? 'active' : ''} ${isDone ? 'done' : ''} ${clickable ? 'clickable' : ''}"
+            ${clickable ? `onclick="goToStep(${st.num})"` : 'disabled'}>
+            <span class="step-dot">${isDone && !isActive ? '✓' : st.num}</span>
+            <span class="step-meta">
+              <span class="step-kicker">Stap ${st.num}</span>
+              <span class="step-name">${st.name}</span>
+            </span>
+          </button>
+        `;
+      }).join('');
+
       document.getElementById('wbHeader').innerHTML = `
-        <div class="wb-title-block">
-          <div class="wb-title-line">
-            <span class="job-code">${job.code}</span>
-            <span class="badge ${domainBadge}">${job.domainLabel}</span>
-            <span class="badge badge-neutral">${job.modeLabel} • ${job.level}</span>
-            <h2>${job.title}</h2>
-          </div>
-          <p class="client-quote"><strong>${job.client}:</strong> ${job.quote}</p>
+        <div class="wb-title-line">
+          <span class="job-code">${job.code}</span>
+          <span class="badge ${domainBadge}">${job.domainLabel}</span>
+          <span class="badge badge-neutral">${job.modeLabel} • ${job.level}</span>
+          <h2>${job.title}</h2>
         </div>
+        <p class="client-quote"><strong>${job.client}:</strong> ${job.quote}</p>
+        <div class="stepper" role="navigation" aria-label="Stappenplan werkbon">${stepperHtml}</div>
       `;
 
-      document.getElementById('schematicTitle').textContent =
-        job.mode === 'build' ? 'Installatieschema — Componenten plaatsen' : 'Installatieschema — Klik op meetpunten';
+      // Coach bar
+      const coach = getCoachInfo(job);
+      const coachEl = document.getElementById('coachBar');
+      coachEl.className = `coach-bar ${coach.isTest ? 'test-mode' : ''}`;
+      coachEl.innerHTML = `
+        <div class="coach-text">
+          <div class="coach-label">${coach.label}</div>
+          <p class="coach-msg">${coach.msg}</p>
+          ${app.state.showHint && coach.hint ? `<div class="coach-hint-box"><strong>💡 Leermeester-tip:</strong> ${coach.hint}</div>` : ''}
+        </div>
+        ${coach.hint ? `<button type="button" class="btn btn-sm" onclick="toggleStepHint()">${app.state.showHint ? 'Tip verbergen' : '💡 Tip tonen'}</button>` : ''}
+      `;
+
+      // Schematic title
+      let schemTitle = 'Technisch Installatieschema';
+      if (job.mode === 'build') {
+        if (app.state.step === 1) schemTitle = 'Stap 1 — Klik een montagevak (A–' + job.slots[job.slots.length - 1].label + ') of kies een onderdeel rechts';
+        else if (app.state.step === 2) schemTitle = 'Stap 2 — Live installatie tijdens inregelen';
+        else schemTitle = 'Live simulatie — Bekijk de werking van jouw installatie';
+      } else {
+        if (app.state.step === 1) schemTitle = 'Stap 1 — Klik op de meetpunten (1–' + job.probes.length + ') om te meten';
+        else if (app.state.step < 4) schemTitle = 'Installatieschema (met jouw meetresultaten)';
+        else schemTitle = 'Live eindtest — Gerepareerde installatie in bedrijf';
+      }
+      document.getElementById('schematicTitle').textContent = schemTitle;
 
       document.getElementById('schematicLegend').innerHTML = job.legend.map(l => `
         <span class="legend-item">
@@ -1980,214 +2808,302 @@
       `).join('');
 
       renderSchematic(job);
+      renderTelemetryStrip(job);
       renderSidePanel(job);
     }
 
     // =========================================================================
-    // INTERACTIVE SVG SCHEMATICS FOR ALL 6 JOBS
+    // LIVE TELEMETRY STRIP BELOW SCHEMATIC
+    // =========================================================================
+    function renderTelemetryStrip(job) {
+      const el = document.getElementById('telemetryStrip');
+      const s = app.state;
+      let items = [];
+
+      // If a live test is running, show that test's exact telemetry!
+      if (s.activeTestId) {
+        const test = job.tests.find(t => t.id === s.activeTestId);
+        if (test) items = test.telemetry(s);
+      }
+
+      if (items.length === 0) {
+        if (job.id === 'wb01') {
+          const p = s.sliders.cvPressure;
+          const pTone = p >= 1.5 && p <= 2.0 ? 'ok' : p > 2.0 ? 'err' : 'warn';
+          items = [
+            { label: 'Componenten', val: `${Object.keys(s.placed).length}/${job.slots.length} geplaatst`, tone: s.maxStep >= 2 ? 'ok' : '' },
+            { label: 'CV-druk (koud)', val: `${p.toFixed(1)} bar`, tone: s.step >= 2 ? pTone : '' },
+            { label: 'Bedrijfsstatus', val: s.step >= 3 ? 'Klaar om te testen' : 'Standby', tone: s.step >= 3 ? 'ok' : '' }
+          ];
+        } else if (job.id === 'wb02') {
+          items = [
+            { label: 'CV-druk', val: s.repaired ? '1,8 bar ✓' : '0,7 bar (!)', tone: s.repaired ? 'ok' : 'err' },
+            { label: 'Overstort 3 bar', val: s.repaired ? 'Vervangen & dicht' : 'Lekt water (!)', tone: s.repaired ? 'ok' : 'err' },
+            { label: 'Status', val: s.repaired ? 'Gerepareerd — test nu!' : `Gemeten: ${s.measuredProbes.size}/${job.probes.length}`, tone: s.repaired ? 'ok' : '' }
+          ];
+        } else if (job.id === 'wb03') {
+          const sl = s.sliders.pipeSlope;
+          const slTone = sl >= 5 && sl <= 20 ? 'ok' : 'warn';
+          items = [
+            { label: 'Componenten', val: `${Object.keys(s.placed).length}/${job.slots.length} geplaatst`, tone: s.maxStep >= 2 ? 'ok' : '' },
+            { label: 'Afschot riool', val: `${sl} mm/m`, tone: s.step >= 2 ? slTone : '' },
+            { label: 'Status', val: s.step >= 3 ? 'Klaar om te testen' : 'In aanleg', tone: s.step >= 3 ? 'ok' : '' }
+          ];
+        } else if (job.id === 'wb04') {
+          items = [
+            { label: 'Ontspanning dak', val: s.repaired ? 'Open ✓' : 'Afgedopt (!)', tone: s.repaired ? 'ok' : 'err' },
+            { label: 'Koud water schacht', val: s.repaired ? '13,5 °C ✓' : '28,5 °C (!)', tone: s.repaired ? 'ok' : 'err' },
+            { label: 'Status', val: s.repaired ? 'Gerepareerd — test nu!' : `Gemeten: ${s.measuredProbes.size}/${job.probes.length}`, tone: s.repaired ? 'ok' : '' }
+          ];
+        } else if (job.id === 'wb05') {
+          const t = s.sliders.wpTemp, f = s.sliders.wpFlow;
+          const h = job.computeHydraulics(t, f);
+          items = [
+            { label: 'Aanvoer / Flow', val: `${t} °C • ${f} L/min`, tone: s.step >= 2 ? (h.tempOk ? 'ok' : 'warn') : '' },
+            { label: 'ΔT warmtepomp', val: `${h.dT.toFixed(1)} K`, tone: s.step >= 2 ? (h.dtOk ? 'ok' : 'err') : '' },
+            { label: 'Live COP', val: `${h.cop.toFixed(2)}`, tone: s.step >= 2 ? (h.copOk ? 'ok' : 'warn') : '' }
+          ];
+        } else if (job.id === 'wb06') {
+          items = [
+            { label: 'Kantine radiatoren', val: s.repaired ? 'In balans ✓' : 'Achterin koud (!)', tone: s.repaired ? 'ok' : 'err' },
+            { label: 'Douches', val: s.repaired ? '38 °C constant ✓' : 'Schommelend (!)', tone: s.repaired ? 'ok' : 'err' },
+            { label: 'Status', val: s.repaired ? 'Gerepareerd — test nu!' : `Gemeten: ${s.measuredProbes.size}/${job.probes.length}`, tone: s.repaired ? 'ok' : '' }
+          ];
+        }
+      }
+
+      el.innerHTML = items.map(it => `
+        <div class="tele-card ${it.tone ? 't-' + it.tone : ''}">
+          <span class="tele-label">${it.label}</span>
+          <span class="tele-val">${it.val}</span>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // INTERACTIVE SVG SCHEMATICS (WITH LIVE OPERATIONAL TEST ANIMATIONS!)
     // =========================================================================
     function renderSchematic(job) {
       const container = document.getElementById('schematicContainer');
-      const flowOn = app.state.testingFlow || app.state.solved;
+      const testId = app.state.activeTestId;
       let inner = '';
 
-      if (job.id === 'wb01') inner = svgWB01(job, flowOn);
-      else if (job.id === 'wb02') inner = svgWB02(job, flowOn);
-      else if (job.id === 'wb03') inner = svgWB03(job, flowOn);
-      else if (job.id === 'wb04') inner = svgWB04(job, flowOn);
-      else if (job.id === 'wb05') inner = svgWB05(job, flowOn);
-      else if (job.id === 'wb06') inner = svgWB06(job, flowOn);
+      if (job.id === 'wb01') inner = svgWB01(job, testId);
+      else if (job.id === 'wb02') inner = svgWB02(job, testId);
+      else if (job.id === 'wb03') inner = svgWB03(job, testId);
+      else if (job.id === 'wb04') inner = svgWB04(job, testId);
+      else if (job.id === 'wb05') inner = svgWB05(job, testId);
+      else if (job.id === 'wb06') inner = svgWB06(job, testId);
 
       container.innerHTML = `
         <svg class="schematic-svg" viewBox="0 0 680 390" role="img" aria-label="Installatieschema ${job.title}">
-          <defs>
-            <marker id="arrRed" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-              <path d="M0 1 L8 5 L0 9 z" fill="#d43d2a"/>
-            </marker>
-            <marker id="arrBlue" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-              <path d="M0 1 L8 5 L0 9 z" fill="#1b6db0"/>
-            </marker>
-            <marker id="arrGrey" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-              <path d="M0 1 L8 5 L0 9 z" fill="#4c5764"/>
-            </marker>
-          </defs>
           ${inner}
         </svg>
       `;
-
-      // Caption / interactive hint
-      const cap = document.getElementById('schematicCaption');
-      if (job.mode === 'build') {
-        const placedCount = Object.keys(app.state.placed).length;
-        cap.innerHTML = `
-          <span><strong>Tip:</strong> Klik eerst een component rechts (of sleep hem) en klik op een montagevak (A–${job.slots[job.slots.length - 1].label}). Klik op een geplaatst vak om te legen.</span>
-          <span class="job-code">Geplaatst: ${placedCount}/${job.slots.length}</span>
-        `;
-      } else {
-        const toolName = app.state.activeTool === 'pressure' ? 'Manometer' : app.state.activeTool === 'temp' ? 'IR-Thermometer' : 'Inspectie / Voelen';
-        cap.innerHTML = `
-          <span><strong>Actief gereedschap:</strong> ${toolName} — klik op de oranje meetpunten in het schema om metingen uit te voeren.</span>
-          <span class="job-code">Gemeten punten: ${app.state.measuredProbes.size}/${job.probes.length}</span>
-        `;
-      }
     }
 
     function renderBuildSlotsSVG(job) {
+      const editable = app.state.step === 1;
       return job.slots.map(slot => {
         const partId = app.state.placed[slot.id];
         const part = partId ? job.parts.find(p => p.id === partId) : null;
         const status = app.state.slotStatus[slot.id];
+        const isFocused = editable && app.state.focusedSlotId === slot.id;
         let cls = 'slot-box';
         if (status === 'ok') cls += ' state-ok';
         else if (status === 'err') cls += ' state-err';
         else if (part) cls += ' filled';
-        else if (app.state.selectedPartId) cls += ' highlight-target';
+        if (isFocused) cls += ' focused-slot';
 
-        const displayName = part ? part.name : `Montagevak ${slot.label}`;
-        const subText = part ? (status === 'ok' ? '✓ Juist geplaatst' : status === 'err' ? '✕ Controleer plek' : 'Klik om te legen') : slot.hint;
+        const displayName = part ? part.name : `Vak ${slot.label}`;
+        const subText = part
+          ? (status === 'ok' ? '✓ Juist gemonteerd' : status === 'err' ? '✕ Verkeerd onderdeel' : (editable ? 'Geplaatst (klik=wissel)' : 'Gemonteerd'))
+          : slot.hint;
 
         return `
           <g class="slot-group"
              onclick="handleSlotClick('${slot.id}')"
              ondragover="event.preventDefault()"
              ondrop="handleSlotDrop(event, '${slot.id}')">
+            ${isFocused ? `<rect x="${slot.x - 4}" y="${slot.y - 4}" width="${slot.w + 8}" height="${slot.h + 8}" rx="10" fill="none" stroke="#c84624" stroke-width="2" opacity="0.45"/>` : ''}
             <rect class="${cls}" x="${slot.x}" y="${slot.y}" width="${slot.w}" height="${slot.h}" rx="7"
                   fill="#ffffff" stroke="#8fa3ba" stroke-width="1.8" stroke-dasharray="5 3" />
-            <circle cx="${slot.x + 12}" cy="${slot.y + 12}" r="9" fill="${status === 'ok' ? '#157a4c' : status === 'err' ? '#bf2626' : '#1c3552'}"/>
+            <circle cx="${slot.x + 12}" cy="${slot.y + 12}" r="9" fill="${status === 'ok' ? '#14794b' : status === 'err' ? '#be2525' : isFocused ? '#c84624' : '#183452'}"/>
             <text x="${slot.x + 12}" y="${slot.y + 16}" text-anchor="middle" fill="#ffffff" font-size="10.5" font-weight="700">${slot.label}</text>
-            <text x="${slot.x + 26}" y="${slot.y + 17}" fill="#162230" font-size="10.5" font-weight="700">${truncate(displayName, 18)}</text>
-            <text x="${slot.x + 10}" y="${slot.y + 33}" fill="${status === 'ok' ? '#157a4c' : status === 'err' ? '#bf2626' : '#586a7e'}" font-size="9.5">${truncate(subText, 22)}</text>
+            <text x="${slot.x + 26}" y="${slot.y + 17}" fill="#142230" font-size="10.5" font-weight="700">${truncate(displayName, 17)}</text>
+            <text x="${slot.x + 10}" y="${slot.y + 33}" fill="${status === 'ok' ? '#14794b' : status === 'err' ? '#be2525' : '#586a7e'}" font-size="9.5">${truncate(subText, 22)}</text>
           </g>
         `;
       }).join('');
     }
 
     function renderProbesSVG(job) {
+      // Hide probe targets during Step 4 live test so the repaired schematic shines cleanly
+      if (app.state.step === 4) return '';
       return job.probes.map((p, idx) => {
         const done = app.state.measuredProbes.has(p.id);
         const hasAlert = app.state.logs.some(l => l.probeId === p.id && l.alert);
-        const fill = hasAlert ? '#bf2626' : done ? '#157a4c' : '#d98a16';
+        const isSelected = app.state.activeProbeId === p.id;
+        const fill = hasAlert ? '#be2525' : done ? '#14794b' : '#d98a16';
         return `
           <g class="probe-node" onclick="handleProbeClick('${p.id}')">
             ${!done ? `<circle class="probe-pulse" cx="${p.x}" cy="${p.y}" r="14" fill="none" stroke="${fill}" stroke-width="2"/>` : ''}
+            ${isSelected ? `<circle cx="${p.x}" cy="${p.y}" r="18" fill="none" stroke="#1463a8" stroke-width="2.5" stroke-dasharray="4 2"/>` : ''}
             <circle class="probe-ring" cx="${p.x}" cy="${p.y}" r="13" fill="${fill}" stroke="#ffffff" stroke-width="2.5"/>
-            <text x="${p.x}" y="${p.y + 4}" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">${idx + 1}</text>
-            <rect x="${p.x - 56}" y="${p.y + 16}" width="112" height="18" rx="4" fill="#162230" fill-opacity="0.88"/>
+            <text x="${p.x}" y="${p.y + 4}" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">${hasAlert ? '!' : idx + 1}</text>
+            <rect x="${p.x - 56}" y="${p.y + 16}" width="112" height="18" rx="4" fill="#142230" fill-opacity="0.9"/>
             <text x="${p.x}" y="${p.y + 28.5}" text-anchor="middle" fill="#ffffff" font-size="9.5" font-weight="600">${truncate(p.name, 20)}</text>
           </g>
         `;
       }).join('');
     }
 
-    function truncate(str, n) {
-      return str.length > n ? str.slice(0, n - 1) + '…' : str;
+    function svgBadge(x, y, text, color) {
+      const w = Math.max(92, text.length * 6.2 + 16);
+      return `
+        <g>
+          <rect x="${x - w / 2}" y="${y - 11}" width="${w}" height="22" rx="11" fill="${color}" stroke="#ffffff" stroke-width="1.5"/>
+          <text x="${x}" y="${y + 3.5}" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="700">${text}</text>
+        </g>
+      `;
     }
 
-    // --- SVG 1: HR-combiketel aanleg ---
-    function svgWB01(job, flowOn) {
+    // --- SVG 1: HR-combiketel ---
+    function svgWB01(job, testId) {
       const pVal = app.state.sliders.cvPressure;
-      const pColor = pVal >= 1.5 && pVal <= 2.0 ? '#157a4c' : pVal > 2.0 ? '#bf2626' : '#b4690e';
+      const heatOn = testId === 't_heat';
+      const tapOn = testId === 't_tap';
+      const airOn = testId === 't_air';
+      const dispBar = heatOn ? (pVal + 0.2).toFixed(1) : pVal.toFixed(1);
+      const dispMode = heatOn ? 'CV 70°C' : tapOn ? 'TAP 60°C' : airOn ? 'ONTLUCHT' : 'STANDBY';
+      const radFill = heatOn ? '#fbe4dc' : '#f2f5f9';
+      const radStroke = heatOn ? '#c84624' : '#5c6f84';
+
       return `
-        <!-- Room backdrop -->
         <rect x="18" y="16" width="644" height="358" rx="10" fill="#fbfcfe" stroke="#e3eaf2"/>
         <text x="32" y="36" fill="#6d7f94" font-size="11" font-weight="700">ZOLDEROPSTELLING — HR-COMBIKETEL</text>
 
-        <!-- HR-ketel unit -->
-        <rect x="275" y="42" width="136" height="106" rx="8" fill="#eef3f8" stroke="#1c3552" stroke-width="2.2"/>
-        <text x="343" y="68" text-anchor="middle" fill="#1c3552" font-size="13" font-weight="800">HR-COMBIKETEL</text>
-        <rect x="308" y="80" width="70" height="34" rx="5" fill="#162230"/>
-        <text x="343" y="96" text-anchor="middle" fill="#7be0a7" font-size="11" font-family="monospace" font-weight="700">${pVal.toFixed(1)} bar</text>
-        <text x="343" y="109" text-anchor="middle" fill="${pColor === '#157a4c' ? '#7be0a7' : '#f7b267'}" font-size="9" font-family="monospace">${flowOn ? 'IN BEDRIJF' : 'STANDBY'}</text>
+        <!-- HR-ketel -->
+        <rect x="275" y="42" width="136" height="106" rx="8" fill="#eef3f8" stroke="#183452" stroke-width="2.2"/>
+        <text x="343" y="66" text-anchor="middle" fill="#183452" font-size="13" font-weight="800">HR-COMBIKETEL</text>
+        <rect x="302" y="76" width="82" height="38" rx="5" fill="#142230"/>
+        <text x="343" y="93" text-anchor="middle" fill="#7be0a7" font-size="11.5" font-family="monospace" font-weight="700">${dispBar} bar</text>
+        <text x="343" y="107" text-anchor="middle" fill="${(heatOn || tapOn || airOn) ? '#7be0a7' : '#f7b267'}" font-size="9.5" font-family="monospace">${dispMode}</text>
         <text x="295" y="140" fill="#d43d2a" font-size="9" font-weight="700">CV-A</text>
         <text x="333" y="140" fill="#d43d2a" font-size="9" font-weight="700">WW</text>
         <text x="364" y="140" fill="#1b6db0" font-size="9" font-weight="700">KW</text>
         <text x="392" y="140" fill="#1b6db0" font-size="9" font-weight="700">CV-R</text>
 
-        <!-- CV Aanvoer (red) -->
+        <!-- CV Aanvoer -->
         <path d="M 300 148 L 300 220 L 66 220 L 66 72 L 226 72" fill="none" stroke="#d43d2a" stroke-width="5.5" stroke-linejoin="round"/>
         <path d="M 66 220 L 66 300 L 122 300" fill="none" stroke="#d43d2a" stroke-width="5.5" stroke-linejoin="round"/>
-        ${flowOn ? `<path class="flow-anim" d="M 300 148 L 300 220 L 66 220 L 66 300 L 122 300" fill="none" stroke="#ffbfb5" stroke-width="2.5"/>` : ''}
+        ${(heatOn || airOn) ? `<path class="flow-anim" d="M 300 148 L 300 220 L 66 220 L 66 300 L 122 300" fill="none" stroke="#ffd2ca" stroke-width="2.6"/>` : ''}
 
         <!-- Radiator -->
-        <rect x="122" y="274" width="126" height="68" rx="6" fill="#f2f5f9" stroke="#5c6f84" stroke-width="2"/>
-        <line x1="142" y1="280" x2="142" y2="336" stroke="#8fa3ba" stroke-width="3"/>
-        <line x1="162" y1="280" x2="162" y2="336" stroke="#8fa3ba" stroke-width="3"/>
-        <line x1="182" y1="280" x2="182" y2="336" stroke="#8fa3ba" stroke-width="3"/>
-        <line x1="202" y1="280" x2="202" y2="336" stroke="#8fa3ba" stroke-width="3"/>
-        <line x1="222" y1="280" x2="222" y2="336" stroke="#8fa3ba" stroke-width="3"/>
-        <text x="185" y="357" text-anchor="middle" fill="#4b5d73" font-size="11" font-weight="700">CV-Radiatorcircuit</text>
+        <rect x="122" y="274" width="126" height="68" rx="6" fill="${radFill}" stroke="${radStroke}" stroke-width="2.2"/>
+        <line x1="142" y1="280" x2="142" y2="336" stroke="${heatOn ? '#d96e52' : '#8fa3ba'}" stroke-width="3"/>
+        <line x1="162" y1="280" x2="162" y2="336" stroke="${heatOn ? '#d96e52' : '#8fa3ba'}" stroke-width="3"/>
+        <line x1="182" y1="280" x2="182" y2="336" stroke="${heatOn ? '#d96e52' : '#8fa3ba'}" stroke-width="3"/>
+        <line x1="202" y1="280" x2="202" y2="336" stroke="${heatOn ? '#d96e52' : '#8fa3ba'}" stroke-width="3"/>
+        <line x1="222" y1="280" x2="222" y2="336" stroke="${heatOn ? '#d96e52' : '#8fa3ba'}" stroke-width="3"/>
+        <text x="185" y="357" text-anchor="middle" fill="${heatOn ? '#c84624' : '#4b5d73'}" font-size="11" font-weight="700">${heatOn ? 'Radiator warm (68 °C) ✓' : 'CV-Radiatorcircuit'}</text>
 
-        <!-- CV Retour (blue) -->
+        <!-- CV Retour -->
         <path d="M 248 332 L 580 332 L 580 250 L 398 250 L 398 148" fill="none" stroke="#1b6db0" stroke-width="5.5" stroke-linejoin="round"/>
-        ${flowOn ? `<path class="flow-anim" d="M 248 332 L 580 332 L 580 250 L 398 250 L 398 148" fill="none" stroke="#9fd2ff" stroke-width="2.5"/>` : ''}
+        ${(heatOn || airOn) ? `<path class="flow-anim" d="M 248 332 L 580 332 L 580 250 L 398 250 L 398 148" fill="none" stroke="#9fd2ff" stroke-width="2.6"/>` : ''}
 
         <!-- Koud water toevoer -->
-        <path d="M 640 206 L 372 206 L 372 148" fill="none" stroke="#1565a8" stroke-width="4.5" stroke-dasharray="1 0"/>
-        <text x="582" y="196" fill="#1565a8" font-size="10.5" font-weight="700">Koud drinkwater →</text>
+        <path d="M 640 206 L 372 206 L 372 148" fill="none" stroke="#1565a8" stroke-width="4.5"/>
+        ${tapOn ? `<path class="flow-anim" d="M 640 206 L 372 206 L 372 148" fill="none" stroke="#a6d7ff" stroke-width="2.4"/>` : ''}
+        <text x="582" y="196" fill="#1565a8" font-size="10.5" font-weight="700">← Koud drinkwater</text>
 
         <!-- Warm water uit -->
-        <path d="M 338 148 L 338 166 L 635 166" fill="none" stroke="#e0583c" stroke-width="3.5"/>
-        <text x="540" y="159" fill="#c94726" font-size="10" font-weight="700">Warm tapwater (60 °C) →</text>
+        <path d="M 338 148 L 338 166 L 635 166" fill="none" stroke="#e0583c" stroke-width="4"/>
+        ${tapOn ? `<path class="flow-anim" d="M 338 148 L 338 166 L 635 166" fill="none" stroke="#ffd2ca" stroke-width="2.4"/>` : ''}
+        <text x="530" y="159" fill="#c84624" font-size="10" font-weight="700">Warm tapwater (60 °C) →</text>
 
-        <!-- Rioleringsafvoer -->
+        <!-- Afvoer -->
         <path d="M 312 220 L 312 252" fill="none" stroke="#6c7b8c" stroke-width="3" stroke-dasharray="4 3"/>
         <text x="312" y="264" text-anchor="middle" fill="#6c7b8c" font-size="9.5">Afvoer / trechter</text>
 
         ${renderBuildSlotsSVG(job)}
+
+        ${airOn ? `
+          <circle class="bubble-anim" cx="152" cy="46" r="4" fill="#9fd2ff" stroke="#1463a8" stroke-width="1.2"/>
+          <circle class="bubble-anim" cx="166" cy="42" r="3" fill="#9fd2ff" stroke="#1463a8" stroke-width="1.2"/>
+          ${svgBadge(160, 108, 'Lucht afgevoerd ✓', '#14794b')}
+        ` : ''}
+        ${heatOn ? svgBadge(582, 252, 'Uitzetting opgevangen ✓', '#14794b') : ''}
+        ${tapOn ? svgBadge(540, 134, 'Tapwater 60 °C ✓', '#14794b') : ''}
       `;
     }
 
-    // --- SVG 2: CV-druk valt weg & overstort lekt ---
-    function svgWB02(job, flowOn) {
+    // --- SVG 2: CV-druk & expansievat ---
+    function svgWB02(job, testId) {
+      const rep = app.state.repaired;
+      const warmOn = testId === 't_warm';
+      const coldOn = testId === 't_cold';
+      const dripOn = testId === 't_drip';
+      const barTxt = warmOn ? '2.1 bar OK' : rep ? '1.8 bar OK' : '0.7 bar (!)';
+
       return `
         <rect x="18" y="16" width="644" height="358" rx="10" fill="#fbfcfe" stroke="#e3eaf2"/>
-        <text x="32" y="36" fill="#6d7f94" font-size="11" font-weight="700">STORINGSOPSTELLING — CV-INSTALLATIE BOVENWONING</text>
+        <text x="32" y="36" fill="#6d7f94" font-size="11" font-weight="700">${rep ? 'GEREPAREERDE CV-INSTALLATIE — EINDTEST' : 'STORINGSOPSTELLING — CV-INSTALLATIE BOVENWONING'}</text>
 
         <!-- Ketel -->
-        <rect x="120" y="52" width="132" height="106" rx="8" fill="#eef3f8" stroke="#1c3552" stroke-width="2.2"/>
-        <text x="186" y="76" text-anchor="middle" fill="#1c3552" font-size="12.5" font-weight="800">CV-KETEL</text>
-        <rect x="148" y="88" width="76" height="24" rx="4" fill="#162230"/>
-        <text x="186" y="104" text-anchor="middle" fill="${app.state.solved ? '#7be0a7' : '#ff8a8a'}" font-size="11" font-family="monospace" font-weight="700">${app.state.solved ? '1.8 bar OK' : '0.7 bar (!)'}</text>
+        <rect x="120" y="52" width="132" height="106" rx="8" fill="#eef3f8" stroke="#183452" stroke-width="2.2"/>
+        <text x="186" y="76" text-anchor="middle" fill="#183452" font-size="12.5" font-weight="800">CV-KETEL</text>
+        <rect x="144" y="88" width="84" height="30" rx="4" fill="#142230"/>
+        <text x="186" y="102" text-anchor="middle" fill="${rep ? '#7be0a7' : '#ff8a8a'}" font-size="11" font-family="monospace" font-weight="700">${barTxt}</text>
+        <text x="186" y="114" text-anchor="middle" fill="${warmOn ? '#ffb88c' : '#9fb4c9'}" font-size="8.5" font-family="monospace">${warmOn ? 'VOLLAST 70°C' : rep ? 'GEREED' : 'DRUKSTORING'}</text>
 
         <!-- CV Aanvoer -->
         <path d="M 155 158 L 155 280 L 92 280" fill="none" stroke="#d43d2a" stroke-width="5.5" stroke-linejoin="round"/>
         <path d="M 155 205 L 285 205" fill="none" stroke="#d43d2a" stroke-width="4.5"/>
-        ${flowOn ? `<path class="flow-anim" d="M 155 158 L 155 280 L 92 280" fill="none" stroke="#ffbfb5" stroke-width="2.2"/>` : ''}
+        ${warmOn ? `<path class="flow-anim" d="M 155 158 L 155 280 L 92 280" fill="none" stroke="#ffd2ca" stroke-width="2.5"/>` : ''}
 
-        <!-- Overstort & druppelende trechter -->
-        <rect x="266" y="192" width="32" height="26" rx="4" fill="#e6ecf2" stroke="#52657a" stroke-width="1.8"/>
+        <!-- Overstort & trechter -->
+        <rect x="266" y="192" width="32" height="26" rx="4" fill="${rep ? '#e9f7ef' : '#e6ecf2'}" stroke="${rep ? '#14794b' : '#52657a'}" stroke-width="2"/>
         <path d="M 282 218 L 282 278" fill="none" stroke="#586a7e" stroke-width="3.5"/>
         <polygon points="270,276 294,276 286,294 278,294" fill="#d9e2ec" stroke="#586a7e" stroke-width="1.5"/>
-        ${!app.state.solved ? `
+        ${!rep ? `
           <circle cx="282" cy="242" r="3.5" fill="#1565a8"/>
           <circle cx="282" cy="260" r="3" fill="#1565a8"/>
-          <text x="305" y="254" fill="#bf2626" font-size="10.5" font-weight="700">Lekt water!</text>
-        ` : `<text x="305" y="254" fill="#157a4c" font-size="10.5" font-weight="700">Droog &amp; dicht ✓</text>`}
+          <text x="305" y="254" fill="#be2525" font-size="10.5" font-weight="700">Lekt water!</text>
+        ` : `<text x="305" y="254" fill="#14794b" font-size="10.5" font-weight="700">Nieuw • Kurkdroog ✓</text>`}
 
         <!-- Radiator -->
-        <rect x="46" y="274" width="118" height="68" rx="6" fill="#f2f5f9" stroke="#5c6f84" stroke-width="2"/>
-        <line x1="68" y1="280" x2="68" y2="336" stroke="#8fa3ba" stroke-width="3"/>
-        <line x1="90" y1="280" x2="90" y2="336" stroke="#8fa3ba" stroke-width="3"/>
-        <line x1="112" y1="280" x2="112" y2="336" stroke="#8fa3ba" stroke-width="3"/>
-        <line x1="134" y1="280" x2="134" y2="336" stroke="#8fa3ba" stroke-width="3"/>
+        <rect x="46" y="274" width="118" height="68" rx="6" fill="${warmOn ? '#fbe4dc' : '#f2f5f9'}" stroke="${warmOn ? '#c84624' : '#5c6f84'}" stroke-width="2"/>
+        <line x1="68" y1="280" x2="68" y2="336" stroke="${warmOn ? '#d96e52' : '#8fa3ba'}" stroke-width="3"/>
+        <line x1="90" y1="280" x2="90" y2="336" stroke="${warmOn ? '#d96e52' : '#8fa3ba'}" stroke-width="3"/>
+        <line x1="112" y1="280" x2="112" y2="336" stroke="${warmOn ? '#d96e52' : '#8fa3ba'}" stroke-width="3"/>
+        <line x1="134" y1="280" x2="134" y2="336" stroke="${warmOn ? '#d96e52' : '#8fa3ba'}" stroke-width="3"/>
 
         <!-- CV Retour -->
         <path d="M 164 328 L 525 328 L 525 180 L 222 180 L 222 158" fill="none" stroke="#1b6db0" stroke-width="5.5" stroke-linejoin="round"/>
-        ${flowOn ? `<path class="flow-anim" d="M 164 328 L 525 328 L 525 180 L 222 180 L 222 158" fill="none" stroke="#9fd2ff" stroke-width="2.2"/>` : ''}
+        ${warmOn ? `<path class="flow-anim" d="M 164 328 L 525 328 L 525 180 L 222 180 L 222 158" fill="none" stroke="#9fd2ff" stroke-width="2.5"/>` : ''}
 
-        <!-- Expansievat (rood) -->
-        <rect x="485" y="205" width="80" height="92" rx="28" fill="${app.state.solved ? '#d9483b' : '#b8372c'}" stroke="#7c1f17" stroke-width="2.2"/>
-        <line x1="487" y1="252" x2="563" y2="252" stroke="#f7c8c3" stroke-width="2" stroke-dasharray="4 3"/>
-        <text x="525" y="314" text-anchor="middle" fill="#4b5d73" font-size="11" font-weight="700">Expansievat 18L</text>
+        <!-- Expansievat -->
+        <rect x="485" y="205" width="80" height="92" rx="28" fill="${rep ? '#d9483b' : '#9c3228'}" stroke="${rep ? '#14794b' : '#7c1f17'}" stroke-width="2.4"/>
+        <line x1="487" y1="${warmOn ? 260 : 250}" x2="563" y2="${warmOn ? 260 : 250}" stroke="${rep ? '#a4f0c5' : '#f7c8c3'}" stroke-width="2.4" stroke-dasharray="${rep ? 'none' : '4 3'}"/>
+        <text x="525" y="314" text-anchor="middle" fill="#4b5d73" font-size="11" font-weight="700">${rep ? 'Nieuw Expansievat (1,0 bar)' : 'Expansievat 18L'}</text>
+
+        ${coldOn ? svgBadge(525, 188, 'Voordruk 1,0 bar ✓', '#14794b') : ''}
+        ${warmOn ? svgBadge(525, 188, 'Uitzetting opgevangen ✓', '#14794b') : ''}
+        ${dripOn ? svgBadge(340, 224, 'Overstort 100% dicht ✓', '#14794b') : ''}
 
         ${renderProbesSVG(job)}
       `;
     }
 
     // --- SVG 3: Badkamer drinkwater & binnenriolering ---
-    function svgWB03(job, flowOn) {
+    function svgWB03(job, testId) {
       const slope = app.state.sliders.pipeSlope;
       const slopeDy = Math.min(28, slope * 0.65);
+      const drinkOn = testId === 't_drink';
+      const ventOn = testId === 't_vent';
+      const drainOn = testId === 't_drain';
+
       return `
         <rect x="18" y="16" width="644" height="358" rx="10" fill="#fbfcfe" stroke="#e3eaf2"/>
         <text x="32" y="36" fill="#6d7f94" font-size="11" font-weight="700">BADKAMER — DRINKWATER (NEN 1006) &amp; BINNENRIOLERING (NEN 3215)</text>
@@ -2196,44 +3112,53 @@
         <rect x="34" y="294" width="38" height="34" rx="5" fill="#dceaf8" stroke="#1565a8" stroke-width="2"/>
         <text x="53" y="315" text-anchor="middle" fill="#1565a8" font-size="10" font-weight="800">WM</text>
 
-        <!-- Koud drinkwater net -->
+        <!-- Koud drinkwater -->
         <path d="M 72 312 L 245 312 L 245 110 L 405 110 L 405 148" fill="none" stroke="#1565a8" stroke-width="4.5" stroke-linejoin="round"/>
-        ${flowOn ? `<path class="flow-anim" d="M 72 312 L 245 312 L 245 110 L 405 110 L 405 148" fill="none" stroke="#9fd2ff" stroke-width="2"/>` : ''}
+        ${drinkOn ? `<path class="flow-anim" d="M 72 312 L 245 312 L 245 110 L 405 110 L 405 148" fill="none" stroke="#a6d7ff" stroke-width="2.4"/>` : ''}
 
         <!-- Wasmachine -->
         <rect x="112" y="88" width="76" height="82" rx="6" fill="#eef3f8" stroke="#5c6f84" stroke-width="1.8"/>
-        <circle cx="150" cy="134" r="21" fill="#ffffff" stroke="#5c6f84" stroke-width="2"/>
+        <circle cx="150" cy="134" r="21" fill="${drinkOn ? '#dceefa' : '#ffffff'}" stroke="#5c6f84" stroke-width="2"/>
         <text x="150" y="105" text-anchor="middle" fill="#4b5d73" font-size="9.5" font-weight="700">Wasmachine</text>
         <path d="M 188 164 L 245 164" fill="none" stroke="#1565a8" stroke-width="4"/>
 
         <!-- Wastafel -->
-        <path d="M 366 150 L 454 150 L 444 186 L 376 186 Z" fill="#eef3f8" stroke="#5c6f84" stroke-width="2"/>
+        <path d="M 366 150 L 454 150 L 444 186 L 376 186 Z" fill="${(drinkOn || drainOn) ? '#dceefa' : '#eef3f8'}" stroke="#5c6f84" stroke-width="2"/>
         <text x="410" y="142" text-anchor="middle" fill="#4b5d73" font-size="10.5" font-weight="700">Wastafel</text>
 
-        <!-- Riool afvoer wastafel + douche naar standleiding -->
+        <!-- Riool -->
         <path d="M 410 186 L 410 315" fill="none" stroke="#4c5764" stroke-width="7"/>
+        ${drainOn ? `<path class="flow-anim" d="M 410 186 L 410 315" fill="none" stroke="#a8d5ff" stroke-width="3"/>` : ''}
         <path d="M 332 308 L 592 ${308 + slopeDy}" fill="none" stroke="#4c5764" stroke-width="8" stroke-linecap="round"/>
+        ${drainOn ? `<path class="flow-anim" d="M 332 308 L 592 ${308 + slopeDy}" fill="none" stroke="#a8d5ff" stroke-width="3.2"/>` : ''}
         <text x="36" y="362" fill="#4c5764" font-size="10.5" font-weight="700">Verzamelleiding afschot: ${slope} mm/m</text>
-        ${flowOn ? `<path class="flow-anim" d="M 332 308 L 592 ${308 + slopeDy}" fill="none" stroke="#a6b4c4" stroke-width="3"/>` : ''}
 
-        <!-- Standleiding verticaal -->
+        <!-- Standleiding -->
         <line x1="592" y1="30" x2="592" y2="365" stroke="#4c5764" stroke-width="11"/>
+        ${(ventOn || drainOn) ? `<path class="flow-anim" d="M 592 34 L 592 362" fill="none" stroke="${ventOn ? '#7be0a7' : '#a8d5ff'}" stroke-width="3.5"/>` : ''}
         <text x="612" y="190" fill="#4c5764" font-size="10.5" font-weight="700" transform="rotate(90 612 190)">STANDLEIDING Ø110</text>
-        <!-- Daklijn -->
         <line x1="510" y1="88" x2="654" y2="88" stroke="#8a4a12" stroke-width="3" stroke-dasharray="6 4"/>
         <text x="646" y="102" text-anchor="end" fill="#8a4a12" font-size="9.5" font-weight="700">Dakvlak</text>
 
         ${renderBuildSlotsSVG(job)}
+
+        ${drinkOn ? svgBadge(168, 272, 'EA + EB blokkeren terugstroom ✓', '#14794b') : ''}
+        ${ventOn ? `${svgBadge(566, 118, 'Luchttoevoer open ✓', '#14794b')}${svgBadge(414, 272, 'Waterslot 50 mm vol ✓', '#14794b')}` : ''}
+        ${drainOn ? svgBadge(515, 294, `Vloeiende afvoer (${slope} mm/m) ✓`, '#14794b') : ''}
       `;
     }
 
     // --- SVG 4: Rioollucht & lauw koud water ---
-    function svgWB04(job, flowOn) {
+    function svgWB04(job, testId) {
+      const rep = app.state.repaired;
+      const flushOn = testId === 't_flush';
+      const coldOn = testId === 't_cold';
+      const hotOn = testId === 't_hot';
+
       return `
         <rect x="18" y="16" width="644" height="358" rx="10" fill="#fbfcfe" stroke="#e3eaf2"/>
-        <text x="32" y="36" fill="#6d7f94" font-size="11" font-weight="700">STORINGSDWARSDOORSNEDE — LEIDINGSCHACHT &amp; STANDLEIDING</text>
+        <text x="32" y="36" fill="#6d7f94" font-size="11" font-weight="700">${rep ? 'GEREPAREERDE WONING — EINDTEST' : 'STORINGSDWARSDOORSNEDE — LEIDINGSCHACHT & STANDLEIDING'}</text>
 
-        <!-- Floor dividers -->
         <line x1="30" y1="128" x2="650" y2="128" stroke="#cfd8e3" stroke-width="2" stroke-dasharray="6 4"/>
         <line x1="30" y1="268" x2="650" y2="268" stroke="#cfd8e3" stroke-width="2" stroke-dasharray="6 4"/>
         <text x="40" y="118" fill="#6d7f94" font-size="10" font-weight="700">ZOLDER / DAK</text>
@@ -2241,153 +3166,240 @@
         <text x="40" y="362" fill="#6d7f94" font-size="10" font-weight="700">METERKAST / BG</text>
 
         <!-- Leidingschacht -->
-        <rect x="128" y="132" width="68" height="190" rx="6" fill="${app.state.solved ? '#eef6fd' : '#fff2ed'}" stroke="${app.state.solved ? '#98c1e8' : '#e8a28d'}" stroke-width="1.8"/>
+        <rect x="128" y="132" width="68" height="190" rx="6" fill="${rep ? '#eaf6fd' : '#fff2ed'}" stroke="${rep ? '#14794b' : '#e8a28d'}" stroke-width="2"/>
         <text x="162" y="148" text-anchor="middle" fill="#4b5d73" font-size="9.5" font-weight="700">Schacht</text>
 
-        <!-- Koud water & CV parallel in schacht -->
-        <path d="M 88 310 L 148 310 L 148 168 L 352 168" fill="none" stroke="#1565a8" stroke-width="4.5" stroke-linejoin="round"/>
-        <path d="M 172 320 L 172 152 L 385 152" fill="none" stroke="#d43d2a" stroke-width="4.5" stroke-linejoin="round"/>
-        ${!app.state.solved ? `<text x="206" y="198" fill="#bf2626" font-size="10" font-weight="700">Warmteoverdracht!</text>` : `<text x="206" y="198" fill="#157a4c" font-size="10" font-weight="700">Geïsoleerd &lt;25°C ✓</text>`}
+        <!-- Koud water & CV -->
+        <path d="M 88 310 L 146 310 L 146 168 L 352 168" fill="none" stroke="#1565a8" stroke-width="4.5" stroke-linejoin="round"/>
+        ${coldOn ? `<path class="flow-anim" d="M 88 310 L 146 310 L 146 168 L 352 168" fill="none" stroke="#a6d7ff" stroke-width="2.4"/>` : ''}
+        <path d="M 176 320 L 176 152 L 385 152" fill="none" stroke="#d43d2a" stroke-width="4.5" stroke-linejoin="round"/>
+        ${hotOn ? `<path class="flow-anim" d="M 176 320 L 176 152 L 385 152" fill="none" stroke="#ffd2ca" stroke-width="2.4"/>` : ''}
+        ${!rep
+          ? `<text x="206" y="198" fill="#be2525" font-size="10" font-weight="700">Warmteoverdracht!</text>`
+          : `<text x="206" y="198" fill="#14794b" font-size="10" font-weight="700">Gescheiden &amp; geïsoleerd ✓</text>`}
 
-        <!-- Wastafel / Douche -->
-        <rect x="224" y="210" width="84" height="36" rx="5" fill="#eef3f8" stroke="#5c6f84" stroke-width="1.8"/>
+        <!-- Douche / Sifon -->
+        <rect x="224" y="210" width="84" height="36" rx="5" fill="${flushOn ? '#e9f7ef' : '#eef3f8'}" stroke="${flushOn ? '#14794b' : '#5c6f84'}" stroke-width="2"/>
         <text x="266" y="232" text-anchor="middle" fill="#4b5d73" font-size="10" font-weight="700">Douche/Sifon</text>
-        <!-- Afvoer naar standleiding -->
         <path d="M 266 246 L 266 284 L 540 284" fill="none" stroke="#4c5764" stroke-width="7" stroke-linejoin="round"/>
 
         <!-- Standleiding -->
         <line x1="540" y1="68" x2="540" y2="355" stroke="#4c5764" stroke-width="11"/>
-        <!-- Eindkap (afgedopt) -->
-        ${!app.state.solved
-          ? `<rect x="528" y="56" width="24" height="14" rx="2" fill="#bf2626"/><text x="562" y="66" fill="#bf2626" font-size="10" font-weight="700">Afgedopt!</text>`
-          : `<text x="562" y="66" fill="#157a4c" font-size="10" font-weight="700">Open dakuitmonding ✓</text>`
-        }
+        ${flushOn ? `<path class="flow-anim" d="M 540 68 L 540 352" fill="none" stroke="#7be0a7" stroke-width="3.5"/>` : ''}
+        ${!rep
+          ? `<rect x="528" y="56" width="24" height="14" rx="2" fill="#be2525"/><text x="562" y="66" fill="#be2525" font-size="10" font-weight="700">Afgedopt!</text>`
+          : `<text x="562" y="66" fill="#14794b" font-size="10" font-weight="700">Open dakuitmonding ✓</text>`}
 
-        <!-- Toilet op verdieping -->
-        <rect x="442" y="198" width="54" height="44" rx="8" fill="#eef3f8" stroke="#5c6f84" stroke-width="1.8"/>
+        <!-- WC -->
+        <rect x="442" y="198" width="54" height="44" rx="8" fill="${flushOn ? '#dceefa' : '#eef3f8'}" stroke="#5c6f84" stroke-width="1.8"/>
         <text x="469" y="224" text-anchor="middle" fill="#4b5d73" font-size="10" font-weight="700">WC</text>
         <path d="M 496 232 L 540 245" fill="none" stroke="#4c5764" stroke-width="8"/>
+        ${flushOn ? `<path class="flow-anim" d="M 496 232 L 540 245" fill="none" stroke="#a6d7ff" stroke-width="3"/>` : ''}
+
+        ${flushOn ? `${svgBadge(540, 104, 'Buitenlucht stroomt in ✓', '#14794b')}${svgBadge(266, 200, 'Waterslot 50 mm vol ✓', '#14794b')}` : ''}
+        ${coldOn ? svgBadge(340, 185, 'Koud water 13,5 °C (<25°C) ✓', '#14794b') : ''}
+        ${hotOn ? svgBadge(390, 140, 'Warm tapwater 61,0 °C ✓', '#14794b') : ''}
 
         ${renderProbesSVG(job)}
       `;
     }
 
     // --- SVG 5: Hybride warmtepomp & vloerverwarming ---
-    function svgWB05(job, flowOn) {
+    function svgWB05(job, testId) {
       const temp = app.state.sliders.wpTemp;
       const flow = app.state.sliders.wpFlow;
       const h = job.computeHydraulics(temp, flow);
       const tRet = Math.max(18, temp - h.dT);
+      const ltvOn = testId === 't_ltv';
+      const defOn = testId === 't_defrost';
+      const hybOn = testId === 't_hybride';
+
       return `
         <rect x="18" y="16" width="644" height="358" rx="10" fill="#fbfcfe" stroke="#e3eaf2"/>
         <text x="32" y="36" fill="#6d7f94" font-size="11" font-weight="700">HYBRIDE WARMTEPOMP (6 kW) + LTV-VLOERVERWARMING</text>
 
-        <!-- Warmtepomp buiten/binnen -->
-        <rect x="40" y="96" width="122" height="136" rx="8" fill="#eaf6ef" stroke="#157a4c" stroke-width="2.2"/>
-        <text x="101" y="122" text-anchor="middle" fill="#157a4c" font-size="12" font-weight="800">WARMTEPOMP</text>
-        <circle cx="101" cy="166" r="24" fill="#ffffff" stroke="#157a4c" stroke-width="2"/>
-        <text x="101" y="170" text-anchor="middle" fill="#157a4c" font-size="10.5" font-family="monospace" font-weight="700">COP ${h.cop.toFixed(1)}</text>
-        <text x="101" y="214" text-anchor="middle" fill="#1c3552" font-size="10" font-family="monospace">T_a ${temp}°C / T_r ${tRet.toFixed(0)}°C</text>
+        <!-- Warmtepomp -->
+        <rect x="40" y="96" width="122" height="136" rx="8" fill="${defOn ? '#edf5fc' : '#eaf6ef'}" stroke="${defOn ? '#1463a8' : '#14794b'}" stroke-width="2.2"/>
+        <text x="101" y="120" text-anchor="middle" fill="${defOn ? '#1463a8' : '#14794b'}" font-size="12" font-weight="800">${defOn ? 'DEFROST (-2°C)' : 'WARMTEPOMP'}</text>
+        <circle cx="101" cy="164" r="24" fill="#ffffff" stroke="${defOn ? '#1463a8' : '#14794b'}" stroke-width="2"/>
+        <text x="101" y="168" text-anchor="middle" fill="#14794b" font-size="10.5" font-family="monospace" font-weight="700">COP ${h.cop.toFixed(1)}</text>
+        <text x="101" y="212" text-anchor="middle" fill="#183452" font-size="10" font-family="monospace">T_a ${temp}°C / T_r ${tRet.toFixed(0)}°C</text>
 
-        <!-- Aanvoer rood -->
+        <!-- Aanvoer -->
         <path d="M 162 136 L 542 136 L 542 200" fill="none" stroke="#d43d2a" stroke-width="5.5" stroke-linejoin="round"/>
-        ${flowOn ? `<path class="flow-anim" d="M 162 136 L 542 136 L 542 200" fill="none" stroke="#ffbfb5" stroke-width="2.2"/>` : ''}
+        ${(ltvOn || hybOn) ? `<path class="flow-anim" d="M 162 136 L 542 136 L 542 200" fill="none" stroke="#ffd2ca" stroke-width="2.5"/>` : ''}
+        ${defOn ? `<path class="flow-anim-rev" d="M 162 136 L 330 136" fill="none" stroke="#9fd2ff" stroke-width="2.5"/>` : ''}
 
-        <!-- Retour blauw -->
+        <!-- Retour -->
         <path d="M 542 252 L 542 308 L 101 308 L 101 232" fill="none" stroke="#1b6db0" stroke-width="5.5" stroke-linejoin="round"/>
-        ${flowOn ? `<path class="flow-anim" d="M 542 252 L 542 308 L 101 308 L 101 232" fill="none" stroke="#9fd2ff" stroke-width="2.2"/>` : ''}
+        ${(ltvOn || defOn) ? `<path class="flow-anim" d="M 542 252 L 542 308 L 101 308 L 101 232" fill="none" stroke="#9fd2ff" stroke-width="2.5"/>` : ''}
 
-        <!-- Vloerverwarming slangen -->
-        <rect x="424" y="254" width="212" height="92" rx="8" fill="#f5f8fc" stroke="#8fa3ba" stroke-width="1.8"/>
-        <path d="M 442 272 H 618 V 288 H 458 V 304 H 618 V 320 H 442 V 334 H 618" fill="none" stroke="#d97254" stroke-width="3.2" stroke-linejoin="round"/>
-        <text x="530" y="362" text-anchor="middle" fill="#4b5d73" font-size="11" font-weight="700">Vloerverwarmingsgroepen (Flow: ${flow} L/min • ΔT ${h.dT.toFixed(1)} K)</text>
+        <!-- Vloerverwarming -->
+        <rect x="424" y="254" width="212" height="92" rx="8" fill="${ltvOn ? '#fdf1ed' : '#f5f8fc'}" stroke="${ltvOn ? '#c84624' : '#8fa3ba'}" stroke-width="1.8"/>
+        <path d="M 442 272 H 618 V 288 H 458 V 304 H 618 V 320 H 442 V 334 H 618" fill="none" stroke="${ltvOn ? '#c84624' : '#d97254'}" stroke-width="3.2" stroke-linejoin="round"/>
+        ${ltvOn ? `<path class="flow-anim" d="M 442 272 H 618 V 288 H 458 V 304 H 618 V 320 H 442 V 334 H 618" fill="none" stroke="#ffd2ca" stroke-width="2"/>` : ''}
+        <text x="530" y="362" text-anchor="middle" fill="#4b5d73" font-size="11" font-weight="700">Vloerverwarming (Flow: ${flow} L/min • ΔT ${h.dT.toFixed(1)} K)</text>
 
         ${renderBuildSlotsSVG(job)}
+
+        ${ltvOn ? svgBadge(530, 246, `Vloer gelijkmatig warm • COP ${h.cop.toFixed(2)} ✓`, '#14794b') : ''}
+        ${defOn ? svgBadge(330, 96, 'Buffervat levert ontdooi-energie ✓', '#1463a8') : ''}
+        ${hybOn ? svgBadge(515, 86, 'Max.thermostaat grijpt in ≤ 50°C ✓', '#b0650b') : ''}
       `;
     }
 
     // --- SVG 6: Eindproef Sportkantine ---
-    function svgWB06(job, flowOn) {
+    function svgWB06(job, testId) {
+      const rep = app.state.repaired;
+      const w3On = testId === 't_3weg';
+      const balOn = testId === 't_balans';
+      const douOn = testId === 't_douche';
+
       return `
         <rect x="18" y="16" width="644" height="358" rx="10" fill="#fbfcfe" stroke="#e3eaf2"/>
-        <text x="32" y="36" fill="#6d7f94" font-size="11" font-weight="700">EINDPROEF — SPORTKANTINE CV &amp; DOUCHEGROEP</text>
+        <text x="32" y="36" fill="#6d7f94" font-size="11" font-weight="700">${rep ? 'SPORTKANTINE — EINDTEST NA REPARATIE' : 'EINDPROEF — SPORTKANTINE CV & DOUCHEGROEP'}</text>
 
         <!-- Ketel -->
-        <rect x="42" y="64" width="118" height="106" rx="8" fill="#eef3f8" stroke="#1c3552" stroke-width="2.2"/>
-        <text x="101" y="92" text-anchor="middle" fill="#1c3552" font-size="12" font-weight="800">COMBI-KETEL</text>
+        <rect x="42" y="64" width="118" height="106" rx="8" fill="#eef3f8" stroke="#183452" stroke-width="2.2"/>
+        <text x="101" y="92" text-anchor="middle" fill="#183452" font-size="12" font-weight="800">COMBI-KETEL</text>
         <text x="101" y="114" text-anchor="middle" fill="#4b5d73" font-size="10">CV + Tapwater</text>
-        <text x="101" y="148" text-anchor="middle" fill="#157a4c" font-size="10.5" font-family="monospace" font-weight="700">1.7 bar OK</text>
+        <text x="101" y="148" text-anchor="middle" fill="#14794b" font-size="10.5" font-family="monospace" font-weight="700">1.7 bar OK</text>
 
         <!-- Driewegklep -->
-        <polygon points="158,156 182,144 182,168" fill="#d98a16" stroke="#7c4b07" stroke-width="1.5"/>
+        <polygon points="158,156 182,144 182,168" fill="${rep ? '#14794b' : '#d98a16'}" stroke="#183452" stroke-width="1.5"/>
 
-        <!-- CV Aanvoer naar 2 radiatoren -->
+        <!-- CV Aanvoer -->
         <path d="M 170 156 L 485 156 L 485 190" fill="none" stroke="#d43d2a" stroke-width="5"/>
         <path d="M 320 156 L 320 190" fill="none" stroke="#d43d2a" stroke-width="5"/>
-        ${flowOn ? `<path class="flow-anim" d="M 170 156 L 485 156 L 485 190" fill="none" stroke="#ffbfb5" stroke-width="2"/>` : ''}
+        ${balOn ? `<path class="flow-anim" d="M 170 156 L 485 156 L 485 190" fill="none" stroke="#ffd2ca" stroke-width="2.4"/>` : ''}
 
         <!-- Radiator 1 -->
-        <rect x="275" y="186" width="90" height="52" rx="5" fill="#f2f5f9" stroke="#5c6f84" stroke-width="2"/>
+        <rect x="275" y="186" width="90" height="52" rx="5" fill="${balOn ? '#fbe4dc' : '#f2f5f9'}" stroke="${balOn ? '#c84624' : '#5c6f84'}" stroke-width="2"/>
         <text x="320" y="180" text-anchor="middle" fill="#4b5d73" font-size="10" font-weight="700">Radiator 1 (dichtbij)</text>
+        ${balOn ? `<text x="320" y="216" text-anchor="middle" fill="#14794b" font-size="10" font-weight="700">ΔT 18 K ✓</text>` : ''}
 
         <!-- Radiator 2 -->
-        <rect x="420" y="186" width="90" height="52" rx="5" fill="#f2f5f9" stroke="#5c6f84" stroke-width="2"/>
+        <rect x="420" y="186" width="90" height="52" rx="5" fill="${balOn ? '#fbe4dc' : '#f2f5f9'}" stroke="${balOn ? '#c84624' : '#5c6f84'}" stroke-width="2"/>
         <text x="465" y="180" text-anchor="middle" fill="#4b5d73" font-size="10" font-weight="700">Radiator 2 (verst)</text>
+        ${balOn ? `<text x="465" y="216" text-anchor="middle" fill="#14794b" font-size="10" font-weight="700">ΔT 17 K ✓</text>` : ''}
 
         <!-- CV Retour -->
         <path d="M 465 238 L 465 266 L 100 266 L 100 170" fill="none" stroke="#1b6db0" stroke-width="5"/>
         <path d="M 320 238 L 320 266" fill="none" stroke="#1b6db0" stroke-width="5"/>
+        ${balOn ? `<path class="flow-anim" d="M 465 238 L 465 266 L 100 266 L 100 170" fill="none" stroke="#9fd2ff" stroke-width="2.4"/>` : ''}
 
         <!-- Expansievat -->
         <rect x="74" y="280" width="54" height="56" rx="18" fill="#d9483b" stroke="#7c1f17" stroke-width="2"/>
 
         <!-- Tapwater & Douche -->
-        <path d="M 170 168 L 170 306 L 545 306" fill="none" stroke="#e0583c" stroke-width="4" stroke-dasharray="1 0"/>
+        <path d="M 170 168 L 170 306 L 545 306" fill="none" stroke="#e0583c" stroke-width="4"/>
+        ${(w3On || douOn) ? `<path class="flow-anim" d="M 170 168 L 170 306 L 545 306" fill="none" stroke="#ffd2ca" stroke-width="2.2"/>` : ''}
         <path d="M 240 338 L 545 338" fill="none" stroke="#1565a8" stroke-width="4"/>
-        <text x="242" y="356" fill="#1565a8" font-size="10" font-weight="700">Koud drinkwater</text>
-        <text x="242" y="298" fill="#c94726" font-size="10" font-weight="700">Warm tapwater</text>
+        ${douOn ? `<path class="flow-anim" d="M 240 338 L 545 338" fill="none" stroke="#a6d7ff" stroke-width="2.2"/>` : ''}
+        <text x="242" y="356" fill="#1565a8" font-size="10" font-weight="700">Koud drinkwater ${douOn ? '(13 °C ✓)' : ''}</text>
+        <text x="242" y="298" fill="#c84624" font-size="10" font-weight="700">Warm tapwater ${(w3On || douOn) ? '(60 °C ✓)' : ''}</text>
 
-        <!-- Douche thermostaatkraan -->
-        <rect x="536" y="286" width="94" height="62" rx="7" fill="#eef3f8" stroke="#5c6f84" stroke-width="2"/>
-        <text x="583" y="340" text-anchor="middle" fill="#4b5d73" font-size="10" font-weight="700">Douchegroep</text>
+        <!-- Douche -->
+        <rect x="536" y="286" width="94" height="62" rx="7" fill="${douOn ? '#e9f7ef' : '#eef3f8'}" stroke="${douOn ? '#14794b' : '#5c6f84'}" stroke-width="2"/>
+        <text x="583" y="314" text-anchor="middle" fill="${douOn ? '#14794b' : '#4b5d73'}" font-size="10.5" font-weight="700">${douOn ? '38 °C vast ✓' : 'Douchegroep'}</text>
+        <text x="583" y="334" text-anchor="middle" fill="#6d7f94" font-size="9.5">${rep ? 'Keerklep OK' : 'Thermostaatkraan'}</text>
+
+        ${w3On ? svgBadge(235, 134, '3-wegklep schakelt strak ✓', '#14794b') : ''}
+        ${balOn ? svgBadge(392, 130, 'Kantine volledig in balans ✓', '#14794b') : ''}
+        ${douOn ? svgBadge(535, 272, 'Geen terugstroming ✓', '#14794b') : ''}
 
         ${renderProbesSVG(job)}
       `;
     }
 
     // =========================================================================
-    // SIDE PANEL RENDERING (BUILD vs DIAGNOSE)
+    // SIDE PANEL RENDERING (STEP-BY-STEP FOCUSED VIEWS)
     // =========================================================================
     function renderSidePanel(job) {
       const side = document.getElementById('sidePanel');
       if (job.mode === 'build') {
-        renderBuildSidePanel(job, side);
+        if (app.state.step === 1) renderBuildStep1(job, side);
+        else if (app.state.step === 2) renderBuildStep2(job, side);
+        else renderOperationalTestPanel(job, side, app.state.step === 4);
       } else {
-        renderDiagnoseSidePanel(job, side);
+        if (app.state.step === 1) renderDiagnoseStep1(job, side);
+        else if (app.state.step === 2) renderDiagnoseStep2(job, side);
+        else if (app.state.step === 3) renderDiagnoseStep3(job, side);
+        else renderOperationalTestPanel(job, side, app.state.solved);
       }
     }
 
-    function renderBuildSidePanel(job, side) {
-      const placedIds = new Set(Object.values(app.state.placed));
-      const partsHtml = job.parts.map(p => {
-        const isPlaced = placedIds.has(p.id);
-        const isSelected = app.state.selectedPartId === p.id;
+    // --- BUILD STEP 1: MONTEREN ---
+    function renderBuildStep1(job, side) {
+      const s = app.state;
+      const slot = job.slots.find(sl => sl.id === s.focusedSlotId) || job.slots[0];
+      const placedInFocused = s.placed[slot.id];
+      const placedMap = {};
+      Object.entries(s.placed).forEach(([slId, pId]) => {
+        const slObj = job.slots.find(x => x.id === slId);
+        if (slObj) placedMap[pId] = slObj.label;
+      });
+
+      const slotTabsHtml = job.slots.map(sl => {
+        const st = s.slotStatus[sl.id];
+        const filled = !!s.placed[sl.id];
+        const isAct = sl.id === slot.id;
         return `
           <button type="button"
-            class="part-item ${isSelected ? 'selected' : ''} ${isPlaced ? 'placed' : ''}"
-            draggable="${!isPlaced}"
-            ondragstart="handlePartDragStart(event, '${p.id}')"
-            onclick="selectPart('${p.id}')"
-            ${isPlaced ? 'disabled' : ''}>
-            <div class="part-meta">
-              <span class="part-name">${p.name}</span>
-              <span class="part-sub">${p.sub}</span>
-            </div>
-            <span class="part-tag">${isPlaced ? 'Geplaatst' : p.tag}</span>
+            class="slot-tab ${isAct ? 'active' : ''} ${st === 'ok' ? 'ok' : st === 'err' ? 'err' : filled ? 'filled' : ''}"
+            onclick="focusSlot('${sl.id}')">
+            Vak ${sl.label} ${st === 'ok' ? '✓' : st === 'err' ? '!' : filled ? '•' : ''}
           </button>
         `;
       }).join('');
 
+      const partsHtml = job.parts.map(p => {
+        const usedAt = placedMap[p.id];
+        const isHere = placedInFocused === p.id;
+        return `
+          <button type="button"
+            class="part-item ${usedAt ? 'placed' : ''} ${isHere ? 'placed-here' : ''}"
+            draggable="true"
+            ondragstart="handlePartDragStart(event, '${p.id}')"
+            onclick="assignPartToFocusedSlot('${p.id}')">
+            <div class="part-meta">
+              <span class="part-name">${p.name}</span>
+              <span class="part-sub">${p.sub}</span>
+            </div>
+            <span class="part-tag">${isHere ? `In vak ${slot.label} ✓` : usedAt ? `In vak ${usedAt}` : `Plaats in ${slot.label}`}</span>
+          </button>
+        `;
+      }).join('');
+
+      const placedCount = Object.keys(s.placed).length;
+      const allPlaced = placedCount === job.slots.length;
+
+      side.innerHTML = `
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Stap 1: Componenten monteren</h3>
+            <button class="btn btn-sm btn-ghost" type="button" onclick="clearBuild()">Leegmaken</button>
+          </div>
+          <div class="panel-body">
+            <div class="slot-tabs">${slotTabsHtml}</div>
+            <div class="active-slot-card">
+              <strong>Actief montagevak ${slot.label}:</strong> ${slot.hint}
+              ${placedInFocused ? `<div style="margin-top:4px;"><button type="button" class="btn btn-sm btn-ghost" style="padding:2px 6px;" onclick="removePartFromSlot('${slot.id}')">✕ Verwijder onderdeel uit vak ${slot.label}</button></div>` : ''}
+            </div>
+            <div class="part-list">${partsHtml}</div>
+            <div class="action-bar">
+              <button class="btn btn-primary" type="button" onclick="verifyBuildStep1()" ${allPlaced ? '' : 'disabled'}>
+                ${allPlaced ? 'Controleer montage → Stap 2' : `Vul alle vakken (${placedCount}/${job.slots.length})`}
+              </button>
+            </div>
+            ${renderFeedbackBox()}
+          </div>
+        </div>
+      `;
+    }
+
+    // --- BUILD STEP 2: INREGELEN ---
+    function renderBuildStep2(job, side) {
       let controlsHtml = '';
       if (job.slider) {
         const sl = job.slider;
@@ -2396,18 +3408,16 @@
           <div class="control-box">
             <div class="control-head">
               <span class="control-label">${sl.label}</span>
-              <span class="control-val" id="val_${sl.id}">${sl.step < 1 ? val.toFixed(1) : val} ${sl.unit}</span>
+              <span class="control-val">${sl.step < 1 ? val.toFixed(1) : val} ${sl.unit}</span>
             </div>
             <input type="range" min="${sl.min}" max="${sl.max}" step="${sl.step}" value="${val}"
               oninput="handleSliderChange('${sl.id}', this.value)" />
-            <div style="font-size:11.5px; color:var(--ink-muted); margin-top:4px;">${sl.help}</div>
+            <div style="font-size:12px; color:var(--ink-muted); margin-top:6px;">${sl.help}</div>
           </div>
         `;
       } else if (job.dualSliders) {
-        const t = job.dualSliders.temp;
-        const f = job.dualSliders.flow;
-        const tVal = app.state.sliders[t.id];
-        const fVal = app.state.sliders[f.id];
+        const t = job.dualSliders.temp, f = job.dualSliders.flow;
+        const tVal = app.state.sliders[t.id], fVal = app.state.sliders[f.id];
         const h = job.computeHydraulics(tVal, fVal);
         controlsHtml = `
           <div class="control-box">
@@ -2418,7 +3428,7 @@
             <input type="range" min="${t.min}" max="${t.max}" step="${t.step}" value="${tVal}"
               oninput="handleSliderChange('${t.id}', this.value)" />
 
-            <div class="control-head" style="margin-top:10px;">
+            <div class="control-head" style="margin-top:12px;">
               <span class="control-label">${f.label}</span>
               <span class="control-val">${fVal} ${f.unit}</span>
             </div>
@@ -2446,14 +3456,14 @@
       side.innerHTML = `
         <div class="panel">
           <div class="panel-head">
-            <h3>1. Componentenbak (let op instinkers!)</h3>
-            <button class="btn btn-sm btn-ghost" type="button" onclick="clearBuild()">Leegmaken</button>
+            <h3>Stap 2: Installatie inregelen</h3>
+            <span class="badge badge-ok">Montage ✓</span>
           </div>
           <div class="panel-body">
-            <div class="part-list">${partsHtml}</div>
             ${controlsHtml}
             <div class="action-bar">
-              <button class="btn btn-primary" type="button" onclick="runBuildTest()">Inbedrijfstellen &amp; Testen</button>
+              <button class="btn" type="button" onclick="goToStep(1)">← Stap 1</button>
+              <button class="btn btn-primary" type="button" onclick="verifyBuildStep2()">Bevestig instelling → Stap 3</button>
             </div>
             ${renderFeedbackBox()}
           </div>
@@ -2461,48 +3471,150 @@
       `;
     }
 
-    function renderDiagnoseSidePanel(job, side) {
+    // --- DIAGNOSE STEP 1: METEN ---
+    function renderDiagnoseStep1(job, side) {
+      const s = app.state;
       const tools = [
         { id: 'pressure', icon: '⏲', label: 'Manometer' },
         { id: 'temp', icon: '🌡', label: 'IR-Thermo' },
         { id: 'inspect', icon: '🔎', label: 'Inspectie' }
       ];
 
-      const logsHtml = app.state.logs.length === 0
-        ? `<div class="log-empty">Nog geen metingen uitgevoerd. Kies een instrument hierboven en klik op meetpunten 1–${job.probes.length} in het schema.</div>`
-        : app.state.logs.slice().reverse().map(l => `
+      const activeProbe = s.activeProbeId ? job.probes.find(p => p.id === s.activeProbeId) : null;
+      let inspectorHtml = '';
+      if (activeProbe) {
+        const usedSet = s.probeToolsUsed[activeProbe.id] || new Set();
+        const currentReading = activeProbe.readings[s.activeTool];
+        inspectorHtml = `
+          <div class="probe-inspector">
+            <div class="probe-inspector-head">
+              <span class="probe-inspector-title">Meetpunt: ${activeProbe.name}</span>
+              <span class="job-code">${usedSet.size}/3 metingen</span>
+            </div>
+            <div class="tool-grid">
+              ${tools.map(t => `
+                <button type="button"
+                  class="tool-btn ${s.activeTool === t.id ? 'active' : ''} ${usedSet.has(t.id) ? 'checked' : ''}"
+                  onclick="measureProbeWithTool('${activeProbe.id}', '${t.id}')">
+                  <span class="tool-icon" aria-hidden="true">${t.icon}</span>
+                  <span>${t.label}</span>
+                </button>
+              `).join('')}
+            </div>
+            <div class="probe-reading-box ${currentReading.alert ? 'alert' : ''}">
+              <strong>${currentReading.alert ? '⚠️ Afwijking: ' : '✓ Normaal: '}</strong>${currentReading.text}
+            </div>
+          </div>
+        `;
+      } else {
+        inspectorHtml = `
+          <div class="probe-inspector">
+            <div class="probe-inspector-head">
+              <span class="probe-inspector-title">Kies je instrument &amp; klik een meetpunt (1–${job.probes.length})</span>
+            </div>
+            <div class="tool-grid">
+              ${tools.map(t => `
+                <button type="button" class="tool-btn ${s.activeTool === t.id ? 'active' : ''}" onclick="selectTool('${t.id}')">
+                  <span class="tool-icon" aria-hidden="true">${t.icon}</span>
+                  <span>${t.label}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      const logsHtml = s.logs.length === 0
+        ? `<div class="log-empty">Nog geen metingen. Klik op één van de oranje genummerde cirkels in het schema links!</div>`
+        : s.logs.slice().reverse().map(l => `
             <div class="log-entry ${l.alert ? 'alert' : ''}">
               <div class="log-entry-head">
-                <span>${l.probeName}</span>
+                <span>${l.alert ? '⚠️ ' : ''}${l.probeName}</span>
                 <span class="log-tool">${l.toolLabel}</span>
               </div>
               <div>${l.text}</div>
             </div>
           `).join('');
 
+      const ready = s.measuredProbes.size >= job.minMeasurements;
+
+      side.innerHTML = `
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Stap 1: Meten &amp; Meetlogboek</h3>
+            <span class="job-code">${s.measuredProbes.size}/${job.minMeasurements}+ punten</span>
+          </div>
+          <div class="panel-body">
+            ${inspectorHtml}
+            <p class="subhead" style="margin-top:4px;">Meetlogboek (${s.logs.length})</p>
+            <div class="log-list">${logsHtml}</div>
+            <div class="action-bar">
+              <button class="btn btn-primary" type="button" onclick="advanceFromMeasure()" ${ready ? '' : 'disabled'}>
+                ${ready ? 'Naar Stap 2: Oorzaak vaststellen →' : `Meet eerst ${job.minMeasurements} verschillende punten (${s.measuredProbes.size}/${job.minMeasurements})`}
+              </button>
+            </div>
+            ${renderFeedbackBox()}
+          </div>
+        </div>
+      `;
+    }
+
+    // --- DIAGNOSE STEP 2: OORZAAK ---
+    function renderDiagnoseStep2(job, side) {
+      const s = app.state;
+      const alerts = s.logs.filter(l => l.alert);
+      const recapHtml = alerts.length > 0
+        ? `<div class="findings-recap"><strong>⚠️ Jouw gevonden afwijkingen:</strong><ul>${alerts.map(a => `<li><strong>${a.probeName} (${a.toolLabel}):</strong> ${a.text}</li>`).join('')}</ul></div>`
+        : `<div class="findings-recap"><strong>Let op:</strong> Je hebt nog geen afwijkingen gemeten. Ga eventueel terug naar Stap 1 en probeer ook IR-Thermo en Inspectie!</div>`;
+
       const causesHtml = job.causes.map(c => {
-        const sel = app.state.selectedCauses.has(c.id);
+        const sel = s.selectedCauses.has(c.id);
         return `
-          <button type="button" class="option-card ${job.causeMulti ? '' : 'radio'} ${sel ? 'selected' : ''}"
-            onclick="toggleCause('${c.id}')">
+          <button type="button" class="option-card ${job.causeMulti ? '' : 'radio'} ${sel ? 'selected' : ''}" onclick="toggleCause('${c.id}')">
             <span class="option-marker">${sel ? '✓' : ''}</span>
             <span>${c.text}</span>
           </button>
         `;
       }).join('');
 
+      side.innerHTML = `
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Stap 2: Diagnose (Oorzaak kiezen)</h3>
+            <button class="btn btn-sm btn-ghost" type="button" onclick="goToStep(1)">← Extra meten</button>
+          </div>
+          <div class="panel-body">
+            ${recapHtml}
+            <p class="subhead">${job.causeQuestion}</p>
+            <div class="option-list">${causesHtml}</div>
+            <div class="action-bar">
+              <button class="btn btn-primary" type="button" onclick="verifyDiagnoseStep2()" ${s.selectedCauses.size > 0 ? '' : 'disabled'}>
+                Controleer diagnose → Stap 3
+              </button>
+            </div>
+            ${renderFeedbackBox()}
+          </div>
+        </div>
+      `;
+    }
+
+    // --- DIAGNOSE STEP 3: HERSTELLEN ---
+    function renderDiagnoseStep3(job, side) {
+      const s = app.state;
       let actionHtml = '';
+      let canCheck = false;
+
       if (job.actionType === 'order') {
-        // Stable shuffled display order so student actually sequences them
         const displayOrder = [job.orderSteps[2], job.orderSteps[0], job.orderSteps[3], job.orderSteps[1]];
+        canCheck = s.orderedSteps.length === job.orderSteps.length;
         actionHtml = `
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
             <p class="subhead" style="margin:0;">${job.actionQuestion}</p>
             <button class="btn btn-sm btn-ghost" type="button" onclick="resetStepOrder()">Wis volgorde</button>
           </div>
           <div class="option-list">
             ${displayOrder.map(step => {
-              const pos = app.state.orderedSteps.indexOf(step.id);
+              const pos = s.orderedSteps.indexOf(step.id);
               const sel = pos !== -1;
               return `
                 <button type="button" class="option-card ${sel ? 'selected' : ''}" onclick="toggleOrderStep('${step.id}')">
@@ -2514,11 +3626,12 @@
           </div>
         `;
       } else {
+        canCheck = s.selectedActions.size > 0;
         actionHtml = `
-          <p class="subhead" style="margin-top:12px;">${job.actionQuestion}</p>
+          <p class="subhead">${job.actionQuestion}</p>
           <div class="option-list">
             ${job.actions.map(a => {
-              const sel = app.state.selectedActions.has(a.id);
+              const sel = s.selectedActions.has(a.id);
               return `
                 <button type="button" class="option-card ${sel ? 'selected' : ''}" onclick="toggleAction('${a.id}')">
                   <span class="option-marker">${sel ? '✓' : ''}</span>
@@ -2530,43 +3643,78 @@
         `;
       }
 
-      const canSubmit = app.state.measuredProbes.size >= job.minMeasurements;
+      side.innerHTML = `
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Stap 3: Herstelplan uitvoeren</h3>
+            <span class="badge badge-ok">Diagnose ✓</span>
+          </div>
+          <div class="panel-body">
+            ${actionHtml}
+            <div class="action-bar">
+              <button class="btn" type="button" onclick="goToStep(2)">← Stap 2</button>
+              <button class="btn btn-primary" type="button" onclick="verifyDiagnoseStep3()" ${canCheck ? '' : 'disabled'}>
+                Reparatie uitvoeren → Stap 4 (Testen)
+              </button>
+            </div>
+            ${renderFeedbackBox()}
+          </div>
+        </div>
+      `;
+    }
+
+    // --- LIVE OPERATIONAL TEST PANEL (BUILD STEP 3/4 & DIAGNOSE STEP 4) ---
+    function renderOperationalTestPanel(job, side, isCompletedView) {
+      const s = app.state;
+      const doneCount = s.completedTests.size;
+      const totalCount = job.tests.length;
+      const allTested = doneCount === totalCount;
+
+      const testsHtml = job.tests.map(t => {
+        const isRunning = s.activeTestId === t.id;
+        const isTested = s.completedTests.has(t.id);
+        return `
+          <button type="button"
+            class="test-card ${isRunning ? 'running' : ''} ${isTested ? 'tested' : ''}"
+            onclick="runOperationalTest('${t.id}')">
+            <div class="test-card-head">
+              <span class="test-card-title">${t.icon} ${t.title}</span>
+              <span class="test-status">${isRunning ? '● Actief' : isTested ? '✓ Geslaagd' : 'Start test ▶'}</span>
+            </div>
+            <div class="test-card-desc">${t.desc}</div>
+            ${isRunning ? `<div class="test-result-box"><strong>Live resultaat:</strong> ${t.result(s)}</div>` : ''}
+          </button>
+        `;
+      }).join('');
+
+      const idx = JOBS.findIndex(j => j.id === job.id);
+      const nextJob = JOBS[(idx + 1) % JOBS.length];
 
       side.innerHTML = `
         <div class="panel">
           <div class="panel-head">
-            <h3>1. Gereedschapskist &amp; Meetlogboek</h3>
-            <span class="job-code">${app.state.measuredProbes.size}/${job.minMeasurements}+ gemeten</span>
+            <h3>${job.mode === 'build' ? 'Stap 3: Werking testen (Proefdraaien)' : 'Stap 4: Eindtest na reparatie'}</h3>
+            <span class="badge ${allTested ? 'badge-ok' : 'badge-neutral'}">${doneCount}/${totalCount} getest</span>
           </div>
           <div class="panel-body">
-            <div class="tool-grid">
-              ${tools.map(t => `
-                <button type="button" class="tool-btn ${app.state.activeTool === t.id ? 'active' : ''}"
-                  onclick="selectTool('${t.id}')">
-                  <span class="tool-icon" aria-hidden="true">${t.icon}</span>
-                  <span>${t.label}</span>
-                </button>
-              `).join('')}
-            </div>
-            <div class="log-list">${logsHtml}</div>
-          </div>
-        </div>
+            <div class="test-list">${testsHtml}</div>
 
-        <div class="panel">
-          <div class="panel-head">
-            <h3>2. Diagnose &amp; Herstelplan</h3>
-          </div>
-          <div class="panel-body">
-            <p class="subhead">${job.causeQuestion}</p>
-            <div class="option-list">${causesHtml}</div>
-            ${actionHtml}
-            <div class="action-bar">
-              <button class="btn btn-primary" type="button" onclick="runDiagnoseCheck()">
-                Herstel uitvoeren &amp; Controleren
-              </button>
-            </div>
-            ${!canSubmit ? `<div style="font-size:11.5px; color:var(--warn); margin-top:6px;">Meet eerst minimaal ${job.minMeasurements} verschillende punten in het schema (nu: ${app.state.measuredProbes.size}).</div>` : ''}
-            ${renderFeedbackBox()}
+            ${!s.solved ? `
+              <div class="action-bar">
+                <button class="btn btn-success" type="button" onclick="finalizeJob()" ${allTested ? '' : 'disabled'}>
+                  ${allTested ? 'Werkbon opleveren &amp; score opslaan ✓' : `Voer eerst alle ${totalCount} tests uit (${doneCount}/${totalCount})`}
+                </button>
+              </div>
+            ` : `
+              <div class="feedback-box ok">
+                <h4>Werkbon ${job.code} goedgekeurd! (${'★'.repeat(app.progress.completed[job.id]?.stars || 3)}${'☆'.repeat(3 - (app.progress.completed[job.id]?.stars || 3))} • ${app.progress.completed[job.id]?.score || 100} pt)</h4>
+                <p style="margin:4px 0 0;">${job.successExplain}</p>
+                <div class="action-bar" style="margin-top:10px;">
+                  <button class="btn btn-success btn-sm" type="button" onclick="openJob('${nextJob.id}')">Volgende klus (${nextJob.code}) →</button>
+                  <button class="btn btn-sm" type="button" onclick="showOverview()">Terug naar overzicht</button>
+                </div>
+              </div>
+            `}
           </div>
         </div>
       `;
@@ -2575,82 +3723,119 @@
     function renderFeedbackBox() {
       const fb = app.state.feedback;
       if (!fb) return '';
-      const job = getActiveJob();
-      const idx = JOBS.findIndex(j => j.id === job.id);
-      const nextJob = JOBS[(idx + 1) % JOBS.length];
       return `
         <div class="feedback-box ${fb.type}">
           <h4>${fb.title}</h4>
           ${fb.items && fb.items.length ? `<ul>${fb.items.map(i => `<li>${i}</li>`).join('')}</ul>` : ''}
-          ${fb.type === 'ok' ? `
-            <div class="action-bar" style="margin-top:10px;">
-              <button class="btn btn-success btn-sm" type="button" onclick="openJob('${nextJob.id}')">Volgende klus (${nextJob.code}) →</button>
-              <button class="btn btn-sm" type="button" onclick="showOverview()">Terug naar overzicht</button>
-            </div>
-          ` : ''}
         </div>
       `;
     }
 
     // =========================================================================
-    // BUILD MODE INTERACTIONS
+    // BUILD MODE HANDLERS
     // =========================================================================
-    function selectPart(partId) {
+    function focusSlot(slotId) {
+      if (app.state.step !== 1) return;
+      app.state.focusedSlotId = slotId;
       playTone('click');
-      app.state.selectedPartId = app.state.selectedPartId === partId ? null : partId;
       renderWorkbench();
+    }
+
+    function handleSlotClick(slotId) {
+      if (app.state.step !== 1) return;
+      focusSlot(slotId);
     }
 
     function handlePartDragStart(ev, partId) {
       ev.dataTransfer.setData('text/plain', partId);
-      app.state.selectedPartId = partId;
     }
 
     function handleSlotDrop(ev, slotId) {
       ev.preventDefault();
-      const partId = ev.dataTransfer.getData('text/plain') || app.state.selectedPartId;
+      if (app.state.step !== 1) return;
+      const partId = ev.dataTransfer.getData('text/plain');
       if (!partId) return;
       placePartInSlot(slotId, partId);
     }
 
-    function handleSlotClick(slotId) {
-      if (app.state.placed[slotId] && !app.state.selectedPartId) {
-        // Remove placed part
-        delete app.state.placed[slotId];
-        delete app.state.slotStatus[slotId];
-        app.state.testingFlow = false;
-        playTone('click');
-        renderWorkbench();
-        return;
-      }
-      if (app.state.selectedPartId) {
-        placePartInSlot(slotId, app.state.selectedPartId);
-      } else {
-        showToast('Selecteer eerst een component in de componentenbak rechts.');
-      }
+    function assignPartToFocusedSlot(partId) {
+      const job = getActiveJob();
+      const targetSlot = app.state.focusedSlotId || job.slots[0].id;
+      placePartInSlot(targetSlot, partId);
     }
 
     function placePartInSlot(slotId, partId) {
-      // Remove part if placed elsewhere
+      const job = getActiveJob();
       for (const k of Object.keys(app.state.placed)) {
-        if (app.state.placed[k] === partId) delete app.state.placed[k];
+        if (app.state.placed[k] === partId) {
+          delete app.state.placed[k];
+          delete app.state.slotStatus[k];
+        }
       }
       app.state.placed[slotId] = partId;
       delete app.state.slotStatus[slotId];
-      app.state.selectedPartId = null;
-      app.state.testingFlow = false;
+      app.state.feedback = null;
+
+      // Auto-advance focus to next empty (or error) slot for effortless step-by-step flow
+      const nextSlot = job.slots.find(sl => !app.state.placed[sl.id]) || job.slots.find(sl => app.state.slotStatus[sl.id] === 'err');
+      if (nextSlot) app.state.focusedSlotId = nextSlot.id;
+
+      playTone('click');
+      renderWorkbench();
+    }
+
+    function removePartFromSlot(slotId) {
+      delete app.state.placed[slotId];
+      delete app.state.slotStatus[slotId];
+      app.state.focusedSlotId = slotId;
       app.state.feedback = null;
       playTone('click');
       renderWorkbench();
     }
 
     function clearBuild() {
+      const job = getActiveJob();
       app.state.placed = {};
       app.state.slotStatus = {};
-      app.state.selectedPartId = null;
-      app.state.testingFlow = false;
+      app.state.focusedSlotId = job.slots[0].id;
       app.state.feedback = null;
       renderWorkbench();
+    }
+
+    function verifyBuildStep1() {
+      const job = getActiveJob();
+      const errors = [];
+      let firstErrSlot = null;
+
+      job.slots.forEach(slot => {
+        if (app.state.placed[slot.id] === slot.expected) {
+          app.state.slotStatus[slot.id] = 'ok';
+        } else {
+          app.state.slotStatus[slot.id] = 'err';
+          if (!firstErrSlot) firstErrSlot = slot.id;
+          errors.push(job.slotErrors[slot.id]);
+        }
+      });
+
+      if (errors.length === 0) {
+        playTone('step');
+        app.state.step = 2;
+        app.state.maxStep = Math.max(app.state.maxStep, 2);
+        app.state.showHint = false;
+        app.state.feedback = null;
+        showToast('Stap 1 goedgekeurd! Nu naar Stap 2: Inregelen.');
+        renderWorkbench();
+      } else {
+        app.state.mistakes++;
+        playTone('err');
+        if (firstErrSlot) app.state.focusedSlotId = firstErrSlot;
+        app.state.feedback = {
+          type: 'err',
+          title: `Montage nog niet helemaal juist (${errors.length} aandachtspunt${errors.length > 1 ? 'en' : ''})`,
+          items: errors
+        };
+        renderWorkbench();
+      }
     }
 
     function handleSliderChange(sliderId, rawVal) {
@@ -2659,40 +3844,31 @@
       renderWorkbench();
     }
 
-    function runBuildTest() {
+    function verifyBuildStep2() {
       const job = getActiveJob();
-      app.state.attempts++;
-      app.state.testingFlow = true;
-      const errors = [];
-
-      job.slots.forEach(slot => {
-        const placedId = app.state.placed[slot.id];
-        if (placedId === slot.expected) {
-          app.state.slotStatus[slot.id] = 'ok';
-        } else {
-          app.state.slotStatus[slot.id] = 'err';
-          errors.push(job.slotErrors[slot.id]);
-        }
-      });
-
       const extra = job.validateExtra(app.state);
-      if (!extra.ok) errors.push(extra.msg);
-
-      if (errors.length === 0) {
-        completeJob(job, [extra.msg, 'Alle veiligheids- en aansluitcomponenten zitten volgens de geldende normen op de juiste plek!']);
+      if (extra.ok) {
+        playTone('step');
+        app.state.step = 3;
+        app.state.maxStep = Math.max(app.state.maxStep, 3);
+        app.state.showHint = false;
+        app.state.feedback = null;
+        showToast('Instelling goedgekeurd! Nu live de werking testen.');
+        renderWorkbench();
       } else {
+        app.state.mistakes++;
         playTone('err');
         app.state.feedback = {
           type: 'err',
-          title: `Systeemtest afgekeurd (${errors.length} aandachtspunt${errors.length > 1 ? 'en' : ''})`,
-          items: errors
+          title: 'Instelling nog buiten de norm',
+          items: [extra.msg]
         };
         renderWorkbench();
       }
     }
 
     // =========================================================================
-    // DIAGNOSE MODE INTERACTIONS
+    // DIAGNOSE MODE HANDLERS
     // =========================================================================
     function selectTool(toolId) {
       app.state.activeTool = toolId;
@@ -2701,28 +3877,46 @@
     }
 
     function handleProbeClick(probeId) {
+      measureProbeWithTool(probeId, app.state.activeTool);
+    }
+
+    function measureProbeWithTool(probeId, toolId) {
       const job = getActiveJob();
       const probe = job.probes.find(p => p.id === probeId);
       if (!probe) return;
-      const tool = app.state.activeTool;
-      const toolLabel = tool === 'pressure' ? 'Manometer' : tool === 'temp' ? 'IR-Thermo' : 'Inspectie';
-      const reading = probe.readings[tool];
+      app.state.activeProbeId = probeId;
+      app.state.activeTool = toolId;
+
+      const toolLabel = toolId === 'pressure' ? 'Manometer' : toolId === 'temp' ? 'IR-Thermo' : 'Inspectie';
+      const reading = probe.readings[toolId];
 
       app.state.measuredProbes.add(probeId);
-      // Prevent exact duplicate back-to-back logs
-      const exists = app.state.logs.some(l => l.probeId === probeId && l.tool === tool);
+      if (!app.state.probeToolsUsed[probeId]) app.state.probeToolsUsed[probeId] = new Set();
+      app.state.probeToolsUsed[probeId].add(toolId);
+
+      const exists = app.state.logs.some(l => l.probeId === probeId && l.tool === toolId);
       if (!exists) {
         app.state.logs.push({
           probeId,
           probeName: probe.name,
-          tool,
+          tool: toolId,
           toolLabel,
           text: reading.text,
           alert: reading.alert
         });
       }
       playTone('click');
-      showToast(`${probe.name} (${toolLabel}): gemeten!`);
+      renderWorkbench();
+    }
+
+    function advanceFromMeasure() {
+      const job = getActiveJob();
+      if (app.state.measuredProbes.size < job.minMeasurements) return;
+      playTone('step');
+      app.state.step = 2;
+      app.state.maxStep = Math.max(app.state.maxStep, 2);
+      app.state.showHint = false;
+      app.state.feedback = null;
       renderWorkbench();
     }
 
@@ -2740,6 +3934,35 @@
       renderWorkbench();
     }
 
+    function verifyDiagnoseStep2() {
+      const job = getActiveJob();
+      const correctIds = job.causes.filter(c => c.correct).map(c => c.id);
+      const selectedIds = Array.from(app.state.selectedCauses);
+      const ok = correctIds.length === selectedIds.length && correctIds.every(id => app.state.selectedCauses.has(id));
+
+      if (ok) {
+        playTone('step');
+        app.state.step = 3;
+        app.state.maxStep = Math.max(app.state.maxStep, 3);
+        app.state.showHint = false;
+        app.state.feedback = null;
+        showToast('Diagnose juist! Nu naar Stap 3: Herstelplan.');
+        renderWorkbench();
+      } else {
+        app.state.mistakes++;
+        playTone('err');
+        app.state.feedback = {
+          type: 'err',
+          title: 'Diagnose klopt nog niet helemaal',
+          items: [
+            `Je hebt precies ${correctIds.length} juiste oorza${correctIds.length > 1 ? 'ken' : 'ak'} nodig.`,
+            'Bekijk de geel gemarkeerde afwijkingen hierboven, of klik op “← Extra meten” om nog een meetpunt met IR-Thermo of Inspectie te controleren.'
+          ]
+        };
+        renderWorkbench();
+      }
+    }
+
     function toggleAction(actionId) {
       if (app.state.selectedActions.has(actionId)) app.state.selectedActions.delete(actionId);
       else app.state.selectedActions.add(actionId);
@@ -2750,11 +3973,8 @@
 
     function toggleOrderStep(stepId) {
       const idx = app.state.orderedSteps.indexOf(stepId);
-      if (idx !== -1) {
-        app.state.orderedSteps.splice(idx, 1);
-      } else {
-        app.state.orderedSteps.push(stepId);
-      }
+      if (idx !== -1) app.state.orderedSteps.splice(idx, 1);
+      else app.state.orderedSteps.push(stepId);
       app.state.feedback = null;
       playTone('click');
       renderWorkbench();
@@ -2762,78 +3982,71 @@
 
     function resetStepOrder() {
       app.state.orderedSteps = [];
+      app.state.feedback = null;
       renderWorkbench();
     }
 
-    function runDiagnoseCheck() {
+    function verifyDiagnoseStep3() {
       const job = getActiveJob();
-      if (app.state.measuredProbes.size < job.minMeasurements) {
-        playTone('err');
-        app.state.feedback = {
-          type: 'warn',
-          title: 'Eerst meten, dan pas concluderen!',
-          items: [`Een goede monteur gokt niet. Meet minimaal ${job.minMeasurements} verschillende punten in het schema met je gereedschapskist.`]
-        };
-        renderWorkbench();
-        return;
-      }
+      let ok = false;
+      let errMsg = '';
 
-      app.state.attempts++;
-      const errors = [];
-
-      // Check causes
-      const correctCauseIds = job.causes.filter(c => c.correct).map(c => c.id);
-      const selectedCauseIds = Array.from(app.state.selectedCauses);
-      const causesMatch =
-        correctCauseIds.length === selectedCauseIds.length &&
-        correctCauseIds.every(id => app.state.selectedCauses.has(id));
-
-      if (!causesMatch) {
-        errors.push(`De gekozen oorzaak/oorzaken kloppen nog niet helemaal (je hebt er ${correctCauseIds.length} nodig). Bekijk de geel gemarkeerde afwijkingen in je meetlogboek!`);
-      }
-
-      // Check actions
       if (job.actionType === 'order') {
-        const expectedOrder = job.orderSteps.slice().sort((a, b) => a.order - b.order).map(s => s.id);
-        const orderMatch =
-          app.state.orderedSteps.length === expectedOrder.length &&
-          expectedOrder.every((id, i) => app.state.orderedSteps[i] === id);
-        if (!orderMatch) {
-          errors.push('De werkvolgorde van het herstelplan is nog niet compleet of niet veilig. Denk aan: eerst spannings- en drukloos maken → vervangen → vullen & ontluchten → testdraaien.');
-        }
+        const expected = job.orderSteps.slice().sort((a, b) => a.order - b.order).map(s => s.id);
+        ok = app.state.orderedSteps.length === expected.length && expected.every((id, i) => app.state.orderedSteps[i] === id);
+        errMsg = 'De volgorde is nog niet veilig/juist. Denk aan: eerst ketel uit & drukloos maken → onderdelen vervangen → vullen & ontluchten → opstoken & testen.';
       } else {
-        const correctActionIds = job.actions.filter(a => a.correct).map(a => a.id);
-        const selectedActionIds = Array.from(app.state.selectedActions);
-        const actionsMatch =
-          correctActionIds.length === selectedActionIds.length &&
-          correctActionIds.every(id => app.state.selectedActions.has(id));
-        if (!actionsMatch) {
-          errors.push(`Het gekozen herstelplan klopt nog niet precies (kies exact de ${correctActionIds.length} juiste maatregelen die de gemeten oorzaken wegnemen).`);
-        }
+        const correctIds = job.actions.filter(a => a.correct).map(a => a.id);
+        const selectedIds = Array.from(app.state.selectedActions);
+        ok = correctIds.length === selectedIds.length && correctIds.every(id => app.state.selectedActions.has(id));
+        errMsg = `Kies exact de ${correctIds.length} herstelmaatregelen die de gevonden oorzaken veilig wegnemen.`;
       }
 
-      if (errors.length === 0) {
-        completeJob(job, [job.successExplain]);
+      if (ok) {
+        playTone('step');
+        app.state.repaired = true;
+        app.state.step = 4;
+        app.state.maxStep = 4;
+        app.state.showHint = false;
+        app.state.feedback = null;
+        showToast('Reparatie uitgevoerd! Test nu de werking in Stap 4.');
+        renderWorkbench();
       } else {
+        app.state.mistakes++;
         playTone('err');
         app.state.feedback = {
           type: 'err',
-          title: 'Herstel nog niet goedgekeurd',
-          items: errors
+          title: 'Herstelplan nog niet goedgekeurd',
+          items: [errMsg]
         };
         renderWorkbench();
       }
     }
 
     // =========================================================================
-    // COMPLETION & SCORING
+    // LIVE OPERATIONAL TESTS & FINALIZATION
     // =========================================================================
-    function completeJob(job, items) {
+    function runOperationalTest(testId) {
+      const job = getActiveJob();
+      const test = job.tests.find(t => t.id === testId);
+      if (!test) return;
+      app.state.activeTestId = testId;
+      app.state.completedTests.add(testId);
+      playTone('step');
+      showToast(`Test gestart: ${test.title}`);
+      renderWorkbench();
+    }
+
+    function finalizeJob() {
+      const job = getActiveJob();
+      if (app.state.completedTests.size < job.tests.length) return;
+
       app.state.solved = true;
-      app.state.testingFlow = true;
+      app.state.step = 4;
+      app.state.maxStep = 4;
       playTone('ok');
 
-      const stars = app.state.attempts === 1 ? 3 : app.state.attempts === 2 ? 2 : 1;
+      const stars = app.state.mistakes === 0 ? 3 : app.state.mistakes === 1 ? 2 : 1;
       const score = stars === 3 ? 100 : stars === 2 ? 80 : 65;
 
       const prev = app.progress.completed[job.id];
@@ -2841,17 +4054,13 @@
         app.progress.completed[job.id] = {
           stars,
           score,
-          attempts: app.state.attempts,
+          mistakes: app.state.mistakes,
           completedAt: new Date().toISOString()
         };
         saveProgress();
       }
 
-      app.state.feedback = {
-        type: 'ok',
-        title: `Werkbon ${job.code} goedgekeurd! (${'★'.repeat(stars)}${'☆'.repeat(3 - stars)} • ${score} pt)`,
-        items
-      };
+      showToast(`Werkbon ${job.code} opgeleverd! (${score} pt)`);
       renderWorkbench();
     }
 
@@ -2914,10 +4123,6 @@
       `;
     }
 
-    function escapeHtml(str) {
-      return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-    }
-
     function copyCanvasSummary() {
       const name = document.getElementById('studentName').value.trim() || '(naam niet ingevuld)';
       const cls = document.getElementById('studentClass').value.trim() || '-';
@@ -2963,7 +4168,6 @@
       showToast('Voortgang gereset.');
     }
 
-    // Close modals on backdrop click or Escape
     document.querySelectorAll('.modal-backdrop').forEach(el => {
       el.addEventListener('click', e => {
         if (e.target === el) el.classList.remove('open');
@@ -2975,7 +4179,6 @@
       }
     });
 
-    // Boot (ondersteunt optioneel ?klus=wb01 t/m ?klus=wb06 voor directe Canvas-embeds)
     (function boot() {
       try {
         const params = new URLSearchParams(window.location.search);
