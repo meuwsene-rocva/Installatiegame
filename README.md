@@ -1,0 +1,64 @@
+# MonteurPro — Installatietechniek Simulatie (MBO Niveau 2–4)
+
+Interactieve monteur-simulatie op pure HTML5/CSS/JS-basis (geen externe afhankelijkheden of CDN's), speciaal ontwikkeld om te hosten via **GitHub Pages** en direct te embedden in **Canvas LMS**.
+
+## Vakgebieden & Praktijkklussen
+
+| Code | Klus | Vakgebied | Spelvorm | Niveau | Kernnormen / Leerdoelen |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **WB-01** | HR-combiketel aansluiten & veilig opleveren | Verwarming & Klimaat | Aanleg & Test | MBO 2 | Expansievat in retour, 3 bar overstort, autom. ontluchter, inlaatcombinatie 8 bar, vuldruk 1,5–2,0 bar |
+| **WB-02** | CV-druk valt weg & overstort lekt | Verwarming & Klimaat | Storing & Diagnose | MBO 3 | Kloptest/voordruk expansievat, lekkende overstort, veilige reparatievolgorde (drukloos → vervangen → vullen/ontluchten → testen) |
+| **WB-03** | Drinkwater & binnenriolering badkamer | Water, Sanitair & Riolering | Aanleg & Test | MBO 2–3 | NEN 1006 (keerklep EA, beluchte kraan EB), NEN 3215 (sifon ≥ 50 mm, ontspanningsleiding, 45° stroom-T-stuk, afschot 5–20 mm/m) |
+| **WB-04** | Rioollucht in badkamer & koud water wordt lauw | Water, Sanitair & Riolering | Storing & Diagnose | MBO 3 | Onderdruk door afgedopte ontspanning + ISSO 55.1 / Waterwerkbladen (legionella-hotspot koud water > 25 °C naast CV) |
+| **WB-05** | Hybride warmtepomp & vloerverwarming | Verwarming & Klimaat | Aanleg & Inregelen | MBO 3–4 | Vuil-/luchtscheider, buffervat, pomploze LTV-verdeler, maximaalthermostaat 50 °C, stooklijn & ΔT (5–7 K) vs. COP |
+| **WB-06** | Eindproef Meester-Monteur: Sportkantine | Combi (Verwarming + Water) | Eindproef Storing | MBO 4 | Vastzittende driewegklep, waterzijdig inregelen (kortsluitstroming), defecte keerklep in thermostaatkraan |
+
+---
+
+## 1. Hosten op GitHub Pages
+
+1. Maak een nieuwe (publieke) repository aan op GitHub, bijvoorbeeld `installatiegame`.
+2. Upload `index.html` (en eventueel deze `README.md`) naar de hoofdmap (`root`) van de `main`-branch.
+3. Ga op GitHub naar **Settings → Pages**.
+4. Kies bij **Source**: `Deploy from a branch`, selecteer branch **`main`** en map **`/ (root)`**, en klik op **Save**.
+5. Na ca. 1 minuut is de game live bereikbaar op:
+   `https://meuwsene-rocva.github.io/Installatiegame/`
+
+---
+
+## 2. Embedden in Canvas LMS
+
+Open in Canvas een **Pagina** of **Opdracht**, klik in de Rich Content Editor op het icoon **`</>` (HTML-editor)** en plak de volgende embed-code (vervang de URL door jullie eigen GitHub Pages-adres):
+
+```html
+<iframe
+  src="https://meuwsene-rocva.github.io/Installatiegame/"
+  title="MonteurPro — MBO Installatietechniek Simulatie"
+  width="100%"
+  height="820"
+  style="border: 1px solid #d5dde8; border-radius: 10px; max-width: 100%;"
+  loading="lazy"
+  allow="clipboard-write">
+</iframe>
+```
+
+### Tip: Eén specifieke klus embedden op een lespagina
+Je kunt via de parameter `?klus=` direct een specifieke werkbon openen per lesmodule in Canvas:
+
+- `?klus=wb01` — HR-combiketel aansluiten
+- `?klus=wb02` — Storing CV-druk & expansievat
+- `?klus=wb03` — Badkamer drinkwater & binnenriolering
+- `?klus=wb04` — Storing rioollucht & legionella-hotspot
+- `?klus=wb05` — Hybride warmtepomp & vloerverwarming inregelen
+- `?klus=wb06` — Eindproef Sportkantine
+
+Voorbeeld:
+```html
+<iframe src="https://meuwsene-rocva.github.io/Installatiegame/?klus=wb03" width="100%" height="820" style="border: 1px solid #d5dde8; border-radius: 10px;"></iframe>
+```
+
+---
+
+## 3. Resultaat inleveren door studenten in Canvas
+
+Studenten klikken rechtsboven op **Certificaat / Canvas**, vullen hun naam en klas in en klikken op **Kopieer resultaat voor Canvas**. Ze ontvangen een compact resultaatoverzicht met een unieke verificatiecode (bijv. `MP-6K-600P-7C74EA`) dat ze direct in een Canvas-opdracht (tekstinvoer) kunnen plakken.
