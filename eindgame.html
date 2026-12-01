@@ -497,8 +497,21 @@
         g.add(rbox(0.07, 2.2, 1.5, 0.02, mat(0xd2b48c, { r: 0.6 }), 0.035, 1.1, 7.0));
         g.add(rbox(0.22, 0.32, 0.3, 0.03, mat(0xd9d4c4, { r: 0.4 }), 0.15, 1.1, 6.6));
         g.add(box(0.05, 0.05, 0.05, mat(0xf5c400), 0.28, 1.0, 6.6));
-        // voordeur
+        // voordeur, mat, trap & woonkamerinrichting
         g.add(box(1.0, 0.04, 0.6, concrete, 2.5, 0.0, 8.45));
+        g.add(box(0.85, 0.015, 0.5, mat(0x5a4a3f, { r: 0.95 }), 2.5, 0.01, 7.65));
+        for (let st = 0; st < 8; st++) g.add(rbox(0.68, 0.045, 0.24, 0.008, mat(0xc79f72, { r: 0.55 }), 3.52, 0.22 + st * 0.24, 7.55 - st * 0.23));
+        g.add(box(2.9, 0.012, 2.1, mat(0xd8d2c7, { r: 0.95 }), 7.2, 0.008, 5.1));
+        const sofaM = mat(BRAND.slate, { r: 0.85 });
+        g.add(rbox(2.2, 0.42, 0.82, 0.08, sofaM, 7.2, 0.21, 5.8));
+        g.add(rbox(2.2, 0.42, 0.22, 0.06, sofaM, 7.2, 0.56, 6.1));
+        g.add(rbox(0.95, 0.32, 0.55, 0.03, mat(0xa67c52, { r: 0.55 }), 7.2, 0.16, 4.7));
+        g.add(rbox(0.03, 0.12, 0.12, 0.02, mat(0xffffff, { r: 0.2 }), 4.07, 1.42, 2.35));
+      } else {
+        const roofM = mat(0x3a434e, { t: 0.78, r: 0.75 });
+        g.add(box(2.7, 0.08, 2.3, roofM, 1.32, 2.72, 4.45));
+        g.add(rbox(1.55, 0.32, 1.85, 0.05, mat(0xe6e1d8, { r: 0.8 }), 8.8, 0.16, 2.0));
+        g.add(rbox(1.48, 0.12, 1.2, 0.06, mat(BRAND.slate, { r: 0.85 }), 8.8, 0.34, 2.2));
       }
       return shade(g);
     }

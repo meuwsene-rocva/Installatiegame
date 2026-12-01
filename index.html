@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MonteurPro — MBO College Westpoort Installatietechniek (Niv. 2–4)</title>
   <link rel="icon" type="image/png" href="logo-westpoort.png" />
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three.module.js" } }
+  </script>
   <meta name="description" content="Stap-voor-stap interactieve monteur-simulatie voor MBO College Westpoort Installatietechniek (niveau 2–4): monteren, inregelen, storing zoeken en live de werking testen. Geschikt voor GitHub Pages en Canvas LMS." />
   <style>
     @font-face { font-family: "Figtree"; font-style: normal; font-weight: 300 900; font-display: swap; src: url("fonts/figtree-latin-wght-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
@@ -701,6 +704,73 @@
       height: 4px;
       border-radius: 2px;
       display: inline-block;
+    }
+
+    .house3d-wrap {
+      position: relative;
+      height: 500px;
+      background: linear-gradient(180deg, #f4f5f7 0%, #eaedf1 100%);
+      overflow: hidden;
+    }
+    @media (max-width: 920px) {
+      .house3d-wrap { height: 390px; }
+    }
+    #house3dCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+    }
+    .h3d-controls {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      z-index: 4;
+    }
+    .h3d-controls .btn {
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: var(--shadow-sm);
+    }
+    .h3d-controls .btn.active {
+      background: var(--accent-brand);
+      border-color: var(--accent-brand);
+      color: #ffffff;
+    }
+    .h3d-hint {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      pointer-events: none;
+    }
+    .view-mode-tabs {
+      display: inline-flex;
+      background: var(--bg-board);
+      padding: 2px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+    .view-mode-btn {
+      border: 0;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .view-mode-btn.active {
+      background: var(--accent-brand);
+      color: #ffffff;
+      box-shadow: var(--shadow-sm);
     }
 
     .schematic-wrap {
@@ -1478,7 +1548,7 @@
           <div>
             <h2>Werkbonnenbord — Praktijksimulatie</h2>
             <p>
-              Werk als installatiemonteur stap voor stap door 6 praktijkopdrachten en de 3D-eindgame uit <strong>Verwarming &amp; Klimaat</strong> en <strong>Water, Sanitair &amp; Riolering</strong>. Elke klus eindigt met live proefdraaien op de werkende installatie.
+              Werk als installatiemonteur stap voor stap in een interactieve <strong>3D-woning</strong> door alle 7 praktijkopdrachten uit <strong>Verwarming &amp; Klimaat</strong> en <strong>Water, Sanitair &amp; Riolering</strong>. Je ziet in elke ruimte waar de installatie zit en draait live proef in het huis.
             </p>
           </div>
           <button class="btn btn-primary" type="button" onclick="startNextUnfinished()">Start volgende klus →</button>
@@ -1525,13 +1595,29 @@
       <section class="coach-bar" id="coachBar"></section>
 
       <section class="workbench-grid">
-        <!-- Left: Interactive Technical Schematic + Live Telemetry -->
+        <!-- Left: Interactive 3D House + Optional Technical Schematic + Live Telemetry -->
         <div class="panel">
           <div class="panel-head">
-            <h3 id="schematicTitle">Technisch Installatieschema</h3>
-            <div class="legend" id="schematicLegend"></div>
+            <h3 id="schematicTitle">3D-woning — Praktijkopstelling</h3>
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
+              <div class="legend" id="schematicLegend"></div>
+              <div class="view-mode-tabs" role="tablist" aria-label="Weergave kiezen">
+                <button type="button" class="view-mode-btn active" id="btnView3D" onclick="setVisualMode('3d')">🏠 3D-woning</button>
+                <button type="button" class="view-mode-btn" id="btnView2D" onclick="setVisualMode('2d')">📐 Schema</button>
+              </div>
+            </div>
           </div>
-          <div class="schematic-wrap" id="schematicContainer"></div>
+          <div class="house3d-wrap" id="house3dWrap">
+            <canvas id="house3dCanvas"></canvas>
+            <div class="h3d-controls">
+              <button class="btn btn-sm active" data-h3d-floor="beide" type="button" onclick="window.House3D && House3D.setFloorView('beide')">Hele woning</button>
+              <button class="btn btn-sm" data-h3d-floor="bg" type="button" onclick="window.House3D && House3D.setFloorView('bg')">Begane grond</button>
+              <button class="btn btn-sm" data-h3d-floor="verd" type="button" onclick="window.House3D && House3D.setFloorView('verd')">Verdieping</button>
+              <button class="btn btn-sm" type="button" onclick="window.House3D && House3D.resetCamera()">⟲ Overzicht</button>
+            </div>
+            <div class="h3d-hint">Slepen = draaien • scrollen = zoomen • klik op een vak of meetpunt in het huis</div>
+          </div>
+          <div class="schematic-wrap hidden" id="schematicContainer"></div>
           <div class="telemetry-strip" id="telemetryStrip"></div>
         </div>
 
@@ -1642,7 +1728,7 @@
         level: 'MBO 2',
         client: 'Fam. De Vries — Tussenwoning (zolder)',
         quote: '“We hebben een nieuwe HR-combiketel hangen. Sluit stap voor stap alle veiligheidsappendages aan, zet het systeem op druk en test daarna of verwarming en warm water veilig werken.”',
-        summary: 'Plaats 5 CV- en tapwatercomponenten op het schema, vul de CV op druk en test daarna verwarming, tapwater en ontluchting live.',
+        summary: 'Plaats in de 3D-woning 5 CV- en tapwatercomponenten bij de zolderketel, vul de CV op druk en test verwarming, tapwater en ontluchting live.',
         legend: [
           { color: '#d43d2a', label: 'CV-aanvoer / Warm water' },
           { color: '#1b6db0', label: 'CV-retour / Koud water' },
@@ -1748,7 +1834,7 @@
         mode: 'diagnose',
         modeLabel: 'Storing & Diagnose',
         level: 'MBO 3',
-        client: 'Bakkerij Visser — Bovenwoning',
+        client: 'Fam. Visser — Tussenwoning',
         quote: '“Elke week staat mijn ketel op drukstoring. Als hij opwarmt loopt de druk hard op en druppelt er water uit de buis onder de ketel.”',
         summary: 'Meet stap voor stap de CV-installatie, stel de diagnose, voer het herstel in de juiste volgorde uit en test de gerepareerde ketel.',
         legend: [
@@ -1882,7 +1968,7 @@
         mode: 'build',
         modeLabel: 'Aanleg & Test',
         level: 'MBO 2–3',
-        client: 'Appartementencomplex De Kade — 2e verdieping',
+        client: 'Fam. El Amrani — Eengezinswoning (badkamer & meterkast)',
         quote: '“De badkamer wordt gerenoveerd. Monteer de drinkwater- en rioleringsbeveiligingen, stel het afschot in en test daarna op terugstroming, onderdruk en doorstroming.”',
         summary: 'Plaats 5 drinkwater- en rioleringscomponenten, stel het afschot (NEN 3215) in en test de werkende badkamerinstallatie.',
         legend: [
@@ -1910,7 +1996,7 @@
           label: 'Afschot liggende verzamelleiding',
           min: 0, max: 40, step: 2, initial: 0, unit: 'mm/m',
           minOk: 5, maxOk: 20,
-          help: 'Stel het afschot zo in dat water en vaste delen samen wegstromen (kijk ook hoe de buis in het schema meebeweegt).',
+          help: 'Stel het afschot zo in dat water en vaste delen samen wegstromen (kijk in de 3D-badkamer hoe de afvoerbuis meebeweegt).',
           stepHint: 'Volgens NEN 3215 ligt het juiste afschot tussen 5 en 20 mm per meter (0,5 tot 2 cm/m; in de praktijk vaak 10 mm/m). Te vlak = bezinking; te steil = water loopt vooruit en vuil blijft achter!'
         },
         validateExtra(state) {
@@ -2235,14 +2321,14 @@
       {
         id: 'wb06',
         code: 'WB-06',
-        title: 'Eindproef Meester-Monteur: Sportkantine combi-storing',
+        title: 'Eindproef Meester-Monteur: Vrijstaande woning combi-storing',
         domain: 'combi',
         domainLabel: 'Verwarming + Water (Combi)',
         mode: 'diagnose',
         modeLabel: 'Eindproef Storing',
         level: 'MBO 4',
-        client: 'SV De Molen — Sportkantine & Kleedkamers',
-        quote: '“Chaos na de zomerstop! De radiatoren achterin de kantine blijven koud terwijl de ketel draait, én de douches geven schommelend lauw water.”',
+        client: 'Fam. Van Dijk — Vrijstaande woning met uitbouw',
+        quote: '“Sinds de verbouwing blijft de radiator achterin onze uitbouw koud terwijl de radiator voorin gloeiend heet is, én de douche boven geeft schommelend lauw water!”',
         summary: 'Meesterproef: meet systematisch alle 5 punten, scheid de 3 echte defecten van gezonde delen, herstel ze en draai de eindtest.',
         legend: [
           { color: '#d43d2a', label: 'CV-aanvoer / Warm tapwater' },
@@ -2273,7 +2359,7 @@
             }
           },
           {
-            id: 'rad2', name: 'Verste radiator (kantine)', x: 465, y: 205,
+            id: 'rad2', name: 'Verste radiator (uitbouw)', x: 465, y: 205,
             readings: {
               pressure: { text: 'n.v.t.', alert: false },
               temp: { text: 'Aanvoer 25 °C / Retour 23 °C — vrijwel koud!', alert: true },
@@ -2336,25 +2422,25 @@
             id: 't_balans',
             icon: '🔥',
             title: 'Waterzijdige balanstest (Radiator 1 & 2)',
-            desc: 'Stook de kantine op en meet ΔT op zowel de eerste als de verste radiator.',
+            desc: 'Stook de woning op en meet ΔT op zowel de eerste radiator als die in de uitbouw.',
             result() {
-              return 'Door het inregelen van radiator 1 (66/48 °C, ΔT 18 K) krijgt de verste radiator in de kantine nu ook volle doorstroming en warmt op naar 62/45 °C (ΔT 17 K)!';
+              return 'Door het inregelen van radiator 1 (66/48 °C, ΔT 18 K) krijgt de verste radiator in de uitbouw nu ook volle doorstroming en warmt op naar 62/45 °C (ΔT 17 K)!';
             },
             telemetry() {
               return [
                 { label: 'Radiator 1', val: 'ΔT 18 K ✓', tone: 'ok' },
                 { label: 'Radiator 2 (verst)', val: 'ΔT 17 K ✓', tone: 'ok' },
-                { label: 'Kantine', val: '20,5 °C ✓', tone: 'ok' }
+                { label: 'Uitbouw', val: '20,5 °C ✓', tone: 'ok' }
               ];
             }
           },
           {
             id: 't_douche',
             icon: '🚿',
-            title: 'Douchegroep temperatuurtest (keerklep)',
-            desc: 'Open meerdere douches en controleer de koudwaterleiding & stabiliteit.',
+            title: 'Douche temperatuurtest (keerklep)',
+            desc: 'Open de badkamerdouche en controleer de koudwaterleiding & stabiliteit.',
             result() {
-              return 'De nieuwe keerklep voorkomt terugdrukken van warm water: de koudwaterleiding blijft 13 °C (was 43 °C!) en de douches leveren constant 38 °C.';
+              return 'De nieuwe keerklep voorkomt terugdrukken van warm water: de koudwaterleiding blijft 13 °C (was 43 °C!) en de douche levert constant 38 °C.';
             },
             telemetry() {
               return [
@@ -2365,7 +2451,7 @@
             }
           }
         ],
-        successExplain: 'Meesterlijk opgelost! Je hebt systematisch alle 5 meetpunten geanalyseerd, de 3 echte storingen onderscheiden van het gezonde expansievat, hersteld én de hele sportkantine succesvol proefgedraaid.'
+        successExplain: 'Meesterlijk opgelost! Je hebt systematisch alle 5 meetpunten in de woning geanalyseerd, de 3 echte storingen onderscheiden van het gezonde expansievat, hersteld én de hele woning succesvol proefgedraaid.'
       }
     ];
 
@@ -2405,6 +2491,7 @@
     const app = {
       progress: loadProgress(),
       filter: 'all',
+      visualMode: '3d',
       activeJobId: null,
       state: null
     };
@@ -2576,6 +2663,7 @@
             <div class="badge-row">
               <span class="badge ${domainBadge}">${j.domainLabel}</span>
               <span class="badge badge-neutral">${j.modeLabel}</span>
+              <span class="badge badge-neutral">🏠 3D-woning</span>
             </div>
             <h3 class="job-title">${j.title}</h3>
             <p class="job-desc">${j.summary}</p>
@@ -2616,8 +2704,14 @@
       `;
     }
 
+    function setVisualMode(mode) {
+      app.visualMode = mode;
+      renderWorkbench();
+    }
+
     function showOverview() {
       app.activeJobId = null;
+      if (window.House3D) window.House3D.setActive(false);
       document.getElementById('viewWorkbench').classList.add('hidden');
       document.getElementById('viewOverview').classList.remove('hidden');
       document.getElementById('btnOverview').style.display = 'none';
@@ -2690,7 +2784,7 @@
             label: `Stap 1 van 4 — Componenten monteren (${placedCount}/${job.slots.length})`,
             msg: allPlaced
               ? 'Alle montagevakken zijn gevuld! Klik rechts op “Controleer montage → Stap 2” om je werk te laten nakijken.'
-              : `Kies rechts het juiste component voor het gemarkeerde vak ${slot.label} (${slot.hint}). Je kunt ook direct op een ander vak in het schema klikken.`,
+              : `Kies rechts het juiste component voor het gemarkeerde vak ${slot.label} (${slot.hint}). Je kunt direct op een vak in de 3D-woning klikken (of rechts een vak kiezen).`,
             hint: `Tip voor vak ${slot.label}: ${slot.tip}`
           };
         }
@@ -2711,9 +2805,9 @@
             isTest: true,
             label: `Stap 3 van 4 — Live werking testen (${done}/${total} tests)`,
             msg: done < total
-              ? 'Voer rechts alle 3 de praktijktests uit en kijk links op het schema en in de live meetbalk hoe jouw installatie reageert!'
+              ? 'Voer rechts alle 3 de praktijktests uit en kijk in de 3D-woning en de live meetbalk hoe jouw installatie werkt!'
               : 'Alle 3 de praktijktests zijn geslaagd! Klik rechts op “Werkbon opleveren ✓” om deze klus af te ronden (of speel de tests gerust nog eens af).',
-            hint: 'Klik op elke testknop één voor één. De animatie op het schema en de 3 live meetwaarden onder het schema laten zien of de installatie veilig werkt.'
+            hint: 'Klik op elke testknop één voor één. De live 3D-animatie in het huis en de 3 meetwaarden eronder laten zien of de installatie veilig werkt.'
           };
         }
         return {
@@ -2733,7 +2827,7 @@
           label: `Stap 1 van 4 — Meten & onderzoeken (${count}/${job.probes.length} punten gemeten)`,
           msg: ready
             ? 'Je hebt genoeg meetpunten onderzocht! Meet gerust nog extra punten of klik rechts op “Naar Stap 2: Diagnose →”.'
-            : `Klik op de oranje genummerde meetpunten (1 t/m ${job.probes.length}) in het schema. Gebruik rechts Manometer, IR-Thermo én Inspectie om afwijkingen op te sporen.`,
+            : `Klik op de genummerde meetpunten (1 t/m ${job.probes.length}) in de 3D-woning (of kies ze rechts). Gebruik rechts Manometer, IR-Thermo én Inspectie om afwijkingen op te sporen.`,
           hint: job.stepHints[1]
         };
       }
@@ -2770,7 +2864,7 @@
         isTest: true,
         label: `Stap 4 van 4 — Eindtest na reparatie (${done}/${total} tests)`,
         msg: done < total
-          ? 'De reparatie is uitgevoerd! Voer rechts alle 3 de eindtests uit om op het schema te controleren of de klachten van de klant echt weg zijn.'
+          ? 'De reparatie is uitgevoerd! Voer rechts alle 3 de eindtests uit om in de 3D-woning te zien of de klachten van de klant echt verholpen zijn.'
           : 'Alle 3 de eindtests zijn geslaagd! Klik rechts op “Werkbon opleveren ✓” om je score en sterren op te slaan.',
         hint: 'Klik één voor één op de 3 testknoppen rechts en controleer op het schema en in de live meetbalk of alle waarden weer binnen de norm liggen.'
       };
@@ -2827,16 +2921,16 @@
         ${coach.hint ? `<button type="button" class="btn btn-sm" onclick="toggleStepHint()">${app.state.showHint ? 'Tip verbergen' : '💡 Tip tonen'}</button>` : ''}
       `;
 
-      // Schematic title
-      let schemTitle = 'Technisch Installatieschema';
+      // Viewport title
+      let schemTitle = '3D-woning — Praktijkopstelling';
       if (job.mode === 'build') {
-        if (app.state.step === 1) schemTitle = 'Stap 1 — Klik een montagevak (A–' + job.slots[job.slots.length - 1].label + ') of kies een onderdeel rechts';
-        else if (app.state.step === 2) schemTitle = 'Stap 2 — Live installatie tijdens inregelen';
-        else schemTitle = 'Live simulatie — Bekijk de werking van jouw installatie';
+        if (app.state.step === 1) schemTitle = '3D-woning — Klik een montagevak (A–' + job.slots[job.slots.length - 1].label + ') in het huis of rechts';
+        else if (app.state.step === 2) schemTitle = '3D-woning — Live installatie tijdens inregelen';
+        else schemTitle = '3D-woning — Bekijk live de werking in het huis';
       } else {
-        if (app.state.step === 1) schemTitle = 'Stap 1 — Klik op de meetpunten (1–' + job.probes.length + ') om te meten';
-        else if (app.state.step < 4) schemTitle = 'Installatieschema (met jouw meetresultaten)';
-        else schemTitle = 'Live eindtest — Gerepareerde installatie in bedrijf';
+        if (app.state.step === 1) schemTitle = '3D-woning — Klik op de meetpunten (1–' + job.probes.length + ') in het huis';
+        else if (app.state.step < 4) schemTitle = '3D-woning — Overzicht met jouw meetresultaten';
+        else schemTitle = '3D-woning — Gerepareerde installatie live in bedrijf';
       }
       document.getElementById('schematicTitle').textContent = schemTitle;
 
@@ -2905,7 +2999,7 @@
           ];
         } else if (job.id === 'wb06') {
           items = [
-            { label: 'Kantine radiatoren', val: s.repaired ? 'In balans ✓' : 'Achterin koud (!)', tone: s.repaired ? 'ok' : 'err' },
+            { label: 'Radiatoren woning', val: s.repaired ? 'In balans ✓' : 'Uitbouw koud (!)', tone: s.repaired ? 'ok' : 'err' },
             { label: 'Douches', val: s.repaired ? '38 °C constant ✓' : 'Schommelend (!)', tone: s.repaired ? 'ok' : 'err' },
             { label: 'Status', val: s.repaired ? 'Gerepareerd — test nu!' : `Gemeten: ${s.measuredProbes.size}/${job.probes.length}`, tone: s.repaired ? 'ok' : '' }
           ];
@@ -2925,9 +3019,31 @@
     // =========================================================================
     function renderSchematic(job) {
       const container = document.getElementById('schematicContainer');
+      const wrap3d = document.getElementById('house3dWrap');
+      const btn3d = document.getElementById('btnView3D');
+      const btn2d = document.getElementById('btnView2D');
+      const can3d = !!(window.House3D && window.House3D.isSupported());
+      const use3d = app.visualMode !== '2d' && can3d;
+
+      if (btn3d && btn2d) {
+        btn3d.classList.toggle('active', use3d);
+        btn2d.classList.toggle('active', !use3d);
+      }
+
+      if (wrap3d) {
+        if (use3d) {
+          wrap3d.classList.remove('hidden');
+          container.classList.add('hidden');
+          window.House3D.sync(job, app.state);
+        } else {
+          wrap3d.classList.add('hidden');
+          container.classList.remove('hidden');
+          if (window.House3D) window.House3D.setActive(false);
+        }
+      }
+
       const testId = app.state.activeTestId;
       let inner = '';
-
       if (job.id === 'wb01') inner = svgWB01(job, testId);
       else if (job.id === 'wb02') inner = svgWB02(job, testId);
       else if (job.id === 'wb03') inner = svgWB03(job, testId);
@@ -3297,7 +3413,7 @@
 
       return `
         <rect x="18" y="16" width="644" height="358" rx="10" fill="#fbfcfe" stroke="#e3eaf2"/>
-        <text x="32" y="36" fill="#6d7f94" font-size="11" font-weight="700">${rep ? 'SPORTKANTINE — EINDTEST NA REPARATIE' : 'EINDPROEF — SPORTKANTINE CV & DOUCHEGROEP'}</text>
+        <text x="32" y="36" fill="#6d7f94" font-size="11" font-weight="700">${rep ? 'VRIJSTAANDE WONING — EINDTEST NA REPARATIE' : 'EINDPROEF — VRIJSTAANDE WONING MET UITBOUW'}</text>
 
         <!-- Ketel -->
         <rect x="42" y="64" width="118" height="106" rx="8" fill="#eef3f8" stroke="#36404d" stroke-width="2.2"/>
@@ -3345,7 +3461,7 @@
         <text x="583" y="334" text-anchor="middle" fill="#6d7f94" font-size="9.5">${rep ? 'Keerklep OK' : 'Thermostaatkraan'}</text>
 
         ${w3On ? svgBadge(235, 134, '3-wegklep schakelt strak ✓', '#00854d') : ''}
-        ${balOn ? svgBadge(392, 130, 'Kantine volledig in balans ✓', '#00854d') : ''}
+        ${balOn ? svgBadge(392, 130, 'Woning & uitbouw in balans ✓', '#00854d') : ''}
         ${douOn ? svgBadge(535, 272, 'Geen terugstroming ✓', '#00854d') : ''}
 
         ${renderProbesSVG(job)}
@@ -3520,6 +3636,13 @@
         { id: 'inspect', icon: '🔎', label: 'Inspectie' }
       ];
 
+      const probeTabsHtml = `<div class="slot-tabs">${job.probes.map((p, idx) => {
+        const done = s.measuredProbes.has(p.id);
+        const hasAlert = s.logs.some(l => l.probeId === p.id && l.alert);
+        const isAct = s.activeProbeId === p.id;
+        return `<button type="button" class="slot-tab ${isAct ? 'active' : ''} ${hasAlert ? 'err' : done ? 'ok' : ''}" onclick="handleProbeClick('${p.id}')">Punt ${idx + 1} ${hasAlert ? '!' : done ? '✓' : ''}</button>`;
+      }).join('')}</div>`;
+
       const activeProbe = s.activeProbeId ? job.probes.find(p => p.id === s.activeProbeId) : null;
       let inspectorHtml = '';
       if (activeProbe) {
@@ -3565,7 +3688,7 @@
       }
 
       const logsHtml = s.logs.length === 0
-        ? `<div class="log-empty">Nog geen metingen. Klik op één van de oranje genummerde cirkels in het schema links!</div>`
+        ? `<div class="log-empty">Nog geen metingen. Klik op één van de genummerde meetpunten in de 3D-woning (of op een knop Punt 1–5 hierboven)!</div>`
         : s.logs.slice().reverse().map(l => `
             <div class="log-entry ${l.alert ? 'alert' : ''}">
               <div class="log-entry-head">
@@ -3585,6 +3708,7 @@
             <span class="job-code">${s.measuredProbes.size}/${job.minMeasurements}+ punten</span>
           </div>
           <div class="panel-body">
+            ${probeTabsHtml}
             ${inspectorHtml}
             <p class="subhead" style="margin-top:4px;">Meetlogboek (${s.logs.length})</p>
             <div class="log-list">${logsHtml}</div>
@@ -3779,6 +3903,8 @@
       app.state.focusedSlotId = slotId;
       playTone('click');
       renderWorkbench();
+      const job = getActiveJob();
+      if (job && window.House3D && app.visualMode !== '2d') window.House3D.focusSlot(job.id, slotId);
     }
 
     function handleSlotClick(slotId) {
@@ -3947,6 +4073,7 @@
       }
       playTone('click');
       renderWorkbench();
+      if (window.House3D && app.visualMode !== '2d') window.House3D.focusProbe(job.id, probeId);
     }
 
     function advanceFromMeasure() {
@@ -4075,6 +4202,7 @@
       playTone('step');
       showToast(`Test gestart: ${test.title}`);
       renderWorkbench();
+      if (window.House3D && app.visualMode !== '2d') window.House3D.resetCamera();
     }
 
     function finalizeJob() {
@@ -4235,6 +4363,11 @@
       } catch (e) {}
       renderOverview();
     })();
+
+    window.onHouse3DReady = function () {
+      if (app.activeJobId) renderWorkbench();
+    };
   </script>
+  <script type="module" src="./house3d.js"></script>
 </body>
 </html>

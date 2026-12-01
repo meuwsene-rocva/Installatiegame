@@ -2,21 +2,22 @@
 
 Interactieve, stap-voor-stap begeleide monteur-simulatie op pure HTML5/CSS/JS-basis (geen externe afhankelijkheden of CDN's), speciaal ontwikkeld om te hosten via **GitHub Pages** en direct te embedden in **Canvas LMS**.
 
-Elke werkbon begeleidt studenten door **4 vaste stappen** met optionele leermeester-tips en eindigt met **3 interactieve praktijktests (proefdraaien)** op het geanimeerde installatieschema:
+Elke werkbon speelt zich af in een **interactieve 3D-woning** (met meubels, ruimtes, leidingschacht, tuin en dakdoorvoer, plus een optionele schakelknop naar het 2D-installatieschema). Studenten worden begeleid door **4 vaste stappen** met leermeester-tips en eindigen met **live proefdraaien** in het 3D-huis:
 - **Aanleg & Inregelen (`WB-01`, `WB-03`, `WB-05`):** 1. Monteren → 2. Inregelen → 3. Werking testen → 4. Opleveren
 - **Storing & Diagnose (`WB-02`, `WB-04`, `WB-06`):** 1. Meten → 2. Diagnose → 3. Herstellen → 4. Werking testen (eindcontrole)
+- **Eindgame (`WB-07`):** Complete woning van a tot z inrichten, aansluiten, inregelen en proefdraaien
 
-## Vakgebieden & Praktijkklussen
+## Vakgebieden & Praktijkklussen (allemaal in 3D-woning)
 
 | Code | Klus | Vakgebied | Spelvorm | Niveau | Kernnormen / Leerdoelen |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **WB-01** | HR-combiketel aansluiten & veilig opleveren | Verwarming & Klimaat | Aanleg & Test | MBO 2 | Expansievat in retour, 3 bar overstort, autom. ontluchter, inlaatcombinatie 8 bar, vuldruk 1,5–2,0 bar |
-| **WB-02** | CV-druk valt weg & overstort lekt | Verwarming & Klimaat | Storing & Diagnose | MBO 3 | Kloptest/voordruk expansievat, lekkende overstort, veilige reparatievolgorde (drukloos → vervangen → vullen/ontluchten → testen) |
-| **WB-03** | Drinkwater & binnenriolering badkamer | Water, Sanitair & Riolering | Aanleg & Test | MBO 2–3 | NEN 1006 (keerklep EA, beluchte kraan EB), NEN 3215 (sifon ≥ 50 mm, ontspanningsleiding, 45° stroom-T-stuk, afschot 5–20 mm/m) |
-| **WB-04** | Rioollucht in badkamer & koud water wordt lauw | Water, Sanitair & Riolering | Storing & Diagnose | MBO 3 | Onderdruk door afgedopte ontspanning + ISSO 55.1 / Waterwerkbladen (legionella-hotspot koud water > 25 °C naast CV) |
-| **WB-05** | Hybride warmtepomp & vloerverwarming | Verwarming & Klimaat | Aanleg & Inregelen | MBO 3–4 | Vuil-/luchtscheider, buffervat, pomploze LTV-verdeler, maximaalthermostaat 50 °C, stooklijn & ΔT (5–7 K) vs. COP |
-| **WB-06** | Eindproef Meester-Monteur: Sportkantine | Combi (Verwarming + Water) | Eindproef Storing | MBO 4 | Vastzittende driewegklep, waterzijdig inregelen (kortsluitstroming), defecte keerklep in thermostaatkraan |
-| **WB-07** | Eindgame: Woning compleet installeren (3D) | Combi (Verwarming + Water + Riolering) | Eindgame 3D | MBO 2–4 | Toestellen in een 3D-woning plaatsen (keuken, toilet, badkamer, ketel, radiatoren), alle KW/WW/CV/gas/afvoer + beveiligingen aansluiten, inregelen en proefdraaien |
+| **WB-01** | HR-combiketel aansluiten & veilig opleveren | Verwarming & Klimaat | Aanleg & Test (3D) | MBO 2 | Expansievat in retour, 3 bar overstort, autom. ontluchter, inlaatcombinatie 8 bar, vuldruk 1,5–2,0 bar |
+| **WB-02** | CV-druk valt weg & overstort lekt | Verwarming & Klimaat | Storing & Diagnose (3D) | MBO 3 | Kloptest/voordruk expansievat, lekkende overstort, veilige reparatievolgorde (drukloos → vervangen → vullen/ontluchten → testen) |
+| **WB-03** | Drinkwater & binnenriolering badkamer | Water, Sanitair & Riolering | Aanleg & Test (3D) | MBO 2–3 | NEN 1006 (keerklep EA, beluchte kraan EB), NEN 3215 (sifon ≥ 50 mm, ontspanningsleiding, 45° stroom-T-stuk, afschot 5–20 mm/m) |
+| **WB-04** | Rioollucht in badkamer & koud water wordt lauw | Water, Sanitair & Riolering | Storing & Diagnose (3D) | MBO 3 | Onderdruk door afgedopte ontspanning + ISSO 55.1 / Waterwerkbladen (legionella-hotspot koud water > 25 °C naast CV) |
+| **WB-05** | Hybride warmtepomp & vloerverwarming | Verwarming & Klimaat | Aanleg & Inregelen (3D) | MBO 3–4 | Buitenunit in tuin + vuil-/luchtscheider, buffervat, pomploze LTV-verdeler, maximaalthermostaat 50 °C, stooklijn & ΔT (5–7 K) vs. COP |
+| **WB-06** | Eindproef Meester-Monteur: Vrijstaande woning met uitbouw | Combi (Verwarming + Water) | Eindproef Storing (3D) | MBO 4 | Vastzittende driewegklep, waterzijdig inregelen (kortsluitstroming richting uitbouw), defecte keerklep in thermostaatkraan |
+| **WB-07** | Eindgame: Woning compleet installeren | Combi (Verwarming + Water + Riolering) | Eindgame 3D | MBO 2–4 | Toestellen in een 3D-woning plaatsen (keuken, toilet, badkamer, ketel, radiatoren), alle KW/WW/CV/gas/afvoer + beveiligingen aansluiten, inregelen en proefdraaien |
 
 ---
 
