@@ -730,7 +730,9 @@
       gap: 6px;
       z-index: 4;
     }
-    .h3d-controls .btn {
+    .h3d-controls .btn, .h3d-tools-right .btn {
+      padding: 4px 10px;
+      font-size: 11.5px;
       background: rgba(255, 255, 255, 0.92);
       box-shadow: var(--shadow-sm);
     }
@@ -738,6 +740,115 @@
       background: var(--accent-brand);
       border-color: var(--accent-brand);
       color: #ffffff;
+    }
+    .h3d-tools-right {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      z-index: 4;
+    }
+    .h3d-tools-right .btn {
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: var(--shadow-sm);
+    }
+    .h3d-tools-right .btn.active {
+      background: #36404d;
+      border-color: #36404d;
+      color: #ffffff;
+    }
+    .h3d-room-bar {
+      position: absolute;
+      top: 44px;
+      left: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      z-index: 4;
+    }
+    .h3d-room-chip {
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: rgba(255, 255, 255, 0.88);
+      color: var(--ink);
+      font-size: 11.5px;
+      font-weight: 700;
+      box-shadow: var(--shadow-sm);
+    }
+    .h3d-room-chip:hover {
+      border-color: var(--accent-brand);
+      color: var(--accent-brand);
+    }
+    .thermal-scale {
+      position: absolute;
+      left: 10px;
+      bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(12, 10, 28, 0.88);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.22);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 11px;
+      font-weight: 700;
+      z-index: 4;
+    }
+    .thermal-bar {
+      width: 96px;
+      height: 8px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #00c2ff 0%, #3b4cca 28%, #ff9e1b 65%, #ff2a1a 88%, #ffe869 100%);
+    }
+    body.pseudo-fullscreen #viewWorkbench {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: var(--bg-page);
+      padding: 12px 16px;
+      overflow-y: auto;
+    }
+    body.pseudo-fullscreen .house3d-wrap {
+      height: calc(100vh - 230px);
+      min-height: 480px;
+    }
+    #viewWorkbench:fullscreen {
+      background: var(--bg-page);
+      padding: 14px 18px;
+      overflow-y: auto;
+    }
+    #viewWorkbench:fullscreen .house3d-wrap {
+      height: calc(100vh - 235px);
+      min-height: 500px;
+    }
+    .knock-box {
+      margin-top: 8px;
+      padding: 9px 10px;
+      border-radius: var(--radius-sm);
+      background: #fdf6ea;
+      border: 1px solid #efd29c;
+    }
+    .info-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      color: var(--ink-muted);
+      font-size: 12px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .info-pill-btn:hover {
+      border-color: var(--accent-brand);
+      color: var(--accent-brand);
     }
     .h3d-hint {
       position: absolute;
@@ -1536,6 +1647,8 @@
 
       <div class="topbar-actions">
         <button class="btn btn-sm" id="btnOverview" type="button" onclick="showOverview()" style="display:none;">← Werkbonnen</button>
+        <button class="btn btn-sm" id="btnSkillMode" type="button" onclick="toggleSkillMode()" title="Wissel tussen begeleid oefenen en zelfstandige Vakman-modus">👷 Leerling-modus</button>
+        <button class="btn btn-sm" id="btnMute" type="button" onclick="toggleMute()" title="Praktijkgeluiden aan of uit">🔊 Geluid</button>
         <button class="btn btn-sm" id="btnNorms" type="button" onclick="openModal('modalNorms')">Normen &amp; Tips</button>
         <button class="btn btn-sm btn-primary" id="btnCert" type="button" onclick="openCertModal()">Certificaat / Canvas</button>
       </div>
@@ -1613,7 +1726,16 @@
               <button class="btn btn-sm active" data-h3d-floor="beide" type="button" onclick="window.House3D && House3D.setFloorView('beide')">Hele woning</button>
               <button class="btn btn-sm" data-h3d-floor="bg" type="button" onclick="window.House3D && House3D.setFloorView('bg')">Begane grond</button>
               <button class="btn btn-sm" data-h3d-floor="verd" type="button" onclick="window.House3D && House3D.setFloorView('verd')">Verdieping</button>
-              <button class="btn btn-sm" type="button" onclick="window.House3D && House3D.resetCamera()">⟲ Overzicht</button>
+              <button class="btn btn-sm" type="button" onclick="window.House3D && House3D.resetCamera()" title="Camera terug naar overzicht">⟲</button>
+            </div>
+            <div class="h3d-room-bar" id="h3dRoomBar"></div>
+            <div class="h3d-tools-right">
+              <button class="btn btn-sm" id="btnXray" type="button" onclick="window.House3D && House3D.toggleXray()" title="Maak muren en meubels transparant om alle leidingen te volgen">👁 Leidingzicht</button>
+              <button class="btn btn-sm" id="btnThermal" type="button" onclick="window.House3D && House3D.toggleThermal()" title="Infrarood-warmtebeeldcamera">🌡 IR-camera</button>
+              <button class="btn btn-sm" type="button" onclick="toggleFullscreen3D()" title="Vergroot de 3D-woning naar volledig scherm" title="Vergroot de 3D-woning naar volledig scherm">⛶ Groot</button>
+            </div>
+            <div class="thermal-scale hidden" id="thermalScale">
+              <span>12 °C</span><span class="thermal-bar"></span><span>70 °C (IR-warmtebeeld)</span>
             </div>
             <div class="h3d-hint">Slepen = draaien • scrollen = zoomen • klik op een vak of meetpunt in het huis</div>
           </div>
@@ -1707,6 +1829,17 @@
           <button class="btn" type="button" onclick="resetProgress()">Voortgang resetten</button>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ONDERDEEL DWARSDOORSNEDE -->
+  <div class="modal-backdrop" id="modalCutaway" role="dialog" aria-modal="true" aria-labelledby="cutawayHeading">
+    <div class="modal" style="max-width:480px;">
+      <div class="modal-head">
+        <h3 id="cutawayHeading">Hoe werkt dit vanbinnen?</h3>
+        <button class="btn btn-sm" type="button" onclick="closeModal('modalCutaway')">Sluiten</button>
+      </div>
+      <div class="modal-body" id="cutawayBody"></div>
     </div>
   </div>
 
@@ -2538,7 +2671,12 @@
     // HELPERS
     // =========================================================================
     function getActiveJob() {
-      return JOBS.find(j => j.id === app.activeJobId);
+      const base = JOBS.find(j => j.id === app.activeJobId);
+      if (!base) return null;
+      if (app.state && app.state.variantIndex === 1 && window.DIAG_VARIANTS && window.DIAG_VARIANTS[base.id]) {
+        return Object.assign({}, base, window.DIAG_VARIANTS[base.id]);
+      }
+      return base;
     }
 
     function getTotals() {
@@ -2578,6 +2716,7 @@
 
     let audioCtx = null;
     function playTone(type) {
+      if (app.progress && app.progress.muted) return;
       try {
         const Ctx = window.AudioContext || window.webkitAudioContext;
         if (!Ctx) return;
@@ -2658,7 +2797,7 @@
           <article class="job-card ${rec ? 'completed' : ''}">
             <div class="job-card-head">
               <span class="job-code">${j.code} • ${j.level}</span>
-              ${rec ? `<span class="badge badge-ok">Afgerond (${rec.score} pt)</span>` : `<span class="badge badge-neutral">Open werkbon</span>`}
+              ${rec ? `<span class="badge badge-ok">${rec.vakman ? "🏅 Vakman • " : ""}Afgerond (${rec.score} pt)</span>` : `<span class="badge badge-neutral">Open werkbon</span>`}
             </div>
             <div class="badge-row">
               <span class="badge ${domainBadge}">${j.domainLabel}</span>
@@ -2724,11 +2863,16 @@
       openJob((next || JOBS[0]).id);
     }
 
-    function openJob(jobId) {
-      const job = JOBS.find(j => j.id === jobId);
-      if (!job) return;
+    function openJob(jobId, forcedVariant) {
+      const baseJob = JOBS.find(j => j.id === jobId);
+      if (!baseJob) return;
       app.activeJobId = jobId;
-      app.state = initJobState(job);
+      const hasVar = !!(window.DIAG_VARIANTS && window.DIAG_VARIANTS[jobId]);
+      const vIdx = typeof forcedVariant === 'number' ? forcedVariant : (hasVar ? (Math.random() < 0.5 ? 0 : 1) : 0);
+      const effectiveJob = (vIdx === 1 && hasVar) ? Object.assign({}, baseJob, window.DIAG_VARIANTS[jobId]) : baseJob;
+      app.state = initJobState(effectiveJob);
+      app.state.variantIndex = vIdx;
+      app.state.skillMode = app.progress.skillMode || 'leerling';
       document.getElementById('viewOverview').classList.add('hidden');
       document.getElementById('viewWorkbench').classList.remove('hidden');
       document.getElementById('btnOverview').style.display = 'inline-flex';
@@ -2762,6 +2906,7 @@
       app.state.step = stepNum;
       app.state.showHint = false;
       app.state.feedback = null;
+      app.state.faultSim = null;
       playTone('click');
       renderWorkbench();
     }
@@ -2902,7 +3047,9 @@
           <span class="job-code">${job.code}</span>
           <span class="badge ${domainBadge}">${job.domainLabel}</span>
           <span class="badge badge-neutral">${job.modeLabel} • ${job.level}</span>
+          ${window.DIAG_VARIANTS && window.DIAG_VARIANTS[job.id] ? `<span class="badge badge-neutral">${app.state.variantIndex === 1 ? 'Scenario B' : 'Scenario A'}</span>` : ''}
           <h2>${job.title}</h2>
+          ${window.DIAG_VARIANTS && window.DIAG_VARIANTS[job.id] ? `<button type="button" class="btn btn-sm" style="margin-left:auto;" onclick="switchJobVariant()" title="Oefen deze woning met een andere willekeurige storing">🔀 Andere storingsvariant</button>` : ''}
         </div>
         <p class="client-quote"><strong>${job.client}:</strong> ${job.quote}</p>
         <div class="stepper" role="navigation" aria-label="Stappenplan werkbon">${stepperHtml}</div>
@@ -2912,13 +3059,14 @@
       const coach = getCoachInfo(job);
       const coachEl = document.getElementById('coachBar');
       coachEl.className = `coach-bar ${coach.isTest ? 'test-mode' : ''}`;
+      const isVakman = app.progress.skillMode === 'vakman';
       coachEl.innerHTML = `
         <div class="coach-text">
-          <div class="coach-label">${coach.label}</div>
+          <div class="coach-label">${coach.label} ${isVakman ? '• 🏆 VAKMAN-MODUS (ZELFSTANDIG)' : ''}</div>
           <p class="coach-msg">${coach.msg}</p>
-          ${app.state.showHint && coach.hint ? `<div class="coach-hint-box"><strong>💡 Leermeester-tip:</strong> ${coach.hint}</div>` : ''}
+          ${!isVakman && app.state.showHint && coach.hint ? `<div class="coach-hint-box"><strong>💡 Leermeester-tip:</strong> ${coach.hint}</div>` : ''}
         </div>
-        ${coach.hint ? `<button type="button" class="btn btn-sm" onclick="toggleStepHint()">${app.state.showHint ? 'Tip verbergen' : '💡 Tip tonen'}</button>` : ''}
+        ${!isVakman && coach.hint ? `<button type="button" class="btn btn-sm" onclick="toggleStepHint()">${app.state.showHint ? 'Tip verbergen' : '💡 Tip tonen'}</button>` : ''}
       `;
 
       // Viewport title
@@ -3035,6 +3183,11 @@
           wrap3d.classList.remove('hidden');
           container.classList.add('hidden');
           window.House3D.sync(job, app.state);
+          const rb = document.getElementById('h3dRoomBar');
+          if (rb) {
+            const rooms = window.House3D.getRoomsForJob(job.id);
+            rb.innerHTML = rooms.map(r => `<button type="button" class="h3d-room-chip" onclick="window.House3D && House3D.focusRoom('${r.key}')">${r.label}</button>`).join('');
+          }
         } else {
           wrap3d.classList.add('hidden');
           container.classList.remove('hidden');
@@ -3522,7 +3675,10 @@
               <span class="part-name">${p.name}</span>
               <span class="part-sub">${p.sub}</span>
             </div>
-            <span class="part-tag">${isHere ? `In vak ${slot.label} ✓` : usedAt ? `In vak ${usedAt}` : `Plaats in ${slot.label}`}</span>
+            <div style="display:flex;align-items:center;gap:6px;">
+              ${window.PART_CUTAWAYS && window.PART_CUTAWAYS[p.id] ? `<span class="info-pill-btn" role="button" tabindex="0" title="Bekijk dwarsdoorsnede & werking" onclick="event.stopPropagation(); openPartCutaway('${p.id}')">ℹ</span>` : ''}
+              <span class="part-tag">${isHere ? `In vak ${slot.label} ✓` : usedAt ? `In vak ${usedAt}` : `Plaats in ${slot.label}`}</span>
+            </div>
           </button>
         `;
       }).join('');
@@ -3539,7 +3695,7 @@
           <div class="panel-body">
             <div class="slot-tabs">${slotTabsHtml}</div>
             <div class="active-slot-card">
-              <strong>Actief montagevak ${slot.label}:</strong> ${slot.hint}
+              <strong>Actief montagevak ${slot.label}:</strong> ${app.progress.skillMode === 'vakman' ? 'Bepaal zelfstandig welk onderdeel op deze plek in de 3D-woning hoort' : slot.hint}
               ${placedInFocused ? `<div style="margin-top:4px;"><button type="button" class="btn btn-sm btn-ghost" style="padding:2px 6px;" onclick="removePartFromSlot('${slot.id}')">✕ Verwijder onderdeel uit vak ${slot.label}</button></div>` : ''}
             </div>
             <div class="part-list">${partsHtml}</div>
@@ -3547,6 +3703,7 @@
               <button class="btn btn-primary" type="button" onclick="verifyBuildStep1()" ${allPlaced ? '' : 'disabled'}>
                 ${allPlaced ? 'Controleer montage → Stap 2' : `Vul alle vakken (${placedCount}/${job.slots.length})`}
               </button>
+              ${placedCount > 0 ? `<button class="btn btn-sm" type="button" onclick="simulateCurrentSetup()" title="Zet druk/water op je huidige opstelling en kijk in 3D wat er gebeurt!">⚡ Test huidige keuzes in 3D</button>` : ''}
             </div>
             ${renderFeedbackBox()}
           </div>
@@ -3620,6 +3777,7 @@
             <div class="action-bar">
               <button class="btn" type="button" onclick="goToStep(1)">← Stap 1</button>
               <button class="btn btn-primary" type="button" onclick="verifyBuildStep2()">Bevestig instelling → Stap 3</button>
+              <button class="btn btn-sm" type="button" onclick="simulateCurrentSetup()">⚡ Test instelling in 3D</button>
             </div>
             ${renderFeedbackBox()}
           </div>
@@ -3667,6 +3825,17 @@
             <div class="probe-reading-box ${currentReading.alert ? 'alert' : ''}">
               <strong>${currentReading.alert ? '⚠️ Afwijking: ' : '✓ Normaal: '}</strong>${currentReading.text}
             </div>
+            ${(activeProbe.id === 'expansievat' || activeProbe.id === 'vat') ? `
+              <div class="knock-box">
+                <div style="font-size:12px;font-weight:800;color:var(--ink);margin-bottom:6px;">👊 Doe zelf de kloptest (luister naar het geluid!):</div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-sm" onclick="performKnockTest('top')">👊 Tik bovenkant vat</button>
+                  <button type="button" class="btn btn-sm" onclick="performKnockTest('bottom')">👊 Tik onderkant vat</button>
+                  <button type="button" class="btn btn-sm" onclick="openPartCutaway('expansievat')">ℹ Binnenkant vat</button>
+                </div>
+                ${s.lastKnockMsg ? `<div style="margin-top:6px;font-size:12px;font-weight:700;color:${s.lastKnockMsg.alert ? 'var(--err)' : 'var(--ok)'};">${s.lastKnockMsg.text}</div>` : ''}
+              </div>
+            ` : ''}
           </div>
         `;
       } else {
@@ -3941,6 +4110,7 @@
       app.state.placed[slotId] = partId;
       delete app.state.slotStatus[slotId];
       app.state.feedback = null;
+      app.state.faultSim = null;
 
       // Auto-advance focus to next empty (or error) slot for effortless step-by-step flow
       const nextSlot = job.slots.find(sl => !app.state.placed[sl.id]) || job.slots.find(sl => app.state.slotStatus[sl.id] === 'err');
@@ -3995,9 +4165,11 @@
         app.state.mistakes++;
         playTone('err');
         if (firstErrSlot) app.state.focusedSlotId = firstErrSlot;
+        app.state.faultSim = window.computeBuildFaultSim ? computeBuildFaultSim(job, app.state) : null;
+        if (app.state.faultSim && window.playPracticeSound) playPracticeSound(app.state.faultSim.sound || 'gurgle');
         app.state.feedback = {
           type: 'err',
-          title: `Montage nog niet helemaal juist (${errors.length} aandachtspunt${errors.length > 1 ? 'en' : ''})`,
+          title: `Montage nog niet juist — kijk in het 3D-huis wat er nu misgaat!`,
           items: errors
         };
         renderWorkbench();
@@ -4007,6 +4179,7 @@
     function handleSliderChange(sliderId, rawVal) {
       app.state.sliders[sliderId] = parseFloat(rawVal);
       app.state.feedback = null;
+      app.state.faultSim = null;
       renderWorkbench();
     }
 
@@ -4024,9 +4197,11 @@
       } else {
         app.state.mistakes++;
         playTone('err');
+        app.state.faultSim = window.computeBuildFaultSim ? computeBuildFaultSim(job, app.state) : null;
+        if (app.state.faultSim && window.playPracticeSound) playPracticeSound(app.state.faultSim.sound || 'gurgle');
         app.state.feedback = {
           type: 'err',
-          title: 'Instelling nog buiten de norm',
+          title: 'Instelling buiten de norm — kijk in 3D wat er gebeurt!',
           items: [extra.msg]
         };
         renderWorkbench();
@@ -4198,8 +4373,14 @@
       const test = job.tests.find(t => t.id === testId);
       if (!test) return;
       app.state.activeTestId = testId;
+      app.state.faultSim = null;
       app.state.completedTests.add(testId);
-      playTone('step');
+      if (window.playPracticeSound) {
+        const sfx = /heat|warm|balans|hybride|ltv/.test(testId) ? 'burner' : /air/.test(testId) ? 'hiss' : 'water';
+        playPracticeSound(sfx);
+      } else {
+        playTone('step');
+      }
       showToast(`Test gestart: ${test.title}`);
       renderWorkbench();
       if (window.House3D && app.visualMode !== '2d') window.House3D.resetCamera();
@@ -4217,12 +4398,14 @@
       const stars = app.state.mistakes === 0 ? 3 : app.state.mistakes === 1 ? 2 : 1;
       const score = stars === 3 ? 100 : stars === 2 ? 80 : 65;
 
+      const earnedVakman = app.progress.skillMode === 'vakman' && app.state.mistakes <= 1;
       const prev = app.progress.completed[job.id];
-      if (!prev || score > prev.score) {
+      if (!prev || score >= prev.score) {
         app.progress.completed[job.id] = {
           stars,
           score,
           mistakes: app.state.mistakes,
+          vakman: !!(earnedVakman || (prev && prev.vakman)),
           completedAt: new Date().toISOString()
         };
         saveProgress();
@@ -4273,7 +4456,7 @@
 
       const rows = ALL_JOBS.map(j => {
         const rec = app.progress.completed[j.id];
-        return `<li style="margin-bottom:3px;"><strong>${j.code}</strong> ${j.title}: ${rec ? `${'★'.repeat(rec.stars)} (${rec.score} pt)` : '<em>Nog open</em>'}</li>`;
+        return `<li style="margin-bottom:3px;"><strong>${j.code}</strong> ${j.title}: ${rec ? `${'★'.repeat(rec.stars)} (${rec.score} pt)${rec.vakman ? ' <strong>[🏅 Vakman]</strong>' : ''}` : '<em>Nog open</em>'}</li>`;
       }).join('');
 
       document.getElementById('certPreview').innerHTML = `
@@ -4365,9 +4548,12 @@
     })();
 
     window.onHouse3DReady = function () {
+      if (window.updateExtraTopbarControls) updateExtraTopbarControls();
       if (app.activeJobId) renderWorkbench();
     };
   </script>
+  <script src="./game-extras.js"></script>
+  <script>if (window.updateExtraTopbarControls) updateExtraTopbarControls();</script>
   <script type="module" src="./house3d.js"></script>
 </body>
 </html>

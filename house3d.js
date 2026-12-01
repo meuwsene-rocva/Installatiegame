@@ -17,6 +17,19 @@ const COLORS = {
   iso: 0x8d97a3
 };
 
+// Thermal false-color palette (ironbow-inspired)
+const THERM = {
+  bg: 0x090718,
+  ground: 0x100d26,
+  wall: 0x1c1540,
+  floor: 0x231b4f,
+  cold12: 0x00c2ff,   // 12-14 °C crisp cold water
+  cool20: 0x3b4cca,   // ~20 °C room / idle
+  warm35: 0xff9e1b,   // 28-42 °C LTV / hotspot / lukewarm backflow
+  hot65: 0xff2a1a,    // 60-70 °C CV supply & DHW
+  hotCore: 0xffe869   // glowing core
+};
+
 const BASE_ROOMS = [
   { id: 'keuken', name: 'Keuken', floor: 0, rects: [[0, 4, 0, 3.5]], kind: 'keuken', labelAt: [1.9, 2.05, 1.9] },
   { id: 'toilet', name: 'Toilet', floor: 0, rects: [[0, 2, 3.5, 5.5]], kind: 'nat', labelAt: [1.0, 2.05, 4.5] },
@@ -27,6 +40,16 @@ const BASE_ROOMS = [
   { id: 'overloop', name: 'Overloop', floor: 1, rects: [[0, 4, 6.2, 8], [2.6, 4, 3.5, 6.2]], kind: 'hout', labelAt: [2.3, 1.95, 7.1] },
   { id: 'slaap1', name: 'Slaapkamer', floor: 1, rects: [[4, 10, 0, 8]], kind: 'hout', labelAt: [7.2, 2.05, 2.2] }
 ];
+
+const ROOM_CAMS = {
+  ketel:     { floor: 1, pos: [4.9, 2.8, 8.6], target: [0.55, 1.15, 4.95], label: '🔍 Ketelruimte' },
+  badkamer:  { floor: 1, pos: [5.4, 3.1, 5.4], target: [1.85, 0.85, 1.35], label: '🔍 Badkamer' },
+  meterkast: { floor: 0, pos: [4.8, 2.9, 9.8], target: [0.45, 0.75, 6.95], label: '🔍 Meterkast' },
+  woonkamer: { floor: 0, pos: [11.6, 4.8, 10.6], target: [6.8, 0.55, 2.8], label: '🔍 Woonkamer' },
+  dak:       { floor: 1, pos: [6.5, 4.6, 8.2], target: [2.0, 2.95, 4.05], label: '🔍 Dakdoorvoer' },
+  buiten:    { floor: 0, pos: [14.4, 3.8, 6.2], target: [9.8, 0.65, 1.35], label: '🔍 Buitenunit' },
+  uitbouw:   { floor: 0, pos: [16.2, 4.6, 8.4], target: [11.4, 0.65, 2.9], label: '🔍 Uitbouw' }
+};
 
 /* ---------- Procedural textures & basic builders ---------- */
 const TEX = {};
@@ -95,11 +118,13 @@ function floorMat(kind, w, d) {
   t.needsUpdate = true;
   const scale = kind === 'hout' ? 2.4 : 1.6;
   t.repeat.set(w / scale, d / scale);
-  return new THREE.MeshStandardMaterial({ map: t, roughness: kind === 'hout' ? 0.68 : 0.45, metalness: 0 });
+  const m = new THREE.MeshStandardMaterial({ map: t, roughness: kind === 'hout' ? 0.68 : 0.45, metalness: 0 });
+  m.userData = { archRole: 'floor' };
+  return m;
 }
 
 function mat(color, o = {}) {
-  return new THREE.MeshStandardMaterial({
+  const m = new THREE.MeshStandardMaterial({
     color,
     roughness: o.r ?? 0.6,
     metalness: o.m ?? 0.06,
@@ -109,11 +134,15 @@ function mat(color, o = {}) {
     emissiveIntensity: o.ei ?? 1,
     depthWrite: o.t == null || o.t > 0.65
   });
+  if (o.role) m.userData.archRole = o.role;
+  if (o.temp != null) m.userData.tempC = o.temp;
+  return m;
 }
 
-function shade(obj) {
+function shade(obj, role = null) {
   obj.traverse(o => {
     if (o.isMesh) {
+      if (role && o.material && !o.material.userData.archRole) o.material.userData.archRole = role;
       const tr = o.material && o.material.transparent;
       o.castShadow = !tr;
       o.receiveShadow = true;
@@ -177,7 +206,54 @@ function makeRoomSprite(text, opts = {}) {
   return sp;
 }
 
-function makeBadgeSprite(badgeText, titleText, bgHex, borderHex = '#ffffff', wScale = 2.35) {
+function makeSpeechSprite(text, tone = 'warn') {
+  const c = document.createElement('canvas');
+  c.width = 768;
+  c.height = 160;
+  const ctx = c.getContext('2d');
+  ctx.font = '700 32px Figtree, "Segoe UI", Arial, sans-serif';
+  const short = text.length > 44 ? text.slice(0, 43) + '…' : text;
+  const tw = Math.min(736, Math.max(260, ctx.measureText(short).width + 76));
+  const x0 = (768 - tw) / 2;
+  const bg = tone === 'ok' ? '#00854d' : tone === 'err' ? '#c10d1a' : '#36404d';
+
+  ctx.shadowColor = 'rgba(20,30,45,0.28)';
+  ctx.shadowBlur = 10;
+  ctx.shadowOffsetY = 4;
+  ctx.fillStyle = bg;
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(x0, 18, tw, 92, 46);
+  else ctx.rect(x0, 18, tw, 92);
+  ctx.fill();
+  ctx.shadowColor = 'transparent';
+  ctx.stroke();
+
+  // Speech pointer triangle
+  ctx.fillStyle = bg;
+  ctx.beginPath();
+  ctx.moveTo(368, 110);
+  ctx.lineTo(400, 110);
+  ctx.lineTo(384, 138);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = '#ffffff';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(short, 384, 65);
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true, sizeAttenuation: false }));
+  const w = 2.75 * 0.072;
+  sp.scale.set(w, w * (160 / 768), 1);
+  sp.renderOrder = 19;
+  return sp;
+}
+
+function makeBadgeSprite(badgeText, titleText, bgHex, borderHex = '#ffffff', wScale = 2.05) {
   const c = document.createElement('canvas');
   c.width = 640;
   c.height = 144;
@@ -200,7 +276,6 @@ function makeBadgeSprite(badgeText, titleText, bgHex, borderHex = '#ffffff', wSc
   ctx.shadowColor = 'transparent';
   ctx.stroke();
 
-  // Left circle with letter / number
   ctx.fillStyle = '#ffffff';
   ctx.beginPath();
   ctx.arc(x0 + 48, 70, 31, 0, Math.PI * 2);
@@ -248,10 +323,52 @@ function makeScreenCanvas(line1, line2, ok = true) {
   return tex;
 }
 
-/* ---------- Pipe geometry helpers ---------- */
-const PIPE_MATS = {};
-function getPipeMat(hex) {
-  return PIPE_MATS[hex] || (PIPE_MATS[hex] = new THREE.MeshStandardMaterial({ color: hex, roughness: 0.32, metalness: 0.35 }));
+/* ---------- Stylized 3D Resident (Bewoner) ---------- */
+function makeResident3D(mood = 'cold', bubbleText = '') {
+  const g = new THREE.Group();
+  const coatCol = mood === 'happy' ? 0x00854d : mood === 'err' ? 0xc10d1a : 0x52677f;
+  const skin = mat(0xf2c6a0, { r: 0.65, role: 'prop' });
+  const coat = mat(coatCol, { r: 0.7, role: 'prop' });
+  const pants = mat(0x2f3844, { r: 0.75, role: 'prop' });
+  // Legs
+  g.add(cyl(0.065, 0.055, 0.68, pants, -0.09, 0.34, 0));
+  g.add(cyl(0.065, 0.055, 0.68, pants, 0.09, 0.34, 0));
+  // Torso
+  g.add(rbox(0.34, 0.56, 0.22, 0.07, coat, 0, 0.94, 0));
+  // Scarf when cold
+  if (mood === 'cold') {
+    g.add(cyl(0.12, 0.12, 0.08, mat(0xe4002b, { r: 0.7, role: 'prop' }), 0, 1.24, 0));
+  }
+  // Head & hair
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.145, 20, 16), skin);
+  head.position.set(0, 1.40, 0);
+  g.add(head);
+  const hair = new THREE.Mesh(new THREE.SphereGeometry(0.15, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.55), mat(0x3b2c22, { r: 0.8, role: 'prop' }));
+  hair.position.set(0, 1.42, -0.01);
+  g.add(hair);
+  if (bubbleText) {
+    const sp = makeSpeechSprite(bubbleText, mood === 'happy' ? 'ok' : mood === 'err' ? 'err' : 'warn');
+    sp.position.set(0, 1.92, 0);
+    g.add(sp);
+  }
+  return shade(g, 'prop');
+}
+
+/* ---------- Pipe geometry helpers (with thermal tagging!) ---------- */
+function makePipeMaterial(hex, tempC = 20) {
+  const col = thermalMode ? thermalColorForTemp(tempC) : hex;
+  const em = thermalMode ? col : 0x000000;
+  const ei = thermalMode ? (tempC >= 50 ? 0.65 : tempC >= 28 ? 0.45 : 0.28) : 0;
+  const m = new THREE.MeshStandardMaterial({ color: col, roughness: 0.32, metalness: thermalMode ? 0.05 : 0.35, emissive: em, emissiveIntensity: ei });
+  m.userData = { pipeHex: hex, tempC };
+  return m;
+}
+
+function thermalColorForTemp(t) {
+  if (t <= 15) return THERM.cold12;
+  if (t <= 23) return THERM.cool20;
+  if (t <= 46) return THERM.warm35;
+  return THERM.hot65;
 }
 
 function addSegment(a, b, r, material, group) {
@@ -260,51 +377,54 @@ function addSegment(a, b, r, material, group) {
   const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 14), material);
   m.position.copy(a).add(b).multiplyScalar(0.5);
   m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize());
-  m.castShadow = true;
+  m.castShadow = !xrayMode && !thermalMode;
   group.add(m);
   const j = new THREE.Mesh(new THREE.SphereGeometry(r * 1.15, 12, 10), material);
   j.position.copy(b);
-  j.castShadow = true;
+  j.castShadow = !xrayMode && !thermalMode;
   group.add(j);
 }
 
-function addPipe(pts, r, colorHex, group) {
-  const m = getPipeMat(colorHex);
+function addPipe(pts, r, colorHex, group, tempC = null) {
+  const defaultTemp = tempC != null ? tempC
+    : (colorHex === COLORS.heat || colorHex === COLORS.hot) ? 62
+    : colorHex === COLORS.cold ? 13
+    : colorHex === COLORS.return ? 44
+    : colorHex === COLORS.wp ? 36 : 20;
+  const m = makePipeMaterial(colorHex, defaultTemp);
   const v = pts.map(p => (p.isVector3 ? p : new THREE.Vector3(p[0], p[1], p[2])));
   for (let i = 0; i < v.length - 1; i++) addSegment(v[i], v[i + 1], r, m, group);
 }
 
-/* ---------- Detailed 3D Fixtures & Domestic Props ---------- */
-function makeBoilerUnit(line1 = '1.8 bar', line2 = 'GEREED', ok = true) {
+/* ---------- Detailed 3D Fixtures & Selectable Parts ---------- */
+function makeBoilerUnit(line1 = '1.8 bar', line2 = 'GEREED', ok = true, bodyTemp = 45) {
   const g = new THREE.Group();
-  const white = mat(0xffffff, { r: 0.2, m: 0.04 });
+  const white = mat(thermalMode ? thermalColorForTemp(bodyTemp) : 0xffffff, { r: 0.2, m: 0.04, e: thermalMode ? thermalColorForTemp(bodyTemp) : 0, ei: thermalMode ? 0.35 : 0 });
   const slate = mat(0x617993, { r: 0.4, m: 0.2 });
   const steel = mat(0xc4ccd4, { r: 0.28, m: 0.75 });
   g.add(rbox(0.34, 0.78, 0.48, 0.04, white, 0.17, 1.56, 0));
   g.add(box(0.31, 0.045, 0.46, slate, 0.16, 1.19, 0));
   const scrTex = makeScreenCanvas(line1, line2, ok);
-  const scr = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.24, 0.12),
-    new THREE.MeshBasicMaterial({ map: scrTex })
-  );
+  const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.24, 0.12), new THREE.MeshBasicMaterial({ map: scrTex }));
   scr.rotation.y = H;
   scr.position.set(0.345, 1.48, 0);
   g.add(scr);
   g.userData.screen = scr;
-  // Concentric flue going up through roof
   g.add(cyl(0.055, 0.055, 0.95, steel, 0.17, 2.38, 0));
   g.add(cyl(0.085, 0.085, 0.08, mat(0x2f343a, { r: 0.6 }), 0.17, 2.7, 0));
   g.add(cyl(0.075, 0.055, 0.12, mat(0x2f343a, { r: 0.5 }), 0.17, 2.9, 0));
-  // Bottom pipe stubs
-  [[-0.16, COLORS.heat], [-0.05, COLORS.hot], [0.06, COLORS.cold], [0.16, COLORS.return]].forEach(([dz, col]) => {
-    g.add(cyl(0.016, 0.016, 0.12, getPipeMat(col), 0.17, 1.12, dz));
+  [[-0.16, COLORS.heat, 65], [-0.05, COLORS.hot, 60], [0.06, COLORS.cold, 13], [0.16, COLORS.return, 48]].forEach(([dz, col, tc]) => {
+    g.add(cyl(0.016, 0.016, 0.12, makePipeMaterial(col, tc), 0.17, 1.12, dz));
   });
   return shade(g);
 }
 
-function makeRadiatorUnit(width = 1.15) {
+function makeRadiatorUnit(width = 1.15, tempC = 21) {
   const g = new THREE.Group();
-  const rm = new THREE.MeshStandardMaterial({ color: 0xf6f6f4, roughness: 0.34, metalness: 0.06, emissive: 0xff3b1f, emissiveIntensity: 0 });
+  const baseCol = thermalMode ? thermalColorForTemp(tempC) : 0xf6f6f4;
+  const emCol = thermalMode ? baseCol : 0xff3b1f;
+  const emInt = thermalMode ? (tempC >= 50 ? 0.65 : 0.25) : (tempC >= 55 ? 0.42 : 0);
+  const rm = new THREE.MeshStandardMaterial({ color: baseCol, roughness: 0.34, metalness: 0.06, emissive: emCol, emissiveIntensity: emInt });
   const count = Math.max(6, Math.round(width / 0.1));
   const start = -((count - 1) * 0.1) / 2;
   for (let i = 0; i < count; i++) {
@@ -331,26 +451,23 @@ function makeWasherUnit() {
   g.add(ring);
   const door = cyl(0.17, 0.17, 0.02, glass, 0, 0.42, -0.30).rotateX(H);
   g.add(door);
-  g.userData.drumGlass = door;
   return shade(g);
 }
 
 function makeHeatPumpOutdoor() {
   const g = new THREE.Group();
-  const casing = mat(0xeeeff2, { r: 0.35, m: 0.15, e: 0x7ec8ff, ei: 0 });
+  const casingCol = thermalMode ? THERM.cold12 : 0xeeeff2;
+  const casing = mat(casingCol, { r: 0.35, m: 0.15, e: thermalMode ? THERM.cold12 : 0x7ec8ff, ei: thermalMode ? 0.3 : 0 });
   const dark = mat(0x2b3138, { r: 0.5, m: 0.3 });
   const pad = mat(0x8e959e, { r: 0.9 });
   g.add(box(0.22, 0.08, 0.62, pad, -0.34, 0.04, 0));
   g.add(box(0.22, 0.08, 0.62, pad, 0.34, 0.04, 0));
-  const body = rbox(1.02, 0.78, 0.42, 0.035, casing, 0, 0.47, 0);
-  g.add(body);
+  g.add(rbox(1.02, 0.78, 0.42, 0.035, casing, 0, 0.47, 0));
   g.add(rbox(1.04, 0.04, 0.44, 0.015, mat(0x52677f, { r: 0.4 }), 0, 0.87, 0));
-  // Fan opening + rotating blades
   const shroud = new THREE.Mesh(new THREE.RingGeometry(0.24, 0.28, 32), dark);
   shroud.position.set(-0.16, 0.47, 0.214);
   g.add(shroud);
-  const cav = cyl(0.24, 0.24, 0.02, mat(0x1b2026, { r: 0.8 }), -0.16, 0.47, 0.205).rotateX(H);
-  g.add(cav);
+  g.add(cyl(0.24, 0.24, 0.02, mat(0x1b2026, { r: 0.8 }), -0.16, 0.47, 0.205).rotateX(H));
   const fan = new THREE.Group();
   fan.position.set(-0.16, 0.47, 0.215);
   fan.add(cyl(0.055, 0.055, 0.03, dark, 0, 0, 0).rotateX(H));
@@ -365,13 +482,11 @@ function makeHeatPumpOutdoor() {
   g.add(fan);
   g.userData.fan = fan;
   g.userData.casingMat = casing;
-  // Right service panel badge
   g.add(rbox(0.22, 0.56, 0.01, 0.005, mat(0xdce1e7, { r: 0.4 }), 0.32, 0.47, 0.213));
   return shade(g);
 }
 
-/* ---------- Selectable Build Parts (all 17 models!) ---------- */
-function makePart3D(partId) {
+function makePart3D(partId, tempOverride = null) {
   const g = new THREE.Group();
   const brass = mat(0xc79a4b, { r: 0.25, m: 0.88 });
   const chrome = mat(0xf0f4f8, { r: 0.1, m: 0.96 });
@@ -382,7 +497,8 @@ function makePart3D(partId) {
   const black = mat(0x23282e, { r: 0.4, m: 0.2 });
 
   if (partId === 'expansievat') {
-    const vessel = mat(0xd63629, { r: 0.3, m: 0.18 });
+    const tCol = thermalMode ? thermalColorForTemp(tempOverride ?? 22) : 0xd63629;
+    const vessel = mat(tCol, { r: 0.3, m: 0.18, e: thermalMode ? tCol : 0, ei: thermalMode ? 0.4 : 0 });
     g.add(cyl(0.17, 0.17, 0.30, vessel, 0, 0, 0));
     const top = new THREE.Mesh(new THREE.SphereGeometry(0.17, 24, 14), vessel);
     top.scale.set(1, 0.55, 1);
@@ -443,7 +559,8 @@ function makePart3D(partId) {
     g.add(cyl(0.072, 0.072, 0.05, brass, 0, 0.04, 0));
     g.add(cyl(0.022, 0.022, 0.06, brass, 0, 0.15, 0));
   } else if (partId === 'buffervat') {
-    const tank = mat(0xf2f4f7, { r: 0.28, m: 0.12 });
+    const tCol = thermalMode ? THERM.warm35 : 0xf2f4f7;
+    const tank = mat(tCol, { r: 0.28, m: 0.12, e: thermalMode ? tCol : 0, ei: thermalMode ? 0.38 : 0 });
     g.add(cyl(0.24, 0.24, 0.72, tank, 0, 0.12, 0));
     g.add(cyl(0.242, 0.242, 0.04, mat(0x617993, { r: 0.4 }), 0, 0.47, 0));
     g.add(cyl(0.04, 0.04, 0.02, mat(0xffffff), 0, 0.26, 0.242).rotateX(H));
@@ -455,11 +572,10 @@ function makePart3D(partId) {
       const z = -0.18 + i * 0.12;
       g.add(cyl(0.016, 0.016, 0.05, red, 0, 0.21, z));
       g.add(cyl(0.018, 0.018, 0.055, mat(0xffffff), 0, 0.035, z));
-      g.add(cyl(0.011, 0.011, 0.24, getPipeMat(COLORS.heat), 0.02, -0.14, z));
-      g.add(cyl(0.011, 0.011, 0.16, getPipeMat(COLORS.return), -0.02, -0.10, z + 0.03));
+      g.add(cyl(0.011, 0.011, 0.24, makePipeMaterial(COLORS.heat, 36), 0.02, -0.14, z));
+      g.add(cyl(0.011, 0.011, 0.16, makePipeMaterial(COLORS.return, 30), -0.02, -0.10, z + 0.03));
     }
     if (partId === 'htv_verdeler_fake') {
-      // Bulky black mixing pump (visually shows why it's an HTV mixing unit)
       g.add(cyl(0.075, 0.075, 0.14, black, 0.06, 0.08, -0.32).rotateZ(H));
       g.add(cyl(0.055, 0.055, 0.04, red, 0.13, 0.08, -0.32).rotateZ(H));
     }
@@ -474,7 +590,9 @@ function makePart3D(partId) {
 /* ---------- Per-Job 3D Spatial Metadata ---------- */
 const JOB_3D = {
   wb01: {
-    cam: { pos: [15.5, 12.2, 18.0], target: [3.8, 3.1, 4.1] },
+    rooms: ['ketel', 'woonkamer', 'badkamer', 'meterkast'],
+    resident: { floor: 0, pos: [5.4, 0, 5.2], rot: 0.4, idleMsg: 'Wordt het al warm in huis?', okMsg: 'Heerlijk 21 °C en warm douchewater!' },
+    cam: { pos: [15.2, 12.0, 17.6], target: [3.8, 3.1, 4.1] },
     slots: {
       slotA: { floor: 1, pos: [0.42, 0.82, 5.82], labelPos: [0.60, 1.42, 6.05], camOffset: [4.6, 3.0, 4.6] },
       slotB: { floor: 1, pos: [0.34, 2.34, 3.88], labelPos: [0.60, 2.68, 3.72], camOffset: [4.6, 2.8, 4.5] },
@@ -484,7 +602,9 @@ const JOB_3D = {
     }
   },
   wb02: {
-    cam: { pos: [15.8, 12.2, 18.2], target: [4.0, 3.0, 4.1] },
+    rooms: ['ketel', 'woonkamer', 'meterkast'],
+    resident: { floor: 0, pos: [5.4, 0, 5.2], rot: 0.4, idleMsg: 'Mijn ketel valt steeds op drukstoring!', okMsg: 'Top, de druk blijft nu keurig stabiel!' },
+    cam: { pos: [15.6, 12.2, 18.0], target: [4.0, 3.0, 4.1] },
     probes: {
       manometer:   { floor: 1, pos: [0.42, 1.52, 4.90], labelPos: [0.58, 1.88, 4.90], short: 'CV-manometer', camOffset: [4.4, 2.8, 4.4] },
       overstort:   { floor: 1, pos: [0.36, 0.92, 4.35], labelPos: [0.58, 1.18, 4.20], short: 'Overstort 3 bar', camOffset: [4.4, 2.8, 4.4] },
@@ -494,6 +614,8 @@ const JOB_3D = {
     }
   },
   wb03: {
+    rooms: ['badkamer', 'meterkast', 'dak'],
+    resident: { floor: 1, pos: [3.35, 0, 2.25], rot: -0.7, idleMsg: 'Fijn als wasmachine en afvoer veilig zijn!', okMsg: 'Alles loopt vlot weg zonder rioollucht!' },
     cam: { pos: [15.6, 12.4, 18.0], target: [3.6, 3.2, 3.8] },
     slots: {
       slotA: { floor: 0, pos: [0.26, 0.55, 6.72], labelPos: [0.55, 0.98, 6.72], camOffset: [4.8, 3.2, 4.6] },
@@ -504,6 +626,8 @@ const JOB_3D = {
     }
   },
   wb04: {
+    rooms: ['badkamer', 'dak', 'meterkast'],
+    resident: { floor: 1, pos: [3.25, 0, 1.85], rot: -0.8, idleMsg: 'Bah, rioollucht in de badkamer!', okMsg: 'Frisse lucht én veilig kraanwater, top!' },
     cam: { pos: [15.8, 12.5, 18.2], target: [3.6, 3.2, 3.9] },
     probes: {
       sifon:     { floor: 1, pos: [1.15, 0.22, 0.75], labelPos: [1.15, 0.66, 0.85], short: 'Douche-sifon', camOffset: [4.4, 3.2, 4.8] },
@@ -515,6 +639,8 @@ const JOB_3D = {
   },
   wb05: {
     defaultFloor: 'bg',
+    rooms: ['woonkamer', 'buiten', 'meterkast'],
+    resident: { floor: 0, pos: [5.2, 0, 5.5], rot: 0.5, idleMsg: 'Hopelijk draait de warmtepomp lekker zuinig!', okMsg: 'Warme vloer en een superhoge COP!' },
     cam: { pos: [14.2, 9.6, 15.2], target: [6.4, 0.6, 3.6] },
     slots: {
       slotA: { floor: 0, pos: [9.15, 0.44, 1.65], labelPos: [9.15, 0.98, 1.85], camOffset: [4.0, 3.0, 4.4] },
@@ -525,6 +651,8 @@ const JOB_3D = {
   },
   wb06: {
     uitbouw: true,
+    rooms: ['uitbouw', 'ketel', 'badkamer', 'woonkamer'],
+    resident: { floor: 0, pos: [10.6, 0, 4.5], rot: -0.5, idleMsg: 'Brr, hier in de uitbouw blijft het ijskoud!', okMsg: 'Eindelijk warm in de uitbouw én 38 °C douche!' },
     cam: { pos: [19.6, 13.4, 21.0], target: [6.5, 2.5, 3.6] },
     probes: {
       drieweg: { floor: 1, pos: [0.42, 1.05, 4.78], labelPos: [0.62, 1.36, 4.65], short: 'Driewegklep', camOffset: [4.5, 2.9, 4.5] },
@@ -538,8 +666,10 @@ const JOB_3D = {
 
 /* ---------- Engine State ---------- */
 let renderer = null, scene = null, camera = null, controls = null, raycaster = null, pointer = null;
+let groundMesh = null, pathMesh = null;
 let initialized = false, webglSupported = true, active = false;
 let currentJobId = null, floorMode = 'beide';
+let xrayMode = false, thermalMode = false;
 let lastJob = null, lastState = null;
 
 const houseRoot = new THREE.Group();
@@ -552,17 +682,16 @@ const fxGroup = new THREE.Group();
 
 let hitMeshes = [];
 let camGoal = null;
-let flows = [], drips = [], bubbles = [], odors = [], sprays = [];
+let flows = [], drips = [], bubbles = [], odors = [], sprays = [], jets = [];
 let dynRefs = {};
 
-const SHARED_MATS = new Set();
 function disposeClear(grp) {
   grp.children.slice().forEach(ch => {
     grp.remove(ch);
     ch.traverse(o => {
       if (o.geometry) o.geometry.dispose();
       const m = o.material;
-      if (m && !SHARED_MATS.has(m) && !Object.values(PIPE_MATS).includes(m)) {
+      if (m) {
         if (m.map && !Object.values(TEX).includes(m.map)) m.map.dispose();
         if (typeof m.dispose === 'function') m.dispose();
       }
@@ -574,19 +703,67 @@ function floorY(f) {
   return f === 0 ? 0 : (floorMode === 'beide' ? 2.8 + EXPLODE : 2.8);
 }
 
+/* ---------- Apply X-ray & Thermal Visual Modes to Base House ---------- */
+function applyArchModes() {
+  if (!scene) return;
+  scene.background.setHex(thermalMode ? THERM.bg : 0xeaedf1);
+  scene.fog.color.setHex(thermalMode ? THERM.bg : 0xeaedf1);
+  if (groundMesh) groundMesh.material.color.setHex(thermalMode ? THERM.ground : 0xc9d6bf);
+  if (pathMesh) pathMesh.material.color.setHex(thermalMode ? 0x1a1538 : 0xd9dcdf);
+
+  floorGroups.forEach((fg, fIdx) => {
+    fg.traverse(o => {
+      if (!o.isMesh || !o.material) return;
+      // Skip jobStaticGroup children (handled in buildJobInstallation)
+      let p = o.parent;
+      while (p) { if (p === jobStaticGroup[0] || p === jobStaticGroup[1]) return; p = p.parent; }
+
+      const role = o.material.userData?.archRole;
+      if (!role) return;
+      if (o.material.userData.origColor == null && o.material.color) {
+        o.material.userData.origColor = o.material.color.getHex();
+        o.material.userData.origMap = o.material.map || null;
+        o.material.userData.origOpacity = o.material.opacity ?? 1;
+        o.material.userData.origTrans = !!o.material.transparent;
+      }
+
+      if (thermalMode) {
+        o.material.map = null;
+        o.material.color.setHex(role === 'floor' ? THERM.floor : THERM.wall);
+      } else {
+        o.material.map = o.material.userData.origMap;
+        o.material.color.setHex(o.material.userData.origColor);
+      }
+
+      if (xrayMode) {
+        o.material.transparent = true;
+        o.material.opacity = role === 'floor' ? 0.20 : 0.14;
+        o.material.depthWrite = false;
+      } else {
+        o.material.transparent = o.material.userData.origTrans;
+        o.material.opacity = o.material.userData.origOpacity;
+        o.material.depthWrite = !o.material.transparent || o.material.opacity > 0.65;
+      }
+      o.material.needsUpdate = true;
+    });
+  });
+}
+
 /* ---------- Build Architectural House ---------- */
 function buildBaseHouse(withUitbouw) {
   floorGroups.forEach(fg => {
-    fg.children.slice().forEach(c => fg.remove(c));
+    fg.children.slice().forEach(c => {
+      if (c !== jobStaticGroup[0] && c !== jobStaticGroup[1]) fg.remove(c);
+    });
   });
-  floorGroups[0].add(jobStaticGroup[0]);
-  floorGroups[1].add(jobStaticGroup[1]);
+  if (!floorGroups[0].children.includes(jobStaticGroup[0])) floorGroups[0].add(jobStaticGroup[0]);
+  if (!floorGroups[1].children.includes(jobStaticGroup[1])) floorGroups[1].add(jobStaticGroup[1]);
 
-  const plaster = mat(0xf5f2ed, { r: 0.92 });
-  const plasterIn = mat(0xfbfaf7, { r: 0.9 });
-  const cap = mat(0x36404d, { r: 0.78 });
-  const concrete = mat(0xb4bac2, { r: 0.95 });
-  const frameM = mat(0x36404d, { r: 0.5, m: 0.2 });
+  const plaster = mat(0xf5f2ed, { r: 0.92, role: 'wall' });
+  const plasterIn = mat(0xfbfaf7, { r: 0.9, role: 'wall' });
+  const cap = mat(0x36404d, { r: 0.78, role: 'wall' });
+  const concrete = mat(0xb4bac2, { r: 0.95, role: 'floor' });
+  const frameM = mat(0x36404d, { r: 0.5, m: 0.2, role: 'wall' });
   const glassM = new THREE.MeshStandardMaterial({ color: 0xbfdcf0, emissive: 0x9cc7e8, emissiveIntensity: 0.34, roughness: 0.06, metalness: 0.25 });
 
   for (let f = 0; f < 2; f++) {
@@ -607,7 +784,6 @@ function buildBaseHouse(withUitbouw) {
       g.add(box(w + 0.004, 0.025, d + 0.004, cap, x, h + 0.0125, z));
     };
 
-    // High back & left walls, low cutaway front & right walls
     wall(10.3, 2.6, 0.15, 5, -0.075);
     wall(0.15, 2.6, 8.0, -0.075, 4);
     if (f === 0 && withUitbouw) {
@@ -618,7 +794,6 @@ function buildBaseHouse(withUitbouw) {
     }
     wall(10.15, 0.42, 0.15, 5, 8.075);
 
-    // Windows
     const win = (cx, cz, w, h, y, alongX) => {
       const fw = alongX ? [w + 0.1, h + 0.1, 0.04] : [0.04, h + 0.1, w + 0.1];
       const gw = alongX ? [w, h, 0.045] : [0.045, h, w];
@@ -626,14 +801,13 @@ function buildBaseHouse(withUitbouw) {
       g.add(box(...fw, frameM, cx + ox, y, cz + oz));
       g.add(box(...gw, glassM, cx + ox * 1.6, y, cz + oz * 1.6));
       g.add(alongX ? box(0.035, h, 0.05, frameM, cx, y, cz + 0.02) : box(0.05, h, 0.035, frameM, cx + 0.02, y, cz));
-      g.add(alongX ? box(w + 0.16, 0.04, 0.12, mat(0xffffff, { r: 0.4 }), cx, y - h / 2 - 0.05, cz + 0.06)
-        : box(0.12, 0.04, w + 0.16, mat(0xffffff, { r: 0.4 }), cx + 0.06, y - h / 2 - 0.05, cz));
+      g.add(alongX ? box(w + 0.16, 0.04, 0.12, mat(0xffffff, { r: 0.4, role: 'wall' }), cx, y - h / 2 - 0.05, cz + 0.06)
+        : box(0.12, 0.04, w + 0.16, mat(0xffffff, { r: 0.4, role: 'wall' }), cx + 0.06, y - h / 2 - 0.05, cz));
     };
     win(7.0, 0, 2.1, 1.22, 1.56, true);
     win(f === 0 ? 1.45 : 2.1, 0, f === 0 ? 1.2 : 0.85, f === 0 ? 0.88 : 0.62, f === 0 ? 1.66 : 1.84, true);
     win(0, 2.1, 0.9, 1.08, 1.6, false);
 
-    // Interior walls (waist-high / low around technical room for clear sightlines)
     const iw = (x0, z0, x1, z1, h = 0.88) => {
       const w = Math.abs(x1 - x0) || 0.1, d = Math.abs(z1 - z0) || 0.1;
       wall(w, h, d, (x0 + x1) / 2, (z0 + z1) / 2, plasterIn);
@@ -652,48 +826,37 @@ function buildBaseHouse(withUitbouw) {
       iw(0, 6.2, 2.6, 6.2, 0.42);
     }
 
-    // Leidingschacht
     g.add(box(0.6, 2.74, 0.6, mat(0x617993, { t: 0.16 }), 2.3, 1.37, 3.8));
-    const edges = new THREE.LineSegments(
-      new THREE.EdgesGeometry(new THREE.BoxGeometry(0.6, 2.74, 0.6)),
-      new THREE.LineBasicMaterial({ color: 0x617993 })
-    );
+    const edges = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(0.6, 2.74, 0.6)), new THREE.LineBasicMaterial({ color: 0x617993 }));
     edges.position.set(2.3, 1.37, 3.8);
     g.add(edges);
 
     if (f === 0) {
-      // Kitchen counter + sink
-      g.add(rbox(1.5, 0.82, 0.58, 0.015, mat(0xeeeae4, { r: 0.45 }), 1.45, 0.45, 0.30));
-      g.add(rbox(1.54, 0.04, 0.62, 0.012, mat(0x3a3f45, { r: 0.28 }), 1.45, 0.88, 0.31));
-      g.add(rbox(0.48, 0.03, 0.38, 0.01, mat(0xc9d0d7, { r: 0.25, m: 0.85 }), 1.45, 0.90, 0.30));
-      g.add(cyl(0.015, 0.018, 0.26, mat(0xf2f5f7, { r: 0.1, m: 0.95 }), 1.45, 1.03, 0.08));
-      // Toilet BG
-      g.add(rbox(0.16, 1.12, 0.56, 0.02, mat(0xe9edf1, { r: 0.5 }), 0.09, 0.56, 4.5));
-      const bowl = new THREE.Mesh(new THREE.SphereGeometry(0.19, 24, 16), mat(0xffffff, { r: 0.2 }));
+      g.add(rbox(1.5, 0.82, 0.58, 0.015, mat(0xeeeae4, { r: 0.45, role: 'prop' }), 1.45, 0.45, 0.30));
+      g.add(rbox(1.54, 0.04, 0.62, 0.012, mat(0x3a3f45, { r: 0.28, role: 'prop' }), 1.45, 0.88, 0.31));
+      g.add(rbox(0.48, 0.03, 0.38, 0.01, mat(0xc9d0d7, { r: 0.25, m: 0.85, role: 'prop' }), 1.45, 0.90, 0.30));
+      g.add(cyl(0.015, 0.018, 0.26, mat(0xf2f5f7, { r: 0.1, m: 0.95, role: 'prop' }), 1.45, 1.03, 0.08));
+      g.add(rbox(0.16, 1.12, 0.56, 0.02, mat(0xe9edf1, { r: 0.5, role: 'prop' }), 0.09, 0.56, 4.5));
+      const bowl = new THREE.Mesh(new THREE.SphereGeometry(0.19, 24, 16), mat(0xffffff, { r: 0.2, role: 'prop' }));
       bowl.scale.set(1.35, 0.58, 0.95);
       bowl.position.set(0.38, 0.38, 4.5);
       g.add(bowl);
-      g.add(rbox(0.5, 0.03, 0.36, 0.012, mat(0xffffff, { r: 0.2 }), 0.38, 0.45, 4.5));
-      // Meterkast alcove + gasmeter + watermeter base
-      g.add(rbox(0.07, 2.2, 1.5, 0.02, mat(0xd2b48c, { r: 0.6 }), 0.035, 1.1, 7.05));
-      g.add(rbox(0.2, 0.3, 0.28, 0.03, mat(0xd9d4c4, { r: 0.4 }), 0.14, 1.12, 6.55));
-      // Front step + doormat + wooden stairs
+      g.add(rbox(0.5, 0.03, 0.36, 0.012, mat(0xffffff, { r: 0.2, role: 'prop' }), 0.38, 0.45, 4.5));
+      g.add(rbox(0.07, 2.2, 1.5, 0.02, mat(0xd2b48c, { r: 0.6, role: 'prop' }), 0.035, 1.1, 7.05));
+      g.add(rbox(0.2, 0.3, 0.28, 0.03, mat(0xd9d4c4, { r: 0.4, role: 'prop' }), 0.14, 1.12, 6.55));
       g.add(box(1.1, 0.04, 0.55, concrete, 2.55, 0.0, 8.42));
-      g.add(box(0.85, 0.015, 0.5, mat(0x5a4a3f, { r: 0.95 }), 2.55, 0.01, 7.65));
+      g.add(box(0.85, 0.015, 0.5, mat(0x5a4a3f, { r: 0.95, role: 'prop' }), 2.55, 0.01, 7.65));
       for (let st = 0; st < 8; st++) {
-        g.add(rbox(0.68, 0.045, 0.24, 0.008, mat(0xc79f72, { r: 0.55 }), 3.52, 0.22 + st * 0.24, 7.55 - st * 0.23));
+        g.add(rbox(0.68, 0.045, 0.24, 0.008, mat(0xc79f72, { r: 0.55, role: 'prop' }), 3.52, 0.22 + st * 0.24, 7.55 - st * 0.23));
       }
-      // Living room rug, sofa, coffee table & wall thermostat
-      g.add(box(2.9, 0.012, 2.1, mat(0xd8d2c7, { r: 0.95 }), 7.2, 0.008, 5.05));
-      const sofaM = mat(0x617993, { r: 0.85 });
+      g.add(box(2.9, 0.012, 2.1, mat(0xd8d2c7, { r: 0.95, role: 'prop' }), 7.2, 0.008, 5.05));
+      const sofaM = mat(0x617993, { r: 0.85, role: 'prop' });
       g.add(rbox(2.2, 0.42, 0.82, 0.08, sofaM, 7.2, 0.21, 5.75));
       g.add(rbox(2.2, 0.42, 0.22, 0.06, sofaM, 7.2, 0.56, 6.06));
-      g.add(rbox(0.95, 0.32, 0.55, 0.03, mat(0xa67c52, { r: 0.55 }), 7.2, 0.16, 4.65));
-      // Wall room thermostat
-      g.add(rbox(0.03, 0.12, 0.12, 0.02, mat(0xffffff, { r: 0.2 }), 4.07, 1.42, 2.35));
+      g.add(rbox(0.95, 0.32, 0.55, 0.03, mat(0xa67c52, { r: 0.55, role: 'prop' }), 7.2, 0.16, 4.65));
+      g.add(rbox(0.03, 0.12, 0.12, 0.02, mat(0xffffff, { r: 0.2, role: 'prop' }), 4.07, 1.42, 2.35));
       g.add(cyl(0.04, 0.04, 0.032, mat(0x142230, { e: 0x2b7bd9, ei: 0.5 }), 4.08, 1.42, 2.35).rotateZ(H));
 
-      // Optional Uitbouw (WB-06)
       if (withUitbouw) {
         g.add(box(2.9, 0.32, 5.2, concrete, 11.45, -0.28, 3.1));
         g.add(box(2.8, 0.12, 5.0, floorMat('hout', 2.8, 5.0), 11.4, -0.06, 3.1));
@@ -701,8 +864,7 @@ function buildBaseHouse(withUitbouw) {
         wall(0.15, 0.42, 5.15, 12.875, 3.1);
         wall(2.95, 0.42, 0.15, 11.45, 5.675);
         win(11.45, 0.6, 1.9, 1.25, 1.56, true);
-        // Dining table in uitbouw
-        g.add(rbox(1.3, 0.05, 0.8, 0.015, mat(0xa67c52, { r: 0.5 }), 11.2, 0.74, 3.1));
+        g.add(rbox(1.3, 0.05, 0.8, 0.015, mat(0xa67c52, { r: 0.5, role: 'prop' }), 11.2, 0.74, 3.1));
         [[-0.55, -0.32], [0.55, -0.32], [-0.55, 0.32], [0.55, 0.32]].forEach(([dx, dz]) => {
           g.add(cyl(0.025, 0.02, 0.74, frameM, 11.2 + dx, 0.37, 3.1 + dz));
         });
@@ -711,43 +873,37 @@ function buildBaseHouse(withUitbouw) {
         g.add(ul);
       }
     } else {
-      // Bathroom shower + open wall-hung washbasin + mirror
-      const white = mat(0xffffff, { r: 0.2 }), chrome = mat(0xf0f4f7, { r: 0.1, m: 0.95 });
+      const white = mat(0xffffff, { r: 0.2, role: 'prop' }), chrome = mat(0xf0f4f7, { r: 0.1, m: 0.95, role: 'prop' });
       g.add(rbox(0.92, 0.05, 0.92, 0.02, white, 0.62, 0.025, 0.50));
       g.add(box(0.014, 1.92, 0.92, new THREE.MeshPhysicalMaterial({ color: 0xdff1fb, transparent: true, opacity: 0.28, roughness: 0.03 }), 1.08, 0.98, 0.50));
       g.add(cyl(0.013, 0.013, 1.05, chrome, 0.38, 1.48, 0.09));
       g.add(cyl(0.11, 0.11, 0.02, chrome, 0.38, 2.02, 0.26));
       g.add(rbox(0.28, 0.065, 0.065, 0.025, chrome, 0.38, 1.06, 0.10));
-      // Open-underside washbasin (so siphon is clearly visible underneath!)
       g.add(rbox(0.66, 0.13, 0.46, 0.035, white, 2.7, 0.84, 0.28));
-      g.add(rbox(0.6, 0.68, 0.015, 0.006, mat(0xd6e8f2, { r: 0.02, m: 1 }), 2.7, 1.50, 0.03));
+      g.add(rbox(0.6, 0.68, 0.015, 0.006, mat(0xd6e8f2, { r: 0.02, m: 1, role: 'prop' }), 2.7, 1.50, 0.03));
       g.add(cyl(0.014, 0.014, 0.16, chrome, 2.7, 0.98, 0.11));
 
-      // Roof canopy strip ("Dakvlak") above technical room & shaft
-      const roofM = mat(0x3a434e, { t: 0.78, r: 0.75 });
+      const roofM = mat(0x3a434e, { t: 0.78, r: 0.75, role: 'wall' });
       g.add(box(2.85, 0.09, 2.35, roofM, 1.38, 2.72, 4.45));
-      const roofEdges = new THREE.LineSegments(
-        new THREE.EdgesGeometry(new THREE.BoxGeometry(2.85, 0.09, 2.35)),
-        new THREE.LineBasicMaterial({ color: 0x36404d })
-      );
+      const roofEdges = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(2.85, 0.09, 2.35)), new THREE.LineBasicMaterial({ color: 0x36404d }));
       roofEdges.position.set(1.38, 2.72, 4.45);
       g.add(roofEdges);
       const rl = makeRoomSprite('Dakvlak', { w: 1.35, bg: '#52677f', dot: false });
       rl.position.set(0.65, 2.95, 3.6);
       g.add(rl);
 
-      // Stylized bed in bedroom for instant residential context
-      g.add(rbox(1.75, 0.34, 2.05, 0.05, mat(0xe6e1d8, { r: 0.8 }), 7.5, 0.17, 1.35));
-      g.add(rbox(1.68, 0.14, 1.35, 0.06, mat(0x617993, { r: 0.85 }), 7.5, 0.36, 1.65));
-      g.add(rbox(0.65, 0.10, 0.38, 0.04, mat(0xffffff, { r: 0.7 }), 7.05, 0.38, 0.62));
-      g.add(rbox(0.65, 0.10, 0.38, 0.04, mat(0xffffff, { r: 0.7 }), 7.95, 0.38, 0.62));
+      g.add(rbox(1.75, 0.34, 2.05, 0.05, mat(0xe6e1d8, { r: 0.8, role: 'prop' }), 7.5, 0.17, 1.35));
+      g.add(rbox(1.68, 0.14, 1.35, 0.06, mat(0x617993, { r: 0.85, role: 'prop' }), 7.5, 0.36, 1.65));
+      g.add(rbox(0.65, 0.10, 0.38, 0.04, mat(0xffffff, { r: 0.7, role: 'prop' }), 7.05, 0.38, 0.62));
+      g.add(rbox(0.65, 0.10, 0.38, 0.04, mat(0xffffff, { r: 0.7, role: 'prop' }), 7.95, 0.38, 0.62));
     }
 
     floorGroups[f].add(shade(g));
   }
+  applyArchModes();
 }
 
-/* ---------- Build Job-Specific Static Fixtures & Pipes ---------- */
+/* ---------- Build Job-Specific Static Fixtures, Resident & Pipes ---------- */
 function buildJobInstallation(job, state) {
   jobStaticGroup.forEach(disposeClear);
   disposeClear(pipeWorldGroup);
@@ -757,164 +913,181 @@ function buildJobInstallation(job, state) {
   const f0Vis = floorGroups[0].visible, f1Vis = floorGroups[1].visible;
   const P0 = (x, y, z) => new THREE.Vector3(x, y0 + y, z);
   const P1 = (x, y, z) => new THREE.Vector3(x, y1 + y, z);
+  const variant = state.variantIndex || 0;
+  const fault = state.faultSim || null;
 
-  // Always show watermeter in meterkast on floor 0
+  // Resident in the house with live reaction speech bubble!
+  const resMeta = JOB_3D[job.id]?.resident;
+  if (resMeta) {
+    const happy = state.solved || (job.mode === 'build' ? state.completedTests.size > 0 : state.repaired);
+    const mood = fault ? 'err' : happy ? 'happy' : 'cold';
+    const msg = fault ? fault.bubble : happy ? resMeta.okMsg : resMeta.idleMsg;
+    const res = makeResident3D(mood, msg);
+    res.position.set(resMeta.pos[0], 0, resMeta.pos[2]);
+    res.rotation.y = resMeta.rot || 0;
+    jobStaticGroup[resMeta.floor].add(res);
+  }
+
+  // Watermeter in meterkast on floor 0
   const wm = new THREE.Group();
-  wm.add(cyl(0.022, 0.022, 0.75, getPipeMat(COLORS.cold), 0.22, 0.38, 7.25));
+  wm.add(cyl(0.022, 0.022, 0.75, makePipeMaterial(COLORS.cold, 12), 0.22, 0.38, 7.25));
   wm.add(cyl(0.065, 0.065, 0.09, mat(0x2a5d9f, { r: 0.3, m: 0.5 }), 0.26, 0.55, 7.25).rotateZ(H));
   jobStaticGroup[0].add(wm);
 
   if (job.id === 'wb01' || job.id === 'wb02') {
     const isDiag = job.id === 'wb02';
     const rep = !!state.repaired;
-    const pVal = isDiag ? (rep ? (state.activeTestId === 't_warm' ? 2.1 : 1.8) : 0.7)
+    let pVal = isDiag ? (rep ? (state.activeTestId === 't_warm' ? 2.1 : 1.8) : 0.7)
       : (state.activeTestId === 't_heat' ? state.sliders.cvPressure + 0.2 : state.sliders.cvPressure);
-    const modeStr = isDiag ? (state.activeTestId === 't_warm' ? 'VOLLAST 70C' : rep ? 'GEREED' : 'DRUKSTORING')
+    let modeStr = isDiag ? (state.activeTestId === 't_warm' ? 'VOLLAST 70C' : rep ? 'GEREED' : 'DRUKSTORING')
       : (state.activeTestId === 't_heat' ? 'CV 70C' : state.activeTestId === 't_tap' ? 'TAP 60C' : state.activeTestId === 't_air' ? 'ONTLUCHT' : 'STANDBY');
-    const okDisp = isDiag ? rep : (pVal >= 1.5 && pVal <= 2.2);
+    let okDisp = isDiag ? rep : (pVal >= 1.5 && pVal <= 2.2);
 
-    const boiler = makeBoilerUnit(`${pVal.toFixed(1)} bar`, modeStr, okDisp);
+    if (fault?.kind === 'overpressure') { pVal = 3.2; modeStr = 'OVERDRUK!'; okDisp = false; }
+    if (fault?.kind === 'lowpressure') { pVal = 0.8; modeStr = 'E118 DRUK!'; okDisp = false; }
+
+    const boiler = makeBoilerUnit(`${pVal.toFixed(1)} bar`, modeStr, okDisp, 58);
     boiler.position.set(0.08, 0, 4.9);
     jobStaticGroup[1].add(boiler);
     dynRefs.boiler = boiler;
 
-    // Drain funnel (trechter) below relief valve
     const funnel = new THREE.Group();
     funnel.add(cyl(0.055, 0.022, 0.09, mat(0xd8e0e8, { r: 0.4 }), 0.34, 0.62, 4.35));
-    funnel.add(cyl(0.018, 0.018, 0.48, getPipeMat(COLORS.drain), 0.34, 0.35, 4.35));
+    funnel.add(cyl(0.018, 0.018, 0.48, makePipeMaterial(COLORS.drain, 20), 0.34, 0.35, 4.35));
     jobStaticGroup[1].add(funnel);
 
-    // Woonkamer radiator
-    const rad = makeRadiatorUnit(1.25);
+    const radHot = state.activeTestId === 't_heat' || state.activeTestId === 't_warm';
+    const rad = makeRadiatorUnit(1.25, radHot ? 65 : 22);
     rad.position.set(7.0, 0, 0.06);
     jobStaticGroup[0].add(rad);
     dynRefs.rads = [rad];
 
-    // In WB-02 (diagnose), mount the existing expansion vessel + relief valve
     if (isDiag) {
-      const ev = makePart3D('expansievat');
-      if (!rep) ev.traverse(o => { if (o.isMesh && o.material.color.getHex() === 0xd63629) o.material = mat(0x7d2922, { r: 0.65 }); });
+      // Variant 0: broken expansion vessel (38 °C full of water!). Variant 1: healthy vessel (21 °C), leaking radiator coupling downstairs!
+      const vesselBroken = variant === 0 && !rep;
+      const ev = makePart3D('expansievat', vesselBroken ? 39 : 21);
+      if (vesselBroken && !thermalMode) {
+        ev.traverse(o => { if (o.isMesh && o.material.color.getHex() === 0xd63629) o.material = mat(0x7d2922, { r: 0.65 }); });
+      }
       ev.position.set(0.42, 0.82, 5.82);
       jobStaticGroup[1].add(ev);
 
       const ov = makePart3D('overstort3');
       ov.position.set(0.34, 0.98, 4.35);
       jobStaticGroup[1].add(ov);
+
+      if (variant === 1 && !rep) {
+        // Visible blue water puddle under living-room radiator valve!
+        const puddle = new THREE.Mesh(new THREE.CircleGeometry(0.38, 24), new THREE.MeshBasicMaterial({ color: 0x2a8bf2, transparent: true, opacity: 0.58 }));
+        puddle.rotation.x = -H;
+        puddle.position.set(6.35, 0.015, 0.30);
+        jobStaticGroup[0].add(puddle);
+      }
     }
 
-    // Pipes
     if (f1Vis) {
-      // CV supply: boiler -> high air-vent loop -> shaft + branch to relief valve
-      addPipe([P1(0.25, 1.12, 4.74), P1(0.34, 1.12, 4.35), P1(0.34, 2.34, 4.35), P1(0.34, 2.34, 3.68), P1(2.14, 2.34, 3.68), P1(2.14, 0.18, 3.68)], 0.024, COLORS.heat, pipeWorldGroup);
-      addPipe([P1(0.34, 1.12, 4.35), P1(0.34, 0.88, 4.35)], 0.022, COLORS.heat, pipeWorldGroup);
-      // CV return: shaft -> vulkraan -> expansion vessel -> boiler
-      addPipe([P1(2.30, 0.16, 3.80), P1(2.30, 0.48, 5.45), P1(0.42, 0.48, 5.45), P1(0.42, 0.48, 5.82), P1(0.42, 0.82, 5.82)], 0.024, COLORS.return, pipeWorldGroup);
-      addPipe([P1(0.42, 0.48, 5.45), P1(0.25, 0.48, 5.06), P1(0.25, 1.12, 5.06)], 0.024, COLORS.return, pipeWorldGroup);
-      // Cold water in & Hot tapwater out to bathroom
-      addPipe([P1(2.08, 0.15, 3.60), P1(0.34, 0.15, 3.60), P1(0.34, 0.15, 4.95), P1(0.34, 1.12, 4.95)], 0.02, COLORS.cold, pipeWorldGroup);
-      addPipe([P1(0.25, 1.12, 4.85), P1(0.25, 0.22, 4.85), P1(0.25, 0.22, 0.25), P1(2.70, 0.22, 0.25), P1(2.70, 0.82, 0.25)], 0.02, COLORS.hot, pipeWorldGroup);
+      addPipe([P1(0.25, 1.12, 4.74), P1(0.34, 1.12, 4.35), P1(0.34, 2.34, 4.35), P1(0.34, 2.34, 3.68), P1(2.14, 2.34, 3.68), P1(2.14, 0.18, 3.68)], 0.024, COLORS.heat, pipeWorldGroup, 66);
+      addPipe([P1(0.34, 1.12, 4.35), P1(0.34, 0.88, 4.35)], 0.022, COLORS.heat, pipeWorldGroup, 62);
+      addPipe([P1(2.30, 0.16, 3.80), P1(2.30, 0.48, 5.45), P1(0.42, 0.48, 5.45), P1(0.42, 0.48, 5.82), P1(0.42, 0.82, 5.82)], 0.024, COLORS.return, pipeWorldGroup, 46);
+      addPipe([P1(0.42, 0.48, 5.45), P1(0.25, 0.48, 5.06), P1(0.25, 1.12, 5.06)], 0.024, COLORS.return, pipeWorldGroup, 46);
+      addPipe([P1(2.08, 0.15, 3.60), P1(0.34, 0.15, 3.60), P1(0.34, 0.15, 4.95), P1(0.34, 1.12, 4.95)], 0.02, COLORS.cold, pipeWorldGroup, fault?.kind === 'backflow' ? 38 : 13);
+      addPipe([P1(0.25, 1.12, 4.85), P1(0.25, 0.22, 4.85), P1(0.25, 0.22, 0.25), P1(2.70, 0.22, 0.25), P1(2.70, 0.82, 0.25)], 0.02, COLORS.hot, pipeWorldGroup, 60);
     }
     if (f0Vis) {
-      addPipe([P0(2.14, 0.18, 3.68), P0(6.35, 0.18, 3.68), P0(6.35, 0.18, 0.18), P0(6.35, 0.58, 0.18)], 0.024, COLORS.heat, pipeWorldGroup);
-      addPipe([P0(7.65, 0.22, 0.18), P0(7.65, 0.16, 3.80), P0(2.30, 0.16, 3.80)], 0.024, COLORS.return, pipeWorldGroup);
-      addPipe([P0(0.22, 0.55, 7.25), P0(2.08, 0.55, 7.25), P0(2.08, 0.15, 3.60)], 0.02, COLORS.cold, pipeWorldGroup);
+      addPipe([P0(2.14, 0.18, 3.68), P0(6.35, 0.18, 3.68), P0(6.35, 0.18, 0.18), P0(6.35, 0.58, 0.18)], 0.024, COLORS.heat, pipeWorldGroup, 65);
+      addPipe([P0(7.65, 0.22, 0.18), P0(7.65, 0.16, 3.80), P0(2.30, 0.16, 3.80)], 0.024, COLORS.return, pipeWorldGroup, 48);
+      addPipe([P0(0.22, 0.55, 7.25), P0(2.08, 0.55, 7.25), P0(2.08, 0.15, 3.60)], 0.02, COLORS.cold, pipeWorldGroup, 13);
     }
     if (f0Vis && f1Vis) {
-      addPipe([P0(2.14, 0.18, 3.68), P1(2.14, 0.18, 3.68)], 0.024, COLORS.heat, pipeWorldGroup);
-      addPipe([P0(2.30, 0.16, 3.80), P1(2.30, 0.16, 3.80)], 0.024, COLORS.return, pipeWorldGroup);
-      addPipe([P0(2.08, 0.15, 3.60), P1(2.08, 0.15, 3.60)], 0.02, COLORS.cold, pipeWorldGroup);
+      addPipe([P0(2.14, 0.18, 3.68), P1(2.14, 0.18, 3.68)], 0.024, COLORS.heat, pipeWorldGroup, 65);
+      addPipe([P0(2.30, 0.16, 3.80), P1(2.30, 0.16, 3.80)], 0.024, COLORS.return, pipeWorldGroup, 48);
+      addPipe([P0(2.08, 0.15, 3.60), P1(2.08, 0.15, 3.60)], 0.02, COLORS.cold, pipeWorldGroup, 13);
     }
   } else if (job.id === 'wb03') {
-    // Washing machine in bathroom
     const wmUnit = makeWasherUnit();
     wmUnit.position.set(1.05, 0, 2.95);
     jobStaticGroup[1].add(wmUnit);
 
     const slope = state.sliders.pipeSlope ?? 0;
-    const drop = Math.min(0.22, slope * 0.0048); // Visualized tilt of collector pipe
+    const drop = Math.min(0.22, slope * 0.0048);
 
-    // Vertical soil stack Ø110 from foundation to roof
     const stackBottom = f0Vis ? -0.55 : y1 - 0.35;
     const stackTop = f1Vis ? y1 + 3.05 : y0 + 2.6;
-    addPipe([[2.35, stackBottom, 3.95], [2.35, stackTop, 3.95]], 0.055, COLORS.drain, pipeWorldGroup);
+    addPipe([[2.35, stackBottom, 3.95], [2.35, stackTop, 3.95]], 0.055, COLORS.drain, pipeWorldGroup, 20);
 
     if (f0Vis) {
-      // Cold water from meter past Slot A (keerklep EA) to shaft
-      addPipe([P0(0.22, 0.55, 7.25), P0(0.26, 0.55, 6.20), P0(2.08, 0.55, 6.20), P0(2.08, 0.16, 3.62)], 0.022, COLORS.cold, pipeWorldGroup);
-      // Ground-floor WC branch to stack
-      addPipe([P0(0.35, 0.28, 4.5), P0(2.35, 0.22, 3.95)], 0.048, COLORS.drain, pipeWorldGroup);
+      addPipe([P0(0.22, 0.55, 7.25), P0(0.26, 0.55, 6.20), P0(2.08, 0.55, 6.20), P0(2.08, 0.16, 3.62)], 0.022, COLORS.cold, pipeWorldGroup, 13);
+      addPipe([P0(0.35, 0.28, 4.5), P0(2.35, 0.22, 3.95)], 0.048, COLORS.drain, pipeWorldGroup, 20);
     }
     if (f1Vis) {
-      // Cold water in bathroom to washer tap (Slot B) & washbasin
-      addPipe([P1(2.08, 0.16, 3.62), P1(1.05, 0.16, 3.34), P1(1.05, 1.10, 3.34)], 0.02, COLORS.cold, pipeWorldGroup);
-      addPipe([P1(2.08, 0.16, 3.62), P1(2.70, 0.16, 0.26), P1(2.70, 0.84, 0.26)], 0.02, COLORS.cold, pipeWorldGroup);
-      // Washbasin drain down through Slot C (sifon) into sloped collector pipe -> Slot E (T-stuk) -> stack
-      addPipe([P1(2.70, 0.78, 0.34), P1(2.70, 0.30, 0.34)], 0.032, COLORS.drain, pipeWorldGroup);
-      addPipe([P1(2.70, 0.30, 0.34), P1(2.35, 0.30 - drop, 3.55), P1(2.35, 0.28 - drop, 3.95)], 0.042, COLORS.drain, pipeWorldGroup);
-      // Washer standpipe drain
-      addPipe([P1(1.42, 0.72, 3.25), P1(1.42, 0.29 - drop * 0.7, 3.25), P1(2.35, 0.29 - drop, 3.55)], 0.03, COLORS.drain, pipeWorldGroup);
+      addPipe([P1(2.08, 0.16, 3.62), P1(1.05, 0.16, 3.34), P1(1.05, 1.10, 3.34)], 0.02, COLORS.cold, pipeWorldGroup, 13);
+      addPipe([P1(2.08, 0.16, 3.62), P1(2.70, 0.16, 0.26), P1(2.70, 0.84, 0.26)], 0.02, COLORS.cold, pipeWorldGroup, 13);
+      addPipe([P1(2.70, 0.78, 0.34), P1(2.70, 0.30, 0.34)], 0.032, COLORS.drain, pipeWorldGroup, 22);
+      addPipe([P1(2.70, 0.30, 0.34), P1(2.35, 0.30 - drop, 3.55), P1(2.35, 0.28 - drop, 3.95)], 0.042, fault?.kind === 'clog' ? 0xb5531a : COLORS.drain, pipeWorldGroup, 22);
+      addPipe([P1(1.42, 0.72, 3.25), P1(1.42, 0.29 - drop * 0.7, 3.25), P1(2.35, 0.29 - drop, 3.55)], 0.03, COLORS.drain, pipeWorldGroup, 22);
     }
     if (f0Vis && f1Vis) {
-      addPipe([P0(2.08, 0.16, 3.62), P1(2.08, 0.16, 3.62)], 0.022, COLORS.cold, pipeWorldGroup);
+      addPipe([P0(2.08, 0.16, 3.62), P1(2.08, 0.16, 3.62)], 0.022, COLORS.cold, pipeWorldGroup, 13);
     }
   } else if (job.id === 'wb04') {
     const rep = !!state.repaired;
-    // Upper bathroom toilet as well so upstairs toilet flush is visible
     const wc2 = new THREE.Group();
-    wc2.add(rbox(0.52, 1.08, 0.15, 0.02, mat(0xe9edf1, { r: 0.5 }), 3.45, 0.54, 3.38));
-    const b2 = new THREE.Mesh(new THREE.SphereGeometry(0.18, 22, 14), mat(0xffffff, { r: 0.2 }));
+    wc2.add(rbox(0.52, 1.08, 0.15, 0.02, mat(0xe9edf1, { r: 0.5, role: 'prop' }), 3.45, 0.54, 3.38));
+    const b2 = new THREE.Mesh(new THREE.SphereGeometry(0.18, 22, 14), mat(0xffffff, { r: 0.2, role: 'prop' }));
     b2.scale.set(0.95, 0.58, 1.35);
     b2.position.set(3.45, 0.38, 3.05);
     wc2.add(b2);
     jobStaticGroup[1].add(shade(wc2));
 
-    // Standleiding Ø110 + either red cap (afgedopt!) or open vent cowl
     const stackBottom = f0Vis ? -0.55 : y1 - 0.35;
     const stackTop = f1Vis ? y1 + 3.08 : y0 + 2.6;
-    addPipe([[2.35, stackBottom, 3.95], [2.35, stackTop, 3.95]], 0.055, COLORS.drain, pipeWorldGroup);
+    addPipe([[2.35, stackBottom, 3.95], [2.35, stackTop, 3.95]], 0.055, COLORS.drain, pipeWorldGroup, 20);
+    // Variant 0: roof capped + hot shaft (>28.5C). Variant 1: roof open + dry floor trap + boiler DHW on Eco 44C!
+    const roofCapped = variant === 0 && !rep;
+    const shaftHotspot = variant === 0 && !rep;
+    const lowDhwTemp = variant === 1 && !rep;
+
     if (f1Vis) {
-      if (!rep) {
+      if (roofCapped) {
         pipeWorldGroup.add(cyl(0.078, 0.078, 0.12, mat(0xc10d1a, { r: 0.35 }), 2.35, y1 + 3.12, 3.95));
       } else {
         const cowl = makePart3D('ontspanning');
         cowl.position.set(2.35, y1 + 3.08, 3.95);
         pipeWorldGroup.add(cowl);
       }
-      // Bathroom drains (shower siphon + WC)
-      addPipe([P1(0.62, 0.06, 0.50), P1(1.15, 0.18, 0.75), P1(2.35, 0.16, 3.95)], 0.04, COLORS.drain, pipeWorldGroup);
-      addPipe([P1(3.45, 0.26, 3.25), P1(2.35, 0.22, 3.95)], 0.048, COLORS.drain, pipeWorldGroup);
+      addPipe([P1(0.62, 0.06, 0.50), P1(1.15, 0.18, 0.75), P1(2.35, 0.16, 3.95)], 0.04, COLORS.drain, pipeWorldGroup, 20);
+      addPipe([P1(3.45, 0.26, 3.25), P1(2.35, 0.22, 3.95)], 0.048, COLORS.drain, pipeWorldGroup, 20);
     }
 
-    // Shaft pipes: uninsulated & pressed together (hotspot!) vs separated & insulated after repair
-    const coldX = rep ? 2.06 : 2.19;
-    const heatX = rep ? 2.42 : 2.24;
+    const coldX = !shaftHotspot ? 2.06 : 2.19;
+    const heatX = !shaftHotspot ? 2.42 : 2.24;
+    const coldPipeTemp = shaftHotspot ? 30 : 13;
+    const hotPipeTemp = lowDhwTemp ? 43 : 62;
+
     if (f0Vis) {
-      addPipe([P0(0.22, 0.55, 7.25), P0(coldX, 0.55, 7.25), P0(coldX, 0.2, 3.68)], 0.022, COLORS.cold, pipeWorldGroup);
-      addPipe([P0(heatX, 0.2, 3.72), P0(6.5, 0.2, 3.72)], 0.024, COLORS.heat, pipeWorldGroup);
+      addPipe([P0(0.22, 0.55, 7.25), P0(coldX, 0.55, 7.25), P0(coldX, 0.2, 3.68)], 0.022, COLORS.cold, pipeWorldGroup, 13);
+      addPipe([P0(heatX, 0.2, 3.72), P0(6.5, 0.2, 3.72)], 0.024, COLORS.heat, pipeWorldGroup, hotPipeTemp);
     }
     if (f1Vis) {
-      addPipe([P1(coldX, 0.2, 3.68), P1(coldX, 1.55, 3.68), P1(2.70, 0.84, 0.28)], 0.022, COLORS.cold, pipeWorldGroup);
-      addPipe([P1(heatX, 0.2, 3.72), P1(heatX, 1.55, 3.72), P1(2.70, 0.88, 0.20)], 0.024, COLORS.heat, pipeWorldGroup);
-      if (!rep) {
-        // Warm orange hotspot glow in shaft
-        const glow = cyl(0.11, 0.11, 1.35, new THREE.MeshBasicMaterial({ color: 0xff6b2b, transparent: true, opacity: 0.28 }), 2.21, y1 + 0.9, 3.70);
+      addPipe([P1(coldX, 0.2, 3.68), P1(coldX, 1.55, 3.68), P1(2.70, 0.84, 0.28)], 0.022, COLORS.cold, pipeWorldGroup, coldPipeTemp);
+      addPipe([P1(heatX, 0.2, 3.72), P1(heatX, 1.55, 3.72), P1(2.70, 0.88, 0.20)], 0.024, lowDhwTemp ? 0xe69524 : COLORS.heat, pipeWorldGroup, hotPipeTemp);
+      if (shaftHotspot) {
+        const glow = cyl(0.11, 0.11, 1.35, new THREE.MeshBasicMaterial({ color: 0xff6b2b, transparent: true, opacity: 0.30 }), 2.21, y1 + 0.9, 3.70);
         pipeWorldGroup.add(glow);
       } else {
-        // Grey pipe insulation sleeves
-        pipeWorldGroup.add(cyl(0.038, 0.038, 1.3, getPipeMat(COLORS.iso), coldX, y1 + 0.88, 3.68));
-        pipeWorldGroup.add(cyl(0.04, 0.04, 1.3, getPipeMat(COLORS.iso), heatX, y1 + 0.88, 3.72));
+        pipeWorldGroup.add(cyl(0.038, 0.038, 1.3, makePipeMaterial(COLORS.iso, 19), coldX, y1 + 0.88, 3.68));
+        pipeWorldGroup.add(cyl(0.04, 0.04, 1.3, makePipeMaterial(COLORS.iso, 22), heatX, y1 + 0.88, 3.72));
       }
     }
     if (f0Vis && f1Vis) {
-      addPipe([P0(coldX, 0.2, 3.68), P1(coldX, 0.2, 3.68)], rep ? 0.034 : 0.022, rep ? COLORS.iso : COLORS.cold, pipeWorldGroup);
-      addPipe([P0(heatX, 0.2, 3.72), P1(heatX, 0.2, 3.72)], rep ? 0.036 : 0.024, rep ? COLORS.iso : COLORS.heat, pipeWorldGroup);
+      addPipe([P0(coldX, 0.2, 3.68), P1(coldX, 0.2, 3.68)], !shaftHotspot ? 0.034 : 0.022, !shaftHotspot ? COLORS.iso : COLORS.cold, pipeWorldGroup, coldPipeTemp);
+      addPipe([P0(heatX, 0.2, 3.72), P1(heatX, 0.2, 3.72)], !shaftHotspot ? 0.036 : 0.024, !shaftHotspot ? COLORS.iso : COLORS.heat, pipeWorldGroup, hotPipeTemp);
     }
   } else if (job.id === 'wb05') {
     const temp = state.sliders.wpTemp ?? 55;
     const flow = state.sliders.wpFlow ?? 6;
     const h = job.computeHydraulics(temp, flow);
 
-    // Outdoor 6 kW heat pump unit in right-side garden (x = 10.75, z = 1.45) — 100% visible!
     const ou = makeHeatPumpOutdoor();
     ou.position.set(10.78, 0, 1.45);
     ou.rotation.y = Math.PI / 6;
@@ -923,18 +1096,21 @@ function buildJobInstallation(job, state) {
     ouLbl.position.set(10.85, 1.25, 1.45);
     jobStaticGroup[0].add(ouLbl);
     dynRefs.outdoorUnit = ou;
-    dynRefs.fanSpeed = 2.0 + flow * 0.28;
+    dynRefs.fanSpeed = fault?.kind === 'lowcop' ? 0.4 : 2.0 + flow * 0.28;
 
-    // Indoor hybrid hydrobox + ketel on back wall (x = 9.25, z = 0.22, facing +z)
-    const hydro = makeBoilerUnit(`COP ${h.cop.toFixed(1)}`, `${temp}C ${flow}L/m`, h.tempOk && h.dtOk);
+    const scr1 = fault?.kind === 'lowcop' ? 'COP 2.1!' : `COP ${h.cop.toFixed(1)}`;
+    const hydro = makeBoilerUnit(scr1, `${temp}C ${flow}L/m`, !fault && h.tempOk && h.dtOk, temp);
     hydro.rotation.y = -H;
     hydro.position.set(9.25, -0.08, 0.08);
     jobStaticGroup[0].add(hydro);
 
-    // Warm underfloor heating slab glow + serpentine pipe loops in woonkamer
     const ufhGlow = new THREE.Mesh(
       new THREE.PlaneGeometry(5.0, 5.4),
-      new THREE.MeshBasicMaterial({ color: 0xff5c2b, transparent: true, opacity: state.activeTestId === 't_ltv' ? 0.22 : 0.07 })
+      new THREE.MeshBasicMaterial({
+        color: fault?.kind === 'lowcop' ? 0x2b7bd9 : (thermalMode ? THERM.warm35 : 0xff5c2b),
+        transparent: true,
+        opacity: state.activeTestId === 't_ltv' || thermalMode ? 0.26 : 0.08
+      })
     );
     ufhGlow.rotation.x = -H;
     ufhGlow.position.set(6.85, 0.015, 4.65);
@@ -942,74 +1118,76 @@ function buildJobInstallation(job, state) {
     dynRefs.ufhGlow = ufhGlow;
 
     if (f0Vis) {
-      // Outdoor <-> Indoor twin insulated lines through side wall
-      addPipe([P0(10.45, 0.44, 1.35), P0(9.55, 0.44, 1.35), P0(9.40, 0.98, 0.35)], 0.024, COLORS.wp, pipeWorldGroup);
-      addPipe([P0(10.45, 0.32, 1.55), P0(9.15, 0.32, 1.65)], 0.024, COLORS.return, pipeWorldGroup);
-      // Supply: Hydrobox -> Slot B (buffervat 8.05) -> Slot D (maxthermostaat 6.75) -> Slot C (LTV-verdeler 5.55)
-      addPipe([P0(9.10, 0.96, 0.35), P0(8.05, 0.88, 0.85), P0(6.75, 0.88, 0.85), P0(5.55, 0.88, 0.85), P0(5.55, 0.68, 0.85)], 0.024, COLORS.heat, pipeWorldGroup);
-      // Return: LTV-verdeler (5.55) -> Slot A (vuilscheider 9.15, z=1.65) -> Hydrobox
-      addPipe([P0(5.55, 0.44, 1.15), P0(9.15, 0.44, 1.65), P0(9.38, 0.44, 0.35), P0(9.38, 0.96, 0.35)], 0.024, COLORS.return, pipeWorldGroup);
+      addPipe([P0(10.45, 0.44, 1.35), P0(9.55, 0.44, 1.35), P0(9.40, 0.98, 0.35)], 0.024, COLORS.wp, pipeWorldGroup, temp);
+      addPipe([P0(10.45, 0.32, 1.55), P0(9.15, 0.32, 1.65)], 0.024, COLORS.return, pipeWorldGroup, Math.max(18, temp - h.dT));
+      addPipe([P0(9.10, 0.96, 0.35), P0(8.05, 0.88, 0.85), P0(6.75, 0.88, 0.85), P0(5.55, 0.88, 0.85), P0(5.55, 0.68, 0.85)], 0.024, COLORS.heat, pipeWorldGroup, temp);
+      addPipe([P0(5.55, 0.44, 1.15), P0(9.15, 0.44, 1.65), P0(9.38, 0.44, 0.35), P0(9.38, 0.96, 0.35)], 0.024, COLORS.return, pipeWorldGroup, Math.max(18, temp - h.dT));
 
-      // Serpentine LTV underfloor heating loops across woonkamer
       const loopPts = [
         [5.45, 0.04, 0.95], [4.55, 0.04, 2.05], [9.25, 0.04, 2.05], [9.25, 0.04, 2.85],
         [4.55, 0.04, 2.85], [4.55, 0.04, 3.65], [9.25, 0.04, 3.65], [9.25, 0.04, 6.85],
         [4.55, 0.04, 6.85], [4.55, 0.04, 7.35], [9.25, 0.04, 7.35], [5.70, 0.04, 1.15]
       ].map(p => P0(p[0], p[1], p[2]));
-      addPipe(loopPts, 0.016, state.activeTestId === 't_ltv' ? 0xe43d24 : 0xd97a54, pipeWorldGroup);
+      addPipe(loopPts, 0.016, state.activeTestId === 't_ltv' ? 0xe43d24 : 0xd97a54, pipeWorldGroup, temp);
       dynRefs.ufhPath = loopPts;
     }
   } else if (job.id === 'wb06') {
     const rep = !!state.repaired;
-    const boiler = makeBoilerUnit('1.7 bar', rep ? 'IN BALANS' : 'COMBI-STORING', rep);
+    // Variant 0: 3-way valve stuck + unbalanced Rad1/Rad2 + shower check-valve backflow (vessel OK).
+    // Variant 1: air-locked Rad2 + calcified showerhead + broken expansion vessel (3-way & check-valve OK!).
+    const v3Broken = variant === 0 && !rep;
+    const vesselBroken = variant === 1 && !rep;
+    const showerBackflow = variant === 0 && !rep;
+
+    const boiler = makeBoilerUnit(vesselBroken ? '0.8 bar (!)' : '1.7 bar', rep ? 'IN BALANS' : 'COMBI-STORING', rep, 60);
     boiler.position.set(0.08, 0, 4.9);
     jobStaticGroup[1].add(boiler);
 
-    // 3-way valve under boiler + healthy expansion vessel
-    const v3 = rbox(0.12, 0.11, 0.12, 0.02, mat(rep ? 0x00854d : 0xd98a16, { r: 0.35 }), 0.36, 1.04, 4.78);
+    const v3 = rbox(0.12, 0.11, 0.12, 0.02, mat(!v3Broken ? 0x00854d : 0xd98a16, { r: 0.35 }), 0.36, 1.04, 4.78);
     jobStaticGroup[1].add(v3);
-    const ev = makePart3D('expansievat');
+    const ev = makePart3D('expansievat', vesselBroken ? 38 : 21);
+    if (vesselBroken && !thermalMode) {
+      ev.traverse(o => { if (o.isMesh && o.material.color.getHex() === 0xd63629) o.material = mat(0x7d2922, { r: 0.65 }); });
+    }
     ev.position.set(0.45, 0.82, 5.78);
     jobStaticGroup[1].add(ev);
 
-    // Radiator 1 (near shaft, x = 4.85) & Radiator 2 (far back in uitbouw, x = 12.68)
-    const rad1 = makeRadiatorUnit(0.95);
+    const rad1 = makeRadiatorUnit(0.95, !rep || state.activeTestId === 't_balans' ? 64 : 55);
     rad1.position.set(4.85, 0, 0.06);
-    const rad2 = makeRadiatorUnit(1.15);
+    const rad2 = makeRadiatorUnit(1.15, !rep ? 19 : 60);
     rad2.position.set(12.72, 0, 3.1);
     rad2.rotation.y = -H;
     jobStaticGroup[0].add(rad1, rad2);
     dynRefs.rad1 = rad1;
     dynRefs.rad2 = rad2;
 
-    if (!rep) {
-      // Before balancing: Rad 1 is overly hot (short-circuit!), Rad 2 in uitbouw is stone cold
-      rad1.userData.radMat.emissiveIntensity = 0.45;
-      rad2.userData.radMat.emissiveIntensity = 0.0;
-    } else if (state.activeTestId === 't_balans') {
-      rad1.userData.radMat.emissiveIntensity = 0.38;
-      rad2.userData.radMat.emissiveIntensity = 0.38;
+    if (!thermalMode) {
+      if (!rep) {
+        rad1.userData.radMat.emissiveIntensity = 0.45;
+        rad2.userData.radMat.emissiveIntensity = 0.0;
+      } else if (state.activeTestId === 't_balans') {
+        rad1.userData.radMat.emissiveIntensity = 0.38;
+        rad2.userData.radMat.emissiveIntensity = 0.38;
+      }
     }
 
     if (f1Vis) {
-      addPipe([P1(0.36, 1.04, 4.78), P1(2.14, 1.04, 3.68), P1(2.14, 0.18, 3.68)], 0.024, COLORS.heat, pipeWorldGroup);
-      addPipe([P1(2.30, 0.16, 3.80), P1(0.45, 0.48, 5.78), P1(0.25, 0.48, 5.06), P1(0.25, 1.12, 5.06)], 0.024, COLORS.return, pipeWorldGroup);
-      // Hot & Cold pipes to shower thermostatic mixer
-      addPipe([P1(0.36, 1.00, 4.78), P1(0.36, 0.22, 0.16), P1(0.38, 1.06, 0.16)], 0.02, COLORS.hot, pipeWorldGroup);
-      addPipe([P1(2.08, 0.16, 3.60), P1(0.52, 0.16, 0.16), P1(0.52, 1.06, 0.16)], 0.02, !rep ? 0xe07b24 : COLORS.cold, pipeWorldGroup);
+      addPipe([P1(0.36, 1.04, 4.78), P1(2.14, 1.04, 3.68), P1(2.14, 0.18, 3.68)], 0.024, COLORS.heat, pipeWorldGroup, 64);
+      addPipe([P1(2.30, 0.16, 3.80), P1(0.45, 0.48, 5.78), P1(0.25, 0.48, 5.06), P1(0.25, 1.12, 5.06)], 0.024, COLORS.return, pipeWorldGroup, 46);
+      addPipe([P1(0.36, 1.00, 4.78), P1(0.36, 0.22, 0.16), P1(0.38, 1.06, 0.16)], 0.02, COLORS.hot, pipeWorldGroup, 60);
+      addPipe([P1(2.08, 0.16, 3.60), P1(0.52, 0.16, 0.16), P1(0.52, 1.06, 0.16)], 0.02, showerBackflow ? 0xe07b24 : COLORS.cold, pipeWorldGroup, showerBackflow ? 42 : 13);
     }
     if (f0Vis) {
-      // Short loop to Rad 1 + VERY long loop all the way into the uitbouw to Rad 2!
-      addPipe([P0(2.14, 0.18, 3.68), P0(4.40, 0.18, 0.18), P0(4.40, 0.56, 0.18)], 0.024, COLORS.heat, pipeWorldGroup);
-      addPipe([P0(4.40, 0.18, 0.18), P0(9.85, 0.18, 0.18), P0(9.85, 0.18, 0.75), P0(12.60, 0.18, 0.75), P0(12.60, 0.56, 2.55)], 0.022, !rep ? 0x8b99a8 : COLORS.heat, pipeWorldGroup);
-      addPipe([P0(5.30, 0.20, 0.18), P0(5.30, 0.14, 3.80), P0(2.30, 0.14, 3.80)], 0.024, COLORS.return, pipeWorldGroup);
-      addPipe([P0(12.60, 0.20, 3.65), P0(9.85, 0.14, 3.65), P0(5.30, 0.14, 3.80)], 0.022, COLORS.return, pipeWorldGroup);
-      addPipe([P0(0.22, 0.55, 7.25), P0(2.08, 0.55, 7.25), P0(2.08, 0.16, 3.60)], 0.02, COLORS.cold, pipeWorldGroup);
+      addPipe([P0(2.14, 0.18, 3.68), P0(4.40, 0.18, 0.18), P0(4.40, 0.56, 0.18)], 0.024, COLORS.heat, pipeWorldGroup, 64);
+      addPipe([P0(4.40, 0.18, 0.18), P0(9.85, 0.18, 0.18), P0(9.85, 0.18, 0.75), P0(12.60, 0.18, 0.75), P0(12.60, 0.56, 2.55)], 0.022, !rep ? 0x8b99a8 : COLORS.heat, pipeWorldGroup, !rep ? 20 : 60);
+      addPipe([P0(5.30, 0.20, 0.18), P0(5.30, 0.14, 3.80), P0(2.30, 0.14, 3.80)], 0.024, COLORS.return, pipeWorldGroup, !rep ? 60 : 46);
+      addPipe([P0(12.60, 0.20, 3.65), P0(9.85, 0.14, 3.65), P0(5.30, 0.14, 3.80)], 0.022, COLORS.return, pipeWorldGroup, !rep ? 19 : 44);
+      addPipe([P0(0.22, 0.55, 7.25), P0(2.08, 0.55, 7.25), P0(2.08, 0.16, 3.60)], 0.02, COLORS.cold, pipeWorldGroup, 13);
     }
     if (f0Vis && f1Vis) {
-      addPipe([P0(2.14, 0.18, 3.68), P1(2.14, 0.18, 3.68)], 0.024, COLORS.heat, pipeWorldGroup);
-      addPipe([P0(2.30, 0.14, 3.80), P1(2.30, 0.16, 3.80)], 0.024, COLORS.return, pipeWorldGroup);
-      addPipe([P0(2.08, 0.16, 3.60), P1(2.08, 0.16, 3.60)], 0.02, COLORS.cold, pipeWorldGroup);
+      addPipe([P0(2.14, 0.18, 3.68), P1(2.14, 0.18, 3.68)], 0.024, COLORS.heat, pipeWorldGroup, 64);
+      addPipe([P0(2.30, 0.14, 3.80), P1(2.30, 0.16, 3.80)], 0.024, COLORS.return, pipeWorldGroup, 48);
+      addPipe([P0(2.08, 0.16, 3.60), P1(2.08, 0.16, 3.60)], 0.02, COLORS.cold, pipeWorldGroup, 13);
     }
   }
 }
@@ -1023,6 +1201,8 @@ function rebuildDynamic(job, state) {
 
   const meta = JOB_3D[job.id];
   if (!meta) return;
+  const variant = state.variantIndex || 0;
+  const vakman = state.skillMode === 'vakman';
 
   if (job.mode === 'build') {
     job.slots.forEach(slot => {
@@ -1052,26 +1232,20 @@ function rebuildDynamic(job, state) {
 
       if (state.step === 1 || status === 'err') {
         const bg = status === 'ok' ? '#00854d' : status === 'err' ? '#c10d1a' : isFocused ? '#e4002b' : part ? '#52677f' : '#36404d';
-        const txt = part ? (part.name.length > 15 ? part.name.slice(0, 14) + '…' : part.name) : `Vak ${slot.label}`;
+        const txt = part ? (part.name.length > 15 ? part.name.slice(0, 14) + '…' : part.name) : (vakman ? `Punt ${slot.label}` : `Vak ${slot.label}`);
         const sp = makeBadgeSprite(slot.label, txt, bg, isFocused ? '#ffe3e8' : '#ffffff', part ? 1.88 : 1.48);
         sp.position.copy(lpos);
         markerGroup.add(sp);
 
         if (isFocused) {
-          const ring = new THREE.Mesh(
-            new THREE.TorusGeometry(0.24, 0.03, 12, 36),
-            new THREE.MeshBasicMaterial({ color: 0xe4002b })
-          );
+          const ring = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.03, 12, 36), new THREE.MeshBasicMaterial({ color: 0xe4002b }));
           ring.rotation.x = -H;
           ring.position.set(pos.x, pos.y - 0.1, pos.z);
           ring.userData.pulse = true;
           markerGroup.add(ring);
         }
 
-        const hit = new THREE.Mesh(
-          new THREE.SphereGeometry(0.42, 12, 10),
-          new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
-        );
+        const hit = new THREE.Mesh(new THREE.SphereGeometry(0.42, 12, 10), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
         hit.position.copy(pos).lerp(lpos, 0.45);
         hit.userData = { kind: 'slot', id: slot.id };
         markerGroup.add(hit);
@@ -1079,22 +1253,30 @@ function rebuildDynamic(job, state) {
       }
     });
   } else {
-    // Diagnose mode probes + pre-repair symptom particles
+    // Diagnose pre-repair symptoms
     if (!state.repaired) {
-      if (job.id === 'wb02' && floorGroups[1].visible) {
-        const yBase = floorY(1);
+      if (job.id === 'wb02') {
         const dropGeo = new THREE.SphereGeometry(0.024, 8, 6);
         const dropMat = new THREE.MeshBasicMaterial({ color: 0x2a8bf2 });
-        for (let i = 0; i < 4; i++) {
-          const d = new THREE.Mesh(dropGeo, dropMat);
-          fxGroup.add(d);
-          drips.push({ mesh: d, x: 0.34, z: 4.35, yTop: yBase + 0.90, yBot: yBase + 0.62, ph: i * 0.25 });
+        if (variant === 0 && floorGroups[1].visible) {
+          const yBase = floorY(1);
+          for (let i = 0; i < 4; i++) {
+            const d = new THREE.Mesh(dropGeo, dropMat);
+            fxGroup.add(d);
+            drips.push({ mesh: d, x: 0.34, z: 4.35, yTop: yBase + 0.90, yBot: yBase + 0.62, ph: i * 0.25 });
+          }
+        } else if (variant === 1 && floorGroups[0].visible) {
+          for (let i = 0; i < 3; i++) {
+            const d = new THREE.Mesh(dropGeo, dropMat);
+            fxGroup.add(d);
+            drips.push({ mesh: d, x: 6.35, z: 0.26, yTop: 0.52, yBot: 0.03, ph: i * 0.33 });
+          }
         }
       }
       if (job.id === 'wb04' && floorGroups[1].visible) {
         const yBase = floorY(1);
-        const wispGeo = new THREE.SphereGeometry(0.06, 10, 8);
-        const wispMat = new THREE.MeshBasicMaterial({ color: 0x9ab84b, transparent: true, opacity: 0.38 });
+        const wispGeo = new THREE.SphereGeometry(0.065, 10, 8);
+        const wispMat = new THREE.MeshBasicMaterial({ color: 0x9ab84b, transparent: true, opacity: 0.40 });
         for (let i = 0; i < 6; i++) {
           const w = new THREE.Mesh(wispGeo, wispMat);
           fxGroup.add(w);
@@ -1125,24 +1307,19 @@ function rebuildDynamic(job, state) {
         markerGroup.add(orb);
 
         if (!done || isSel) {
-          const halo = new THREE.Mesh(
-            new THREE.TorusGeometry(0.20, 0.025, 10, 32),
-            new THREE.MeshBasicMaterial({ color: isSel ? 0xe4002b : numCol })
-          );
+          const halo = new THREE.Mesh(new THREE.TorusGeometry(0.20, 0.025, 10, 32), new THREE.MeshBasicMaterial({ color: isSel ? 0xe4002b : numCol }));
           halo.rotation.x = -H;
           halo.position.copy(pos);
           halo.userData.pulse = true;
           markerGroup.add(halo);
         }
 
-        const sp = makeBadgeSprite(hasAlert ? '!' : String(idx + 1), pm.short || probe.name, hex, isSel ? '#ffe3e8' : '#ffffff', 2.05);
+        const labelStr = vakman && !done ? `Meetpunt ${idx + 1}` : (pm.short || probe.name);
+        const sp = makeBadgeSprite(hasAlert ? '!' : String(idx + 1), labelStr, hex, isSel ? '#ffe3e8' : '#ffffff', 2.05);
         sp.position.copy(lpos);
         markerGroup.add(sp);
 
-        const hit = new THREE.Mesh(
-          new THREE.SphereGeometry(0.44, 12, 10),
-          new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
-        );
+        const hit = new THREE.Mesh(new THREE.SphereGeometry(0.44, 12, 10), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
         hit.position.copy(pos).lerp(lpos, 0.45);
         hit.userData = { kind: 'probe', id: probe.id };
         markerGroup.add(hit);
@@ -1151,7 +1328,60 @@ function rebuildDynamic(job, state) {
     }
   }
 
-  if (state.activeTestId) startOperationalVisuals(job, state.activeTestId);
+  // Live Fault Simulation ("Veilig falen"!)
+  if (state.faultSim) startFaultVisuals(job, state.faultSim);
+  else if (state.activeTestId) startOperationalVisuals(job, state.activeTestId);
+}
+
+/* ---------- Live Fault Consequence Visuals ("Veilig falen") ---------- */
+function startFaultVisuals(job, fault) {
+  const y0 = floorY(0), y1 = floorY(1);
+  if (fault.kind === 'overpressure' && floorGroups[1].visible) {
+    // Spraying relief valve fountain in zolder!
+    const geo = new THREE.SphereGeometry(0.032, 8, 6);
+    const m = new THREE.MeshBasicMaterial({ color: 0x2a8bf2 });
+    for (let i = 0; i < 24; i++) {
+      const p = new THREE.Mesh(geo, m);
+      flowGroup.add(p);
+      jets.push({ mesh: p, x0: 0.36, y0: y1 + 0.90, z0: 4.35, vx: 0.35 + (i % 4) * 0.12, vz: ((i % 3) - 1) * 0.18, ph: i / 24 });
+    }
+    const warn = makeBadgeSprite('!', '3,2 bar — Overstort spuit open!', '#c10d1a', '#ffffff', 2.65);
+    warn.position.set(0.85, y1 + 1.55, 4.35);
+    flowGroup.add(warn);
+  } else if (fault.kind === 'lowpressure') {
+    const warn = makeBadgeSprite('!', 'E118 — Ketel slaat af (te weinig druk)', '#c10d1a', '#ffffff', 2.75);
+    warn.position.set(0.85, y1 + 1.65, 4.9);
+    flowGroup.add(warn);
+  } else if (fault.kind === 'backflow') {
+    addFlowBalls([new THREE.Vector3(0.34, y1 + 1.12, 4.95), new THREE.Vector3(0.34, y1 + 0.15, 4.95), new THREE.Vector3(2.08, y1 + 0.15, 3.60), new THREE.Vector3(2.08, y0 + 0.55, 7.25)], 0xff6b2b, 1.8);
+    const warn = makeBadgeSprite('!', 'Warm water stroomt terug drinkwaternet in!', '#c10d1a', '#ffffff', 2.85);
+    warn.position.set(1.1, y1 + 0.95, 4.5);
+    flowGroup.add(warn);
+  } else if (fault.kind === 'clog' && floorGroups[1].visible) {
+    // Brown blockage backup + overflowing bathroom drain puddle!
+    const puddle = new THREE.Mesh(new THREE.CircleGeometry(0.52, 24), new THREE.MeshBasicMaterial({ color: 0x8b6a3e, transparent: true, opacity: 0.55 }));
+    puddle.rotation.x = -H;
+    puddle.position.set(2.45, y1 + 0.02, 0.65);
+    flowGroup.add(puddle);
+    const warn = makeBadgeSprite('!', 'Afvoer verstopt — water loopt terug!', '#c10d1a', '#ffffff', 2.65);
+    warn.position.set(2.35, y1 + 0.95, 1.85);
+    flowGroup.add(warn);
+  } else if (fault.kind === 'odor' && floorGroups[1].visible) {
+    const wispGeo = new THREE.SphereGeometry(0.08, 10, 8);
+    const wispMat = new THREE.MeshBasicMaterial({ color: 0x8db63b, transparent: true, opacity: 0.52 });
+    for (let i = 0; i < 12; i++) {
+      const w = new THREE.Mesh(wispGeo, wispMat);
+      flowGroup.add(w);
+      odors.push({ mesh: w, x: 2.55 + ((i % 3) - 1) * 0.18, z: 0.45 + (i % 2) * 0.2, y0: y1 + 0.55, ph: i / 12 });
+    }
+    const warn = makeBadgeSprite('!', 'Sifon leeggezogen — rioolstank in badkamer!', '#c10d1a', '#ffffff', 2.8);
+    warn.position.set(2.45, y1 + 1.55, 0.95);
+    flowGroup.add(warn);
+  } else if (fault.kind === 'lowcop') {
+    const warn = makeBadgeSprite('!', 'Warmtepomp pendelt / lage COP!', '#c10d1a', '#ffffff', 2.65);
+    warn.position.set(7.8, y0 + 1.45, 1.35);
+    flowGroup.add(warn);
+  }
 }
 
 /* ---------- Live Operational Test 3D Animations ---------- */
@@ -1162,6 +1392,7 @@ function clearAnimations() {
   bubbles = [];
   odors = [];
   sprays = [];
+  jets = [];
 }
 
 function addFlowBalls(ptsRaw, colorHex, speed = 1.65) {
@@ -1207,7 +1438,6 @@ function startOperationalVisuals(job, testId) {
     addFlowBalls([P0(0.22, 0.55, 7.25), P0(2.08, 0.55, 6.20), P0(2.08, 0.16, 3.62), P1(2.08, 0.16, 3.62), P1(1.05, 0.16, 3.34), P1(1.05, 1.10, 3.34)], 0x3ea4f5);
     addFlowBalls([P1(2.08, 0.16, 3.62), P1(2.70, 0.16, 0.26), P1(2.70, 0.84, 0.26)], 0x3ea4f5);
   } else if ((job.id === 'wb03' && testId === 't_vent') || (job.id === 'wb04' && testId === 't_flush')) {
-    // Air pulled in from roof while water drops down stack!
     addFlowBalls([P1(2.35, 3.28, 3.95), P1(2.35, 1.40, 3.95)], 0x57e39c, 1.3);
     addFlowBalls([P1(2.35, 0.85, 3.95), P0(2.35, -0.45, 3.95)], 0x3ea4f5, 2.1);
   } else if (job.id === 'wb03' && testId === 't_drain') {
@@ -1244,13 +1474,7 @@ function addShowerSpray(hx, yBase, hz) {
   for (let i = 0; i < 32; i++) {
     const d = new THREE.Mesh(geo, m);
     flowGroup.add(d);
-    sprays.push({
-      mesh: d,
-      x: hx + (Math.random() - 0.5) * 0.16,
-      z: hz + (Math.random() - 0.5) * 0.16,
-      y0: yBase,
-      ph: Math.random()
-    });
+    sprays.push({ mesh: d, x: hx + (Math.random() - 0.5) * 0.16, z: hz + (Math.random() - 0.5) * 0.16, y0: yBase, ph: Math.random() });
   }
 }
 
@@ -1287,7 +1511,7 @@ function init() {
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
   controls.maxPolarAngle = Math.PI * 0.49;
-  controls.minDistance = 2.6;
+  controls.minDistance = 2.4;
   controls.maxDistance = 42;
   controls.addEventListener('start', () => { camGoal = null; });
 
@@ -1307,17 +1531,17 @@ function init() {
   fill.position.set(-10, 8, -4);
   scene.add(fill);
 
-  const ground = new THREE.Mesh(new THREE.CircleGeometry(44, 64), mat(0xc9d6bf, { r: 1 }));
-  ground.rotation.x = -H;
-  ground.position.y = -0.44;
-  ground.receiveShadow = true;
-  scene.add(ground);
+  groundMesh = new THREE.Mesh(new THREE.CircleGeometry(44, 64), mat(0xc9d6bf, { r: 1 }));
+  groundMesh.rotation.x = -H;
+  groundMesh.position.y = -0.44;
+  groundMesh.receiveShadow = true;
+  scene.add(groundMesh);
 
-  const path = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 6.2), mat(0xd9dcdf, { r: 0.9 }));
-  path.rotation.x = -H;
-  path.position.set(2.55, -0.43, 11.6);
-  path.receiveShadow = true;
-  scene.add(path);
+  pathMesh = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 6.2), mat(0xd9dcdf, { r: 0.9 }));
+  pathMesh.rotation.x = -H;
+  pathMesh.position.set(2.55, -0.43, 11.6);
+  pathMesh.receiveShadow = true;
+  scene.add(pathMesh);
 
   houseRoot.add(floorGroups[0], floorGroups[1], pipeWorldGroup, markerGroup, flowGroup, fxGroup);
   scene.add(houseRoot);
@@ -1416,6 +1640,11 @@ function animate(time) {
     p.mesh.position.set(p.x, p.y0 + 1.98 - k * 1.92, p.z);
   });
 
+  jets.forEach(j => {
+    const k = (t * 1.6 + j.ph) % 1;
+    j.mesh.position.set(j.x0 + j.vx * k, j.y0 + 0.18 * k - 0.55 * k * k, j.z0 + j.vz * k);
+  });
+
   if (camGoal) {
     camera.position.lerp(camGoal.pos, 0.11);
     controls.target.lerp(camGoal.target, 0.11);
@@ -1426,7 +1655,7 @@ function animate(time) {
   renderer.render(scene, camera);
 }
 
-/* ---------- Camera & Public Bridge ---------- */
+/* ---------- Camera, Rooms & Public Bridge ---------- */
 function defaultCamFor(jobId) {
   const meta = JOB_3D[jobId];
   const base = meta?.cam || { pos: [16, 12.4, 18.4], target: [4.2, 2.9, 4] };
@@ -1459,6 +1688,16 @@ function focusItem(jobId, itemMeta) {
   goCam([t[0] + off[0], t[1] + off[1], t[2] + off[2]], t, false);
 }
 
+function focusRoom(roomKey) {
+  const rc = ROOM_CAMS[roomKey];
+  if (!rc || !camera) return;
+  if (floorMode !== 'beide' && ((floorMode === 'bg') !== (rc.floor === 0))) {
+    setFloorView('beide', true);
+  }
+  const yb = floorY(rc.floor);
+  goCam([rc.pos[0], yb + rc.pos[1], rc.pos[2]], [rc.target[0], yb + rc.target[1], rc.target[2]], false);
+}
+
 function setFloorView(mode, skipCam = false) {
   floorMode = mode;
   document.querySelectorAll('[data-h3d-floor]').forEach(b => {
@@ -1478,6 +1717,17 @@ function setFloorView(mode, skipCam = false) {
   }
 }
 
+function refreshModes() {
+  document.getElementById('btnXray')?.classList.toggle('active', xrayMode);
+  document.getElementById('btnThermal')?.classList.toggle('active', thermalMode);
+  document.getElementById('thermalScale')?.classList.toggle('hidden', !thermalMode);
+  applyArchModes();
+  if (lastJob && lastState) {
+    buildJobInstallation(lastJob, lastState);
+    rebuildDynamic(lastJob, lastState);
+  }
+}
+
 function sync(job, state) {
   init();
   if (!webglSupported || !job) return false;
@@ -1490,6 +1740,12 @@ function sync(job, state) {
   lastState = state;
 
   if (isNewJob) {
+    xrayMode = false;
+    thermalMode = false;
+    document.getElementById('btnXray')?.classList.remove('active');
+    document.getElementById('btnThermal')?.classList.remove('active');
+    document.getElementById('thermalScale')?.classList.add('hidden');
+
     floorMode = JOB_3D[job.id]?.defaultFloor || 'beide';
     document.querySelectorAll('[data-h3d-floor]').forEach(b => {
       b.classList.toggle('active', b.dataset.h3dFloor === floorMode);
@@ -1512,6 +1768,10 @@ window.House3D = {
   sync,
   setActive(v) { active = !!v; if (active) resize(); },
   setFloorView: mode => setFloorView(mode, false),
+  toggleXray() { xrayMode = !xrayMode; refreshModes(); return xrayMode; },
+  toggleThermal() { thermalMode = !thermalMode; refreshModes(); return thermalMode; },
+  getRoomsForJob: jobId => (JOB_3D[jobId]?.rooms || []).map(k => ({ key: k, label: ROOM_CAMS[k]?.label || k })),
+  focusRoom,
   resetCamera() {
     if (!currentJobId) return;
     const c = defaultCamFor(currentJobId);

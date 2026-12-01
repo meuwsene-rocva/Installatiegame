@@ -76,8 +76,17 @@ De 3D-weergave gebruikt three.js, lokaal meegeleverd in de map `vendor/` (geen e
 
 ## 3. Resultaat inleveren door studenten in Canvas
 
-Studenten klikken rechtsboven op **Certificaat / Canvas**, vullen hun naam en klas in en klikken op **Kopieer resultaat voor Canvas**. Ze ontvangen een compact resultaatoverzicht met een unieke verificatiecode (bijv. `MP-6K-600P-7C74EA`) dat ze direct in een Canvas-opdracht (tekstinvoer) kunnen plakken.
+Studenten klikken rechtsboven op **Certificaat / Canvas**, vullen hun naam en klas in en klikken op **Kopieer resultaat voor Canvas**. Ze ontvangen een compact resultaatoverzicht met een unieke verificatiecode (bijv. `MP-7K-700P-7C74EA`) dat ze direct in een Canvas-opdracht (tekstinvoer) kunnen plakken.
+
+## 4. Didactische & Spelverrijkende Functies
+
+- **⚡ Veilig falen in 3D:** studenten kunnen op elk moment hun huidige keuzes testen en zien direct in het 3D-huis wat er misgaat (spuitend overstortventiel boven 3 bar, leeggezogen sifon met rioolstank, verstopte verzamelleiding, terugstroming naar het drinkwaternet of pendelende warmtepomp).
+- **🌡 IR-warmtebeeldcamera & 👁 Leidingzicht:** met één klik schakelt het 3D-huis naar infrarood-warmtebeeld (12–70 °C) om hotspots, koude radiatoren en tapwatertemperaturen zichtbaar te maken, of naar röntgen-leidingzicht om leidingen dwars door muren en vloeren te volgen.
+- **🔀 Willekeurige storingsvarianten (`Scenario A` & `B`):** alle storingsklussen (`WB-02`, `WB-04`, `WB-06`) hebben meerdere realistische storingsscenario's tegen afkijken in de klas en voor extra oefening.
+- **👊 Interactieve kloptest, praktijkgeluiden & onderdeel-dwarsdoorsnedes (`ℹ`):** tik zelf op de boven- en onderkant van het 3D-expansievat en hoor het verschil tussen *dof* (water) en *hol* (stikstof), met een `🔊/🔇`-knop voor in de klas en opengewerkte SVG-doorsnedes van appendages.
+- **👷 Leerling-modus vs. 🏆 Vakman-modus:** begeleid oefenen met tips (Niv. 2–3) óf zelfstandig zonder hints voor de **🏅 Vakman-stempel** op het certificaat (Niv. 3–4), plus **⛶ Volledig scherm** en kamer-snelknoppen voor gebruik binnen Canvas.
 
 ## Huisstijl
 
 De game volgt de huisstijl van ROC van Amsterdam (zoals op rocva.nl): primaire kleur rood `#e4002b` (hover `#c10d1a`), leisteenblauw `#617993`, tekstkleur `#36404d`, lichte achtergrond `#f4f5f7`, ronde kaarten en pil-knoppen, lettertype **Figtree** (lokaal meegeleverd in `fonts/`, SIL Open Font License). De leidingkleuren (koud/warm water, CV, gas, afvoer) blijven functioneel gekleurd.
+

@@ -70,6 +70,14 @@
     .vp-controls { position: absolute; top: 10px; left: 10px; display: flex; flex-wrap: wrap; gap: 6px; }
     .vp-controls .btn { box-shadow: var(--shadow-sm); }
     .vp-controls .btn.active { background: var(--accent-brand); color: #fff; border-color: var(--accent-brand); }
+    .vp-tools-right { position: absolute; top: 10px; right: 10px; display: flex; flex-wrap: wrap; gap: 6px; z-index: 4; }
+    .vp-tools-right .btn { background: rgba(255,255,255,.92); box-shadow: var(--shadow-sm); }
+    .vp-tools-right .btn.active { background: #36404d; color: #fff; border-color: #36404d; }
+    .vp-rooms { position: absolute; top: 44px; left: 10px; display: flex; flex-wrap: wrap; gap: 5px; z-index: 4; }
+    .vp-room-chip { padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border-strong); background: rgba(255,255,255,.88); font-size: 11.5px; font-weight: 700; color: var(--ink); }
+    .vp-room-chip:hover { border-color: var(--accent-brand); color: var(--accent-brand); }
+    body.pseudo-fs .app-shell { max-width: 100%; padding: 8px 12px; }
+    body.pseudo-fs .viewport, :fullscreen .viewport { height: calc(100vh - 210px); min-height: 500px; }
     .legend { position: absolute; left: 10px; bottom: 10px; background: rgba(255,255,255,.92); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 6px 10px; font-size: 11.5px; display: grid; grid-template-columns: repeat(3, auto); gap: 3px 12px; }
     .legend span { display: inline-flex; align-items: center; gap: 5px; }
     .legend i { width: 16px; height: 5px; border-radius: 3px; display: inline-block; }
@@ -155,6 +163,8 @@
       </div>
       <div class="topbar-actions">
         <a class="btn btn-sm" href="index.html">← Werkbonnen</a>
+        <button class="btn btn-sm" type="button" id="btnSkill">👷 Leerling-modus</button>
+        <button class="btn btn-sm" type="button" id="btnMute">🔊 Geluid</button>
         <button class="btn btn-sm" type="button" id="btnRestart">Opnieuw beginnen</button>
       </div>
     </header>
@@ -177,7 +187,18 @@
           <button class="btn btn-sm active" data-view="beide" type="button">Hele woning</button>
           <button class="btn btn-sm" data-view="bg" type="button">Begane grond</button>
           <button class="btn btn-sm" data-view="verd" type="button">Verdieping</button>
-          <button class="btn btn-sm" id="btnCam" type="button">⟲ Camera</button>
+          <button class="btn btn-sm" id="btnCam" type="button" title="Camera herstellen">⟲</button>
+        </div>
+        <div class="vp-rooms">
+          <button class="vp-room-chip" data-rcam="keuken" type="button">🔍 Keuken</button>
+          <button class="vp-room-chip" data-rcam="badkamer" type="button">🔍 Badkamer</button>
+          <button class="vp-room-chip" data-rcam="ketel" type="button">🔍 Ketelruimte</button>
+          <button class="vp-room-chip" data-rcam="meterkast" type="button">🔍 Meterkast</button>
+        </div>
+        <div class="vp-tools-right">
+          <button class="btn btn-sm" id="btnXray" type="button">👁 Leidingzicht</button>
+          <button class="btn btn-sm" id="btnThermal" type="button">🌡 IR-camera</button>
+          <button class="btn btn-sm" id="btnFs" type="button">⛶ Groot</button>
         </div>
         <div class="legend">
           <span><i style="background:#1e6fd9"></i>Koud water</span>
@@ -331,12 +352,32 @@
     ];
 
     /* ---------------- STATE ---------------- */
+    let savedPrefs = {};
+    try { savedPrefs = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; } catch (e) {}
     const S = {
       step: 1, maxStep: 1, mistakes: 0, tipOpen: false,
+      muted: !!savedPrefs.muted, skillMode: savedPrefs.skillMode || 'leerling',
+      xray: false, thermal: false,
       selItem: null, placed: {}, connected: {}, selFix: null, form: null,
       settings: { pressure: 0.8, temp: 50, slope: '0', vent: '' }, settingsOk: false,
       tests: {}, running: null, finished: false, view: 'beide', feedback: null
     };
+    let audioCtx = null;
+    function sfx(kind) {
+      if (S.muted) return;
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext; if (!Ctx) return;
+        if (!audioCtx) audioCtx = new Ctx();
+        if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+        const now = audioCtx.currentTime;
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = kind === 'err' ? 'triangle' : 'sine';
+        o.frequency.setValueAtTime(kind === 'ok' ? 580 : kind === 'err' ? 190 : 340, now);
+        if (kind === 'ok') o.frequency.setValueAtTime(760, now + 0.09);
+        g.gain.setValueAtTime(0.06, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+        o.connect(g); g.connect(audioCtx.destination); o.start(now); o.stop(now + 0.26);
+      } catch (e) {}
+    }
 
     /* ---------------- HELPERS ---------------- */
     const $ = id => document.getElementById(id);
@@ -507,6 +548,13 @@
         g.add(rbox(2.2, 0.42, 0.22, 0.06, sofaM, 7.2, 0.56, 6.1));
         g.add(rbox(0.95, 0.32, 0.55, 0.03, mat(0xa67c52, { r: 0.55 }), 7.2, 0.16, 4.7));
         g.add(rbox(0.03, 0.12, 0.12, 0.02, mat(0xffffff, { r: 0.2 }), 4.07, 1.42, 2.35));
+        // 3D-bewoner in de woonkamer
+        const res = new THREE.Group();
+        res.add(cyl(0.06, 0.05, 0.66, mat(0x2f3844), -0.09, 0.33, 0), cyl(0.06, 0.05, 0.66, mat(0x2f3844), 0.09, 0.33, 0));
+        res.add(rbox(0.34, 0.55, 0.22, 0.07, mat(0x52677f), 0, 0.92, 0));
+        const hd = new THREE.Mesh(new THREE.SphereGeometry(0.14, 18, 14), mat(0xf2c6a0)); hd.position.set(0, 1.38, 0); res.add(hd);
+        const bubble = makeLabel('Ons nieuwe huis!', { w: 2.0, bg: '#36404d' }); bubble.position.set(0, 1.88, 0); res.add(bubble);
+        res.position.set(5.4, 0, 5.2); res.rotation.y = 0.4; g.add(res);
       } else {
         const roofM = mat(0x3a434e, { t: 0.78, r: 0.75 });
         g.add(box(2.7, 0.08, 2.3, roofM, 1.32, 2.72, 4.45));
@@ -931,8 +979,26 @@
       if (['0', '2'].includes(s.slope)) errs.push('Te weinig afschot: vaste delen blijven liggen en de leiding verstopt. Gebruik 5–20 mm/m.');
       if (s.slope === '50') errs.push('Te veel afschot: het water loopt weg en laat de vaste delen achter. Gebruik 5–20 mm/m.');
       if (s.vent !== 'dak') errs.push(s.vent === 'dop' ? 'Een afgedopte standleiding geeft onderdruk bij het doorspoelen: sifons worden leeggezogen en het gaat stinken.' : s.vent === 'beluchter' ? 'Alleen een beluchter is niet genoeg: de hoofdstandleiding moet via het dak ontspannen (ontluchten), anders werkt hij niet goed bij overdruk.' : 'Kies hoe de standleiding aan de bovenkant wordt afgewerkt.');
-      if (errs.length) { addMistake(); S.feedback = { type: 'err', html: `<strong>Nog niet goed:</strong><ul>${errs.map(e => `<li>${esc(e)}</li>`).join('')}</ul>` }; }
-      else { S.settingsOk = true; S.maxStep = Math.max(S.maxStep, 4); rebuildPipes(); S.feedback = { type: 'ok', html: '✓ <strong>Installatie is goed ingeregeld.</strong> De standleiding is doorgetrokken door het dak. Door naar proefdraaien!' }; }
+      if (errs.length) {
+        addMistake(); sfx('err'); clearFlows();
+        // "Veilig falen": toon zichtbaar in het 3D-huis wat er misgaat!
+        const y1 = floorY(1);
+        if (s.pressure > 2.0 && scene) {
+          const warn = makeLabel('! Overdruk > 3 bar: overstort spuit!', { w: 2.8, tag: true });
+          warn.position.set(0.7, y1 + 1.85, 4.5); flowGroup.add(warn);
+          for (let i = 0; i < 20; i++) { const d = new THREE.Mesh(new THREE.SphereGeometry(0.03, 6, 5), new THREE.MeshBasicMaterial({ color: 0x2a8bf2 })); flowGroup.add(d); sprays.push({ d, x: 0.35 + (Math.random() - 0.5) * 0.25, z: 4.5 + (Math.random() - 0.5) * 0.25, ph: Math.random(), y0: y1 - 0.6 }); }
+        } else if (s.vent === 'dop' && scene) {
+          const warn = makeLabel('! Sifons leeggezogen: rioolstank!', { w: 2.7, tag: true });
+          warn.position.set(2.0, y1 + 1.6, 1.2); flowGroup.add(warn);
+        } else if (s.temp < 60 && scene) {
+          const warn = makeLabel('! < 60 °C: Legionellagevaar!', { w: 2.5, tag: true });
+          warn.position.set(1.5, y1 + 1.8, 0.6); flowGroup.add(warn);
+        }
+        S.feedback = { type: 'err', html: `<strong>⚡ Kijk in het 3D-huis wat er misgaat:</strong><ul>${errs.map(e => `<li>${esc(e)}</li>`).join('')}</ul>` };
+      } else {
+        sfx('ok'); clearFlows(); S.settingsOk = true; S.maxStep = Math.max(S.maxStep, 4); rebuildPipes();
+        S.feedback = { type: 'ok', html: '✓ <strong>Installatie is goed ingeregeld.</strong> De standleiding is doorgetrokken door het dak. Door naar proefdraaien!' };
+      }
       renderAll();
     }
 
@@ -958,7 +1024,8 @@
       let d = {}; try { d = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; } catch (e) { d = {}; }
       d.completed = d.completed || {};
       const prev = d.completed.wb07;
-      if (!prev || score >= (prev.score || 0)) d.completed.wb07 = { stars, score, mistakes: S.mistakes, completedAt: new Date().toISOString() };
+      const vak = S.skillMode === 'vakman' && S.mistakes <= 2;
+      if (!prev || score >= (prev.score || 0)) d.completed.wb07 = { stars, score, mistakes: S.mistakes, vakman: !!(vak || (prev && prev.vakman)), completedAt: new Date().toISOString() };
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(d)); } catch (e) { /* opslag niet beschikbaar */ }
       try { window.parent.postMessage({ type: 'MONTEURPRO_PROGRESS', job: 'wb07', stars, score }, '*'); } catch (e) { /* geen parent */ }
       renderAll();
@@ -992,8 +1059,12 @@
         const n = i + 1, done = n < S.maxStep || (n === 4 && S.finished);
         return `<button type="button" class="step ${S.step === n ? 'active' : ''} ${done ? 'done' : ''}" data-step="${n}" ${n > S.maxStep ? 'disabled' : ''}><span class="num">${done ? '✓' : n}</span>${s.title}</button>`;
       }).join('');
-      $('coachText').innerHTML = STEPS[S.step - 1].coach;
-      $('coachTip').innerHTML = S.tipOpen ? '💡 ' + STEPS[S.step - 1].tip : '';
+      $('coachText').innerHTML = STEPS[S.step - 1].coach + (S.skillMode === 'vakman' ? ' <span style="color:var(--accent-brand);font-weight:700;">• 🏆 Vakman-modus</span>' : '');
+      $('btnTip').style.display = S.skillMode === 'vakman' ? 'none' : '';
+      $('coachTip').innerHTML = (!S.skillMode || S.skillMode !== 'vakman') && S.tipOpen ? '💡 ' + STEPS[S.step - 1].tip : '';
+      $('btnMute').textContent = S.muted ? '🔇 Stil' : '🔊 Geluid';
+      $('btnSkill').textContent = S.skillMode === 'vakman' ? '🏆 Vakman-modus' : '👷 Leerling-modus';
+      $('btnSkill').classList.toggle('btn-primary', S.skillMode === 'vakman');
     }
     const fb = () => S.feedback ? `<div class="feedback ${S.feedback.type}">${S.feedback.html}</div>` : '';
     const nextBtn = n => S.maxStep > n ? `<div class="actions"><button class="btn btn-primary" type="button" data-go="${n + 1}">Volgende stap: ${STEPS[n].title} →</button></div>` : '';
@@ -1123,6 +1194,58 @@
     $('btnRestart').addEventListener('click', restart);
     document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
     $('btnCam').addEventListener('click', () => { const c = camPreset(); goCam(c.pos, c.target); });
+    function savePrefs() {
+      try {
+        const d = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+        d.muted = S.muted; d.skillMode = S.skillMode;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(d));
+      } catch (e) {}
+    }
+    $('btnMute').addEventListener('click', () => { S.muted = !S.muted; savePrefs(); renderStepper(); toast(S.muted ? 'Geluid gedempt.' : 'Geluid aan!'); });
+    $('btnSkill').addEventListener('click', () => { S.skillMode = S.skillMode === 'vakman' ? 'leerling' : 'vakman'; if (S.skillMode === 'vakman') S.tipOpen = false; savePrefs(); renderStepper(); toast(S.skillMode === 'vakman' ? '🏆 Vakman-modus actief!' : '👷 Leerling-modus actief.'); });
+    $('btnFs').addEventListener('click', () => {
+      const el = document.documentElement;
+      if (!document.fullscreenElement && el.requestFullscreen) el.requestFullscreen().catch(() => document.body.classList.toggle('pseudo-fs'));
+      else if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+      else document.body.classList.toggle('pseudo-fs');
+    });
+    function applyEgVision() {
+      $('btnXray').classList.toggle('active', S.xray);
+      $('btnThermal').classList.toggle('active', S.thermal);
+      if (!scene) return;
+      scene.background.setHex(S.thermal ? 0x090718 : 0xeaedf1);
+      floorGroups.forEach(fg => fg.traverse(o => {
+        if (!o.isMesh || !o.material) return;
+        let isFix = false; Object.values(fixtureObjs).forEach(f => { if (f === o || f.children.includes(o)) isFix = true; });
+        if (isFix) return;
+        if (o.material.userData.origOp == null) {
+          o.material.userData.origOp = o.material.opacity ?? 1;
+          o.material.userData.origTr = !!o.material.transparent;
+          o.material.userData.origCol = o.material.color ? o.material.color.getHex() : 0xffffff;
+        }
+        if (S.thermal && o.material.color) o.material.color.setHex(0x1f1848);
+        else if (o.material.color) o.material.color.setHex(o.material.userData.origCol);
+        o.material.transparent = S.xray ? true : o.material.userData.origTr;
+        o.material.opacity = S.xray ? 0.16 : o.material.userData.origOp;
+        o.material.depthWrite = !o.material.transparent || o.material.opacity > 0.6;
+        o.material.needsUpdate = true;
+      }));
+    }
+    $('btnXray').addEventListener('click', () => { S.xray = !S.xray; applyEgVision(); });
+    $('btnThermal').addEventListener('click', () => { S.thermal = !S.thermal; applyEgVision(); });
+    document.querySelectorAll('[data-rcam]').forEach(b => b.addEventListener('click', () => {
+      const k = b.dataset.rcam;
+      const map = {
+        keuken: [0, [6.2, 3.6, 5.2], [1.9, 0.6, 1.2]],
+        meterkast: [0, [5.0, 3.0, 9.6], [0.5, 0.7, 7.0]],
+        badkamer: [1, [6.0, 3.4, 5.4], [1.9, 0.8, 1.2]],
+        ketel: [1, [5.2, 3.0, 7.8], [0.4, 1.2, 4.5]]
+      }[k];
+      if (!map) return;
+      if (S.view !== 'beide' && ((S.view === 'bg') !== (map[0] === 0))) setView('beide');
+      const yb = floorY(map[0]);
+      goCam([map[1][0], yb + map[1][1], map[1][2]], [map[2][0], yb + map[2][1], map[2][2]]);
+    }));
 
     initScene();
     renderAll();
