@@ -7,30 +7,33 @@
   <link rel="icon" type="image/png" href="logo-westpoort.png" />
   <meta name="description" content="Stap-voor-stap interactieve monteur-simulatie voor MBO College Westpoort Installatietechniek (niveau 2–4): monteren, inregelen, storing zoeken en live de werking testen. Geschikt voor GitHub Pages en Canvas LMS." />
   <style>
+    @font-face { font-family: "Figtree"; font-style: normal; font-weight: 300 900; font-display: swap; src: url("fonts/figtree-latin-wght-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+    @font-face { font-family: "Figtree"; font-style: normal; font-weight: 300 900; font-display: swap; src: url("fonts/figtree-latin-ext-wght-normal.woff2") format("woff2"); unicode-range: U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+    /* ROC van Amsterdam huisstijl: rood #e4002b, leisteen #617993, inkt #36404d, lettertype Figtree */
     :root {
-      --bg-page: #eef2f6;
+      --bg-page: #f4f5f7;
       --bg-surface: #ffffff;
-      --bg-subtle: #f6f8fb;
-      --bg-board: #e9eff6;
-      --border: #d4dde8;
-      --border-strong: #b4c2d4;
-      --ink: #142230;
-      --ink-muted: #495b71;
-      --ink-light: #6a7d93;
+      --bg-subtle: #f4f5f7;
+      --bg-board: #eaedf1;
+      --border: #dde2e8;
+      --border-strong: #b9c3cf;
+      --ink: #36404d;
+      --ink-muted: #52677f;
+      --ink-light: #617993;
 
       --accent-heat: #c84624;
       --accent-heat-bg: #fdf1ed;
       --accent-heat-border: #f3c4b7;
 
-      --accent-water: #1463a8;
-      --accent-water-bg: #edf5fc;
-      --accent-water-border: #b6d5f2;
+      --accent-water: #52677f;
+      --accent-water-bg: #eef1f5;
+      --accent-water-border: #cfd7e1;
 
       --accent-copper: #b6601e;
-      --accent-brand: #183452;
-      --accent-brand-hover: #244a72;
+      --accent-brand: #e4002b;
+      --accent-brand-hover: #c10d1a;
 
-      --ok: #14794b;
+      --ok: #00854d;
       --ok-bg: #e9f7ef;
       --ok-border: #a4dcc0;
 
@@ -38,18 +41,18 @@
       --warn-bg: #fef7e9;
       --warn-border: #f1cf91;
 
-      --err: #be2525;
+      --err: #c10d1a;
       --err-bg: #fdeded;
       --err-border: #f1b5b5;
 
-      --radius-sm: 6px;
-      --radius-md: 10px;
-      --radius-lg: 14px;
-      --shadow-sm: 0 1px 2px rgba(18, 34, 52, 0.06);
-      --shadow-md: 0 4px 14px rgba(18, 34, 52, 0.08);
-      --shadow-lg: 0 12px 32px rgba(18, 34, 52, 0.14);
-      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --shadow-sm: 0 1px 3px rgba(54, 64, 77, 0.08);
+      --shadow-md: 0 6px 18px rgba(54, 64, 77, 0.10);
+      --shadow-lg: 0 14px 36px rgba(54, 64, 77, 0.16);
+      --font-sans: "Figtree", Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
 
     *, *::before, *::after { box-sizing: border-box; }
@@ -97,6 +100,7 @@
       padding: 10px 16px;
       box-shadow: var(--shadow-sm);
       margin-bottom: 12px;
+      border-top: 5px solid var(--accent-brand);
     }
 
     .brand {
@@ -127,8 +131,8 @@
 
     .brand-title {
       margin: 0;
-      font-size: 16px;
-      font-weight: 700;
+      font-size: 17px;
+      font-weight: 800;
       letter-spacing: -0.02em;
       line-height: 1.2;
       color: var(--ink);
@@ -179,8 +183,8 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      padding: 8px 14px;
-      border-radius: var(--radius-sm);
+      padding: 9px 18px;
+      border-radius: 999px;
       border: 1px solid var(--border-strong);
       background: var(--bg-surface);
       color: var(--ink);
@@ -224,7 +228,7 @@
     }
 
     .btn-sm {
-      padding: 5px 10px;
+      padding: 6px 13px;
       font-size: 12px;
     }
 
@@ -530,10 +534,10 @@
     }
 
     .step-pill.active {
-      background: #edf4fc;
-      border-color: var(--accent-water);
+      background: #fff;
+      border-color: var(--accent-brand);
       color: var(--ink);
-      box-shadow: 0 0 0 2px rgba(20, 99, 168, 0.12);
+      box-shadow: 0 0 0 3px rgba(228, 0, 43, 0.12);
     }
 
     .step-dot {
@@ -550,7 +554,7 @@
     }
 
     .step-pill.active .step-dot {
-      background: var(--accent-water);
+      background: var(--accent-brand);
       color: #fff;
     }
 
@@ -590,9 +594,9 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      background: #f0f6fc;
-      border: 1px solid #b9d4ee;
-      border-left: 4px solid var(--accent-water);
+      background: #eef1f5;
+      border: 1px solid #cfd7e1;
+      border-left: 5px solid var(--accent-brand);
       border-radius: var(--radius-md);
       padding: 10px 14px;
       margin-bottom: 12px;
@@ -614,7 +618,7 @@
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.05em;
-      color: var(--accent-water);
+      color: var(--accent-brand);
       margin-bottom: 2px;
     }
 
@@ -1491,7 +1495,7 @@
             <span class="how-num">2</span>
             <div>
               <strong>Volg de 4 monteurstappen</strong>
-              <span>De blauwe stap-balk begeleidt je één taak tegelijk — met optionele leermeester-tips.</span>
+              <span>De stap-balk begeleidt je één taak tegelijk — met optionele leermeester-tips.</span>
             </div>
           </div>
           <div class="how-step">
@@ -2964,10 +2968,10 @@
             ${isFocused ? `<rect x="${slot.x - 4}" y="${slot.y - 4}" width="${slot.w + 8}" height="${slot.h + 8}" rx="10" fill="none" stroke="#c84624" stroke-width="2" opacity="0.45"/>` : ''}
             <rect class="${cls}" x="${slot.x}" y="${slot.y}" width="${slot.w}" height="${slot.h}" rx="7"
                   fill="#ffffff" stroke="#8fa3ba" stroke-width="1.8" stroke-dasharray="5 3" />
-            <circle cx="${slot.x + 12}" cy="${slot.y + 12}" r="9" fill="${status === 'ok' ? '#14794b' : status === 'err' ? '#be2525' : isFocused ? '#c84624' : '#183452'}"/>
+            <circle cx="${slot.x + 12}" cy="${slot.y + 12}" r="9" fill="${status === 'ok' ? '#00854d' : status === 'err' ? '#c10d1a' : isFocused ? '#c84624' : '#36404d'}"/>
             <text x="${slot.x + 12}" y="${slot.y + 16}" text-anchor="middle" fill="#ffffff" font-size="10.5" font-weight="700">${slot.label}</text>
             <text x="${slot.x + 26}" y="${slot.y + 17}" fill="#142230" font-size="10.5" font-weight="700">${truncate(displayName, 17)}</text>
-            <text x="${slot.x + 10}" y="${slot.y + 33}" fill="${status === 'ok' ? '#14794b' : status === 'err' ? '#be2525' : '#586a7e'}" font-size="9.5">${truncate(subText, 22)}</text>
+            <text x="${slot.x + 10}" y="${slot.y + 33}" fill="${status === 'ok' ? '#00854d' : status === 'err' ? '#c10d1a' : '#586a7e'}" font-size="9.5">${truncate(subText, 22)}</text>
           </g>
         `;
       }).join('');
@@ -2980,7 +2984,7 @@
         const done = app.state.measuredProbes.has(p.id);
         const hasAlert = app.state.logs.some(l => l.probeId === p.id && l.alert);
         const isSelected = app.state.activeProbeId === p.id;
-        const fill = hasAlert ? '#be2525' : done ? '#14794b' : '#d98a16';
+        const fill = hasAlert ? '#c10d1a' : done ? '#00854d' : '#d98a16';
         return `
           <g class="probe-node" onclick="handleProbeClick('${p.id}')">
             ${!done ? `<circle class="probe-pulse" cx="${p.x}" cy="${p.y}" r="14" fill="none" stroke="${fill}" stroke-width="2"/>` : ''}
@@ -3020,8 +3024,8 @@
         <text x="32" y="36" fill="#6d7f94" font-size="11" font-weight="700">ZOLDEROPSTELLING — HR-COMBIKETEL</text>
 
         <!-- HR-ketel -->
-        <rect x="275" y="42" width="136" height="106" rx="8" fill="#eef3f8" stroke="#183452" stroke-width="2.2"/>
-        <text x="343" y="66" text-anchor="middle" fill="#183452" font-size="13" font-weight="800">HR-COMBIKETEL</text>
+        <rect x="275" y="42" width="136" height="106" rx="8" fill="#eef3f8" stroke="#36404d" stroke-width="2.2"/>
+        <text x="343" y="66" text-anchor="middle" fill="#36404d" font-size="13" font-weight="800">HR-COMBIKETEL</text>
         <rect x="302" y="76" width="82" height="38" rx="5" fill="#142230"/>
         <text x="343" y="93" text-anchor="middle" fill="#7be0a7" font-size="11.5" font-family="monospace" font-weight="700">${dispBar} bar</text>
         <text x="343" y="107" text-anchor="middle" fill="${(heatOn || tapOn || airOn) ? '#7be0a7' : '#f7b267'}" font-size="9.5" font-family="monospace">${dispMode}</text>
@@ -3067,10 +3071,10 @@
         ${airOn ? `
           <circle class="bubble-anim" cx="152" cy="46" r="4" fill="#9fd2ff" stroke="#1463a8" stroke-width="1.2"/>
           <circle class="bubble-anim" cx="166" cy="42" r="3" fill="#9fd2ff" stroke="#1463a8" stroke-width="1.2"/>
-          ${svgBadge(160, 108, 'Lucht afgevoerd ✓', '#14794b')}
+          ${svgBadge(160, 108, 'Lucht afgevoerd ✓', '#00854d')}
         ` : ''}
-        ${heatOn ? svgBadge(582, 252, 'Uitzetting opgevangen ✓', '#14794b') : ''}
-        ${tapOn ? svgBadge(540, 134, 'Tapwater 60 °C ✓', '#14794b') : ''}
+        ${heatOn ? svgBadge(582, 252, 'Uitzetting opgevangen ✓', '#00854d') : ''}
+        ${tapOn ? svgBadge(540, 134, 'Tapwater 60 °C ✓', '#00854d') : ''}
       `;
     }
 
@@ -3087,8 +3091,8 @@
         <text x="32" y="36" fill="#6d7f94" font-size="11" font-weight="700">${rep ? 'GEREPAREERDE CV-INSTALLATIE — EINDTEST' : 'STORINGSOPSTELLING — CV-INSTALLATIE BOVENWONING'}</text>
 
         <!-- Ketel -->
-        <rect x="120" y="52" width="132" height="106" rx="8" fill="#eef3f8" stroke="#183452" stroke-width="2.2"/>
-        <text x="186" y="76" text-anchor="middle" fill="#183452" font-size="12.5" font-weight="800">CV-KETEL</text>
+        <rect x="120" y="52" width="132" height="106" rx="8" fill="#eef3f8" stroke="#36404d" stroke-width="2.2"/>
+        <text x="186" y="76" text-anchor="middle" fill="#36404d" font-size="12.5" font-weight="800">CV-KETEL</text>
         <rect x="144" y="88" width="84" height="30" rx="4" fill="#142230"/>
         <text x="186" y="102" text-anchor="middle" fill="${rep ? '#7be0a7' : '#ff8a8a'}" font-size="11" font-family="monospace" font-weight="700">${barTxt}</text>
         <text x="186" y="114" text-anchor="middle" fill="${warmOn ? '#ffb88c' : '#9fb4c9'}" font-size="8.5" font-family="monospace">${warmOn ? 'VOLLAST 70°C' : rep ? 'GEREED' : 'DRUKSTORING'}</text>
@@ -3099,14 +3103,14 @@
         ${warmOn ? `<path class="flow-anim" d="M 155 158 L 155 280 L 92 280" fill="none" stroke="#ffd2ca" stroke-width="2.5"/>` : ''}
 
         <!-- Overstort & trechter -->
-        <rect x="266" y="192" width="32" height="26" rx="4" fill="${rep ? '#e9f7ef' : '#e6ecf2'}" stroke="${rep ? '#14794b' : '#52657a'}" stroke-width="2"/>
+        <rect x="266" y="192" width="32" height="26" rx="4" fill="${rep ? '#e9f7ef' : '#e6ecf2'}" stroke="${rep ? '#00854d' : '#52657a'}" stroke-width="2"/>
         <path d="M 282 218 L 282 278" fill="none" stroke="#586a7e" stroke-width="3.5"/>
         <polygon points="270,276 294,276 286,294 278,294" fill="#d9e2ec" stroke="#586a7e" stroke-width="1.5"/>
         ${!rep ? `
           <circle cx="282" cy="242" r="3.5" fill="#1565a8"/>
           <circle cx="282" cy="260" r="3" fill="#1565a8"/>
-          <text x="305" y="254" fill="#be2525" font-size="10.5" font-weight="700">Lekt water!</text>
-        ` : `<text x="305" y="254" fill="#14794b" font-size="10.5" font-weight="700">Nieuw • Kurkdroog ✓</text>`}
+          <text x="305" y="254" fill="#c10d1a" font-size="10.5" font-weight="700">Lekt water!</text>
+        ` : `<text x="305" y="254" fill="#00854d" font-size="10.5" font-weight="700">Nieuw • Kurkdroog ✓</text>`}
 
         <!-- Radiator -->
         <rect x="46" y="274" width="118" height="68" rx="6" fill="${warmOn ? '#fbe4dc' : '#f2f5f9'}" stroke="${warmOn ? '#c84624' : '#5c6f84'}" stroke-width="2"/>
@@ -3120,13 +3124,13 @@
         ${warmOn ? `<path class="flow-anim" d="M 164 328 L 525 328 L 525 180 L 222 180 L 222 158" fill="none" stroke="#9fd2ff" stroke-width="2.5"/>` : ''}
 
         <!-- Expansievat -->
-        <rect x="485" y="205" width="80" height="92" rx="28" fill="${rep ? '#d9483b' : '#9c3228'}" stroke="${rep ? '#14794b' : '#7c1f17'}" stroke-width="2.4"/>
+        <rect x="485" y="205" width="80" height="92" rx="28" fill="${rep ? '#d9483b' : '#9c3228'}" stroke="${rep ? '#00854d' : '#7c1f17'}" stroke-width="2.4"/>
         <line x1="487" y1="${warmOn ? 260 : 250}" x2="563" y2="${warmOn ? 260 : 250}" stroke="${rep ? '#a4f0c5' : '#f7c8c3'}" stroke-width="2.4" stroke-dasharray="${rep ? 'none' : '4 3'}"/>
         <text x="525" y="314" text-anchor="middle" fill="#4b5d73" font-size="11" font-weight="700">${rep ? 'Nieuw Expansievat (1,0 bar)' : 'Expansievat 18L'}</text>
 
-        ${coldOn ? svgBadge(525, 188, 'Voordruk 1,0 bar ✓', '#14794b') : ''}
-        ${warmOn ? svgBadge(525, 188, 'Uitzetting opgevangen ✓', '#14794b') : ''}
-        ${dripOn ? svgBadge(340, 224, 'Overstort 100% dicht ✓', '#14794b') : ''}
+        ${coldOn ? svgBadge(525, 188, 'Voordruk 1,0 bar ✓', '#00854d') : ''}
+        ${warmOn ? svgBadge(525, 188, 'Uitzetting opgevangen ✓', '#00854d') : ''}
+        ${dripOn ? svgBadge(340, 224, 'Overstort 100% dicht ✓', '#00854d') : ''}
 
         ${renderProbesSVG(job)}
       `;
@@ -3178,9 +3182,9 @@
 
         ${renderBuildSlotsSVG(job)}
 
-        ${drinkOn ? svgBadge(168, 272, 'EA + EB blokkeren terugstroom ✓', '#14794b') : ''}
-        ${ventOn ? `${svgBadge(566, 118, 'Luchttoevoer open ✓', '#14794b')}${svgBadge(414, 272, 'Waterslot 50 mm vol ✓', '#14794b')}` : ''}
-        ${drainOn ? svgBadge(515, 294, `Vloeiende afvoer (${slope} mm/m) ✓`, '#14794b') : ''}
+        ${drinkOn ? svgBadge(168, 272, 'EA + EB blokkeren terugstroom ✓', '#00854d') : ''}
+        ${ventOn ? `${svgBadge(566, 118, 'Luchttoevoer open ✓', '#00854d')}${svgBadge(414, 272, 'Waterslot 50 mm vol ✓', '#00854d')}` : ''}
+        ${drainOn ? svgBadge(515, 294, `Vloeiende afvoer (${slope} mm/m) ✓`, '#00854d') : ''}
       `;
     }
 
@@ -3202,7 +3206,7 @@
         <text x="40" y="362" fill="#6d7f94" font-size="10" font-weight="700">METERKAST / BG</text>
 
         <!-- Leidingschacht -->
-        <rect x="128" y="132" width="68" height="190" rx="6" fill="${rep ? '#eaf6fd' : '#fff2ed'}" stroke="${rep ? '#14794b' : '#e8a28d'}" stroke-width="2"/>
+        <rect x="128" y="132" width="68" height="190" rx="6" fill="${rep ? '#eaf6fd' : '#fff2ed'}" stroke="${rep ? '#00854d' : '#e8a28d'}" stroke-width="2"/>
         <text x="162" y="148" text-anchor="middle" fill="#4b5d73" font-size="9.5" font-weight="700">Schacht</text>
 
         <!-- Koud water & CV -->
@@ -3211,11 +3215,11 @@
         <path d="M 176 320 L 176 152 L 385 152" fill="none" stroke="#d43d2a" stroke-width="4.5" stroke-linejoin="round"/>
         ${hotOn ? `<path class="flow-anim" d="M 176 320 L 176 152 L 385 152" fill="none" stroke="#ffd2ca" stroke-width="2.4"/>` : ''}
         ${!rep
-          ? `<text x="206" y="198" fill="#be2525" font-size="10" font-weight="700">Warmteoverdracht!</text>`
-          : `<text x="206" y="198" fill="#14794b" font-size="10" font-weight="700">Gescheiden &amp; geïsoleerd ✓</text>`}
+          ? `<text x="206" y="198" fill="#c10d1a" font-size="10" font-weight="700">Warmteoverdracht!</text>`
+          : `<text x="206" y="198" fill="#00854d" font-size="10" font-weight="700">Gescheiden &amp; geïsoleerd ✓</text>`}
 
         <!-- Douche / Sifon -->
-        <rect x="224" y="210" width="84" height="36" rx="5" fill="${flushOn ? '#e9f7ef' : '#eef3f8'}" stroke="${flushOn ? '#14794b' : '#5c6f84'}" stroke-width="2"/>
+        <rect x="224" y="210" width="84" height="36" rx="5" fill="${flushOn ? '#e9f7ef' : '#eef3f8'}" stroke="${flushOn ? '#00854d' : '#5c6f84'}" stroke-width="2"/>
         <text x="266" y="232" text-anchor="middle" fill="#4b5d73" font-size="10" font-weight="700">Douche/Sifon</text>
         <path d="M 266 246 L 266 284 L 540 284" fill="none" stroke="#4c5764" stroke-width="7" stroke-linejoin="round"/>
 
@@ -3223,8 +3227,8 @@
         <line x1="540" y1="68" x2="540" y2="355" stroke="#4c5764" stroke-width="11"/>
         ${flushOn ? `<path class="flow-anim" d="M 540 68 L 540 352" fill="none" stroke="#7be0a7" stroke-width="3.5"/>` : ''}
         ${!rep
-          ? `<rect x="528" y="56" width="24" height="14" rx="2" fill="#be2525"/><text x="562" y="66" fill="#be2525" font-size="10" font-weight="700">Afgedopt!</text>`
-          : `<text x="562" y="66" fill="#14794b" font-size="10" font-weight="700">Open dakuitmonding ✓</text>`}
+          ? `<rect x="528" y="56" width="24" height="14" rx="2" fill="#c10d1a"/><text x="562" y="66" fill="#c10d1a" font-size="10" font-weight="700">Afgedopt!</text>`
+          : `<text x="562" y="66" fill="#00854d" font-size="10" font-weight="700">Open dakuitmonding ✓</text>`}
 
         <!-- WC -->
         <rect x="442" y="198" width="54" height="44" rx="8" fill="${flushOn ? '#dceefa' : '#eef3f8'}" stroke="#5c6f84" stroke-width="1.8"/>
@@ -3232,9 +3236,9 @@
         <path d="M 496 232 L 540 245" fill="none" stroke="#4c5764" stroke-width="8"/>
         ${flushOn ? `<path class="flow-anim" d="M 496 232 L 540 245" fill="none" stroke="#a6d7ff" stroke-width="3"/>` : ''}
 
-        ${flushOn ? `${svgBadge(540, 104, 'Buitenlucht stroomt in ✓', '#14794b')}${svgBadge(266, 200, 'Waterslot 50 mm vol ✓', '#14794b')}` : ''}
-        ${coldOn ? svgBadge(340, 185, 'Koud water 13,5 °C (<25°C) ✓', '#14794b') : ''}
-        ${hotOn ? svgBadge(390, 140, 'Warm tapwater 61,0 °C ✓', '#14794b') : ''}
+        ${flushOn ? `${svgBadge(540, 104, 'Buitenlucht stroomt in ✓', '#00854d')}${svgBadge(266, 200, 'Waterslot 50 mm vol ✓', '#00854d')}` : ''}
+        ${coldOn ? svgBadge(340, 185, 'Koud water 13,5 °C (<25°C) ✓', '#00854d') : ''}
+        ${hotOn ? svgBadge(390, 140, 'Warm tapwater 61,0 °C ✓', '#00854d') : ''}
 
         ${renderProbesSVG(job)}
       `;
@@ -3255,11 +3259,11 @@
         <text x="32" y="36" fill="#6d7f94" font-size="11" font-weight="700">HYBRIDE WARMTEPOMP (6 kW) + LTV-VLOERVERWARMING</text>
 
         <!-- Warmtepomp -->
-        <rect x="40" y="96" width="122" height="136" rx="8" fill="${defOn ? '#edf5fc' : '#eaf6ef'}" stroke="${defOn ? '#1463a8' : '#14794b'}" stroke-width="2.2"/>
-        <text x="101" y="120" text-anchor="middle" fill="${defOn ? '#1463a8' : '#14794b'}" font-size="12" font-weight="800">${defOn ? 'DEFROST (-2°C)' : 'WARMTEPOMP'}</text>
-        <circle cx="101" cy="164" r="24" fill="#ffffff" stroke="${defOn ? '#1463a8' : '#14794b'}" stroke-width="2"/>
-        <text x="101" y="168" text-anchor="middle" fill="#14794b" font-size="10.5" font-family="monospace" font-weight="700">COP ${h.cop.toFixed(1)}</text>
-        <text x="101" y="212" text-anchor="middle" fill="#183452" font-size="10" font-family="monospace">T_a ${temp}°C / T_r ${tRet.toFixed(0)}°C</text>
+        <rect x="40" y="96" width="122" height="136" rx="8" fill="${defOn ? '#edf5fc' : '#eaf6ef'}" stroke="${defOn ? '#1463a8' : '#00854d'}" stroke-width="2.2"/>
+        <text x="101" y="120" text-anchor="middle" fill="${defOn ? '#1463a8' : '#00854d'}" font-size="12" font-weight="800">${defOn ? 'DEFROST (-2°C)' : 'WARMTEPOMP'}</text>
+        <circle cx="101" cy="164" r="24" fill="#ffffff" stroke="${defOn ? '#1463a8' : '#00854d'}" stroke-width="2"/>
+        <text x="101" y="168" text-anchor="middle" fill="#00854d" font-size="10.5" font-family="monospace" font-weight="700">COP ${h.cop.toFixed(1)}</text>
+        <text x="101" y="212" text-anchor="middle" fill="#36404d" font-size="10" font-family="monospace">T_a ${temp}°C / T_r ${tRet.toFixed(0)}°C</text>
 
         <!-- Aanvoer -->
         <path d="M 162 136 L 542 136 L 542 200" fill="none" stroke="#d43d2a" stroke-width="5.5" stroke-linejoin="round"/>
@@ -3278,7 +3282,7 @@
 
         ${renderBuildSlotsSVG(job)}
 
-        ${ltvOn ? svgBadge(530, 246, `Vloer gelijkmatig warm • COP ${h.cop.toFixed(2)} ✓`, '#14794b') : ''}
+        ${ltvOn ? svgBadge(530, 246, `Vloer gelijkmatig warm • COP ${h.cop.toFixed(2)} ✓`, '#00854d') : ''}
         ${defOn ? svgBadge(330, 96, 'Buffervat levert ontdooi-energie ✓', '#1463a8') : ''}
         ${hybOn ? svgBadge(515, 86, 'Max.thermostaat grijpt in ≤ 50°C ✓', '#b0650b') : ''}
       `;
@@ -3296,13 +3300,13 @@
         <text x="32" y="36" fill="#6d7f94" font-size="11" font-weight="700">${rep ? 'SPORTKANTINE — EINDTEST NA REPARATIE' : 'EINDPROEF — SPORTKANTINE CV & DOUCHEGROEP'}</text>
 
         <!-- Ketel -->
-        <rect x="42" y="64" width="118" height="106" rx="8" fill="#eef3f8" stroke="#183452" stroke-width="2.2"/>
-        <text x="101" y="92" text-anchor="middle" fill="#183452" font-size="12" font-weight="800">COMBI-KETEL</text>
+        <rect x="42" y="64" width="118" height="106" rx="8" fill="#eef3f8" stroke="#36404d" stroke-width="2.2"/>
+        <text x="101" y="92" text-anchor="middle" fill="#36404d" font-size="12" font-weight="800">COMBI-KETEL</text>
         <text x="101" y="114" text-anchor="middle" fill="#4b5d73" font-size="10">CV + Tapwater</text>
-        <text x="101" y="148" text-anchor="middle" fill="#14794b" font-size="10.5" font-family="monospace" font-weight="700">1.7 bar OK</text>
+        <text x="101" y="148" text-anchor="middle" fill="#00854d" font-size="10.5" font-family="monospace" font-weight="700">1.7 bar OK</text>
 
         <!-- Driewegklep -->
-        <polygon points="158,156 182,144 182,168" fill="${rep ? '#14794b' : '#d98a16'}" stroke="#183452" stroke-width="1.5"/>
+        <polygon points="158,156 182,144 182,168" fill="${rep ? '#00854d' : '#d98a16'}" stroke="#36404d" stroke-width="1.5"/>
 
         <!-- CV Aanvoer -->
         <path d="M 170 156 L 485 156 L 485 190" fill="none" stroke="#d43d2a" stroke-width="5"/>
@@ -3312,12 +3316,12 @@
         <!-- Radiator 1 -->
         <rect x="275" y="186" width="90" height="52" rx="5" fill="${balOn ? '#fbe4dc' : '#f2f5f9'}" stroke="${balOn ? '#c84624' : '#5c6f84'}" stroke-width="2"/>
         <text x="320" y="180" text-anchor="middle" fill="#4b5d73" font-size="10" font-weight="700">Radiator 1 (dichtbij)</text>
-        ${balOn ? `<text x="320" y="216" text-anchor="middle" fill="#14794b" font-size="10" font-weight="700">ΔT 18 K ✓</text>` : ''}
+        ${balOn ? `<text x="320" y="216" text-anchor="middle" fill="#00854d" font-size="10" font-weight="700">ΔT 18 K ✓</text>` : ''}
 
         <!-- Radiator 2 -->
         <rect x="420" y="186" width="90" height="52" rx="5" fill="${balOn ? '#fbe4dc' : '#f2f5f9'}" stroke="${balOn ? '#c84624' : '#5c6f84'}" stroke-width="2"/>
         <text x="465" y="180" text-anchor="middle" fill="#4b5d73" font-size="10" font-weight="700">Radiator 2 (verst)</text>
-        ${balOn ? `<text x="465" y="216" text-anchor="middle" fill="#14794b" font-size="10" font-weight="700">ΔT 17 K ✓</text>` : ''}
+        ${balOn ? `<text x="465" y="216" text-anchor="middle" fill="#00854d" font-size="10" font-weight="700">ΔT 17 K ✓</text>` : ''}
 
         <!-- CV Retour -->
         <path d="M 465 238 L 465 266 L 100 266 L 100 170" fill="none" stroke="#1b6db0" stroke-width="5"/>
@@ -3336,13 +3340,13 @@
         <text x="242" y="298" fill="#c84624" font-size="10" font-weight="700">Warm tapwater ${(w3On || douOn) ? '(60 °C ✓)' : ''}</text>
 
         <!-- Douche -->
-        <rect x="536" y="286" width="94" height="62" rx="7" fill="${douOn ? '#e9f7ef' : '#eef3f8'}" stroke="${douOn ? '#14794b' : '#5c6f84'}" stroke-width="2"/>
-        <text x="583" y="314" text-anchor="middle" fill="${douOn ? '#14794b' : '#4b5d73'}" font-size="10.5" font-weight="700">${douOn ? '38 °C vast ✓' : 'Douchegroep'}</text>
+        <rect x="536" y="286" width="94" height="62" rx="7" fill="${douOn ? '#e9f7ef' : '#eef3f8'}" stroke="${douOn ? '#00854d' : '#5c6f84'}" stroke-width="2"/>
+        <text x="583" y="314" text-anchor="middle" fill="${douOn ? '#00854d' : '#4b5d73'}" font-size="10.5" font-weight="700">${douOn ? '38 °C vast ✓' : 'Douchegroep'}</text>
         <text x="583" y="334" text-anchor="middle" fill="#6d7f94" font-size="9.5">${rep ? 'Keerklep OK' : 'Thermostaatkraan'}</text>
 
-        ${w3On ? svgBadge(235, 134, '3-wegklep schakelt strak ✓', '#14794b') : ''}
-        ${balOn ? svgBadge(392, 130, 'Kantine volledig in balans ✓', '#14794b') : ''}
-        ${douOn ? svgBadge(535, 272, 'Geen terugstroming ✓', '#14794b') : ''}
+        ${w3On ? svgBadge(235, 134, '3-wegklep schakelt strak ✓', '#00854d') : ''}
+        ${balOn ? svgBadge(392, 130, 'Kantine volledig in balans ✓', '#00854d') : ''}
+        ${douOn ? svgBadge(535, 272, 'Geen terugstroming ✓', '#00854d') : ''}
 
         ${renderProbesSVG(job)}
       `;

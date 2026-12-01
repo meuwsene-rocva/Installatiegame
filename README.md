@@ -76,3 +76,7 @@ De 3D-weergave gebruikt three.js, lokaal meegeleverd in de map `vendor/` (geen e
 ## 3. Resultaat inleveren door studenten in Canvas
 
 Studenten klikken rechtsboven op **Certificaat / Canvas**, vullen hun naam en klas in en klikken op **Kopieer resultaat voor Canvas**. Ze ontvangen een compact resultaatoverzicht met een unieke verificatiecode (bijv. `MP-6K-600P-7C74EA`) dat ze direct in een Canvas-opdracht (tekstinvoer) kunnen plakken.
+
+## Huisstijl
+
+De game volgt de huisstijl van ROC van Amsterdam (zoals op rocva.nl): primaire kleur rood `#e4002b` (hover `#c10d1a`), leisteenblauw `#617993`, tekstkleur `#36404d`, lichte achtergrond `#f4f5f7`, ronde kaarten en pil-knoppen, lettertype **Figtree** (lokaal meegeleverd in `fonts/`, SIL Open Font License). De leidingkleuren (koud/warm water, CV, gas, afvoer) blijven functioneel gekleurd.
