@@ -1454,8 +1454,8 @@
       </div>
 
       <div class="topbar-stats" id="topbarStats">
-        <span class="stat-chip"><span class="muted">Klussen</span> <span id="statCompleted">0/6</span></span>
-        <span class="stat-chip"><span class="muted">Sterren</span> <span id="statStars">0/18 ★</span></span>
+        <span class="stat-chip"><span class="muted">Klussen</span> <span id="statCompleted">0/7</span></span>
+        <span class="stat-chip"><span class="muted">Sterren</span> <span id="statStars">0/21 ★</span></span>
         <span class="stat-chip"><span class="muted">Score</span> <span id="statScore">0 pt</span></span>
         <span class="stat-chip"><span class="muted">Rang</span> <span id="statRank">Leerling-monteur</span></span>
       </div>
@@ -1474,7 +1474,7 @@
           <div>
             <h2>Werkbonnenbord — Praktijksimulatie</h2>
             <p>
-              Werk als installatiemonteur stap voor stap door 6 praktijkopdrachten uit <strong>Verwarming &amp; Klimaat</strong> en <strong>Water, Sanitair &amp; Riolering</strong>. Elke klus eindigt met live proefdraaien op de werkende installatie.
+              Werk als installatiemonteur stap voor stap door 6 praktijkopdrachten en de 3D-eindgame uit <strong>Verwarming &amp; Klimaat</strong> en <strong>Water, Sanitair &amp; Riolering</strong>. Elke klus eindigt met live proefdraaien op de werkende installatie.
             </p>
           </div>
           <button class="btn btn-primary" type="button" onclick="startNextUnfinished()">Start volgende klus →</button>
@@ -1505,7 +1505,7 @@
       </section>
 
       <div class="filter-row" role="tablist" aria-label="Filter klussen">
-        <button class="filter-pill active" data-filter="all" onclick="setFilter('all', this)">Alle klussen (6)</button>
+        <button class="filter-pill active" data-filter="all" onclick="setFilter('all', this)">Alle klussen (7)</button>
         <button class="filter-pill" data-filter="heat" onclick="setFilter('heat', this)">Verwarming &amp; Klimaat</button>
         <button class="filter-pill" data-filter="water" onclick="setFilter('water', this)">Water, Sanitair &amp; Riolering</button>
         <button class="filter-pill" data-filter="build" onclick="setFilter('build', this)">Aanleg &amp; Inregelen</button>
@@ -2365,6 +2365,10 @@
       }
     ];
 
+    // WB-07 eindgame (3D-woning) staat in een apart bestand: eindgame.html
+    const EINDGAME = { id: 'wb07', code: 'WB-07', title: 'Eindgame: Woning compleet installeren (3D)', level: 'MBO 2–4' };
+    const ALL_JOBS = [...JOBS, EINDGAME];
+
     // =========================================================================
     // PERSISTENCE & APP STATE
     // =========================================================================
@@ -2387,7 +2391,7 @@
         window.parent.postMessage({
           type: 'MONTEURPRO_PROGRESS',
           completedCount: totals.completedCount,
-          totalJobs: JOBS.length,
+          totalJobs: ALL_JOBS.length,
           stars: totals.stars,
           score: totals.score
         }, '*');
@@ -2448,7 +2452,7 @@
 
     function getTotals() {
       let completedCount = 0, stars = 0, score = 0;
-      JOBS.forEach(j => {
+      ALL_JOBS.forEach(j => {
         const rec = app.progress.completed[j.id];
         if (rec) {
           completedCount++;
@@ -2457,7 +2461,7 @@
         }
       });
       let rank = 'Leerling-monteur';
-      if (completedCount >= 6 && stars >= 16) rank = 'Meester-Monteur';
+      if (completedCount >= 7 && stars >= 19) rank = 'Meester-Monteur';
       else if (completedCount >= 4) rank = 'Allround Vakmonteur';
       else if (completedCount >= 2) rank = 'Servicemonteur';
       else if (completedCount >= 1) rank = 'Assistent-monteur';
@@ -2466,8 +2470,8 @@
 
     function updateTopbar() {
       const t = getTotals();
-      document.getElementById('statCompleted').textContent = `${t.completedCount}/${JOBS.length}`;
-      document.getElementById('statStars').textContent = `${t.stars}/${JOBS.length * 3} ★`;
+      document.getElementById('statCompleted').textContent = `${t.completedCount}/${ALL_JOBS.length}`;
+      document.getElementById('statStars').textContent = `${t.stars}/${ALL_JOBS.length * 3} ★`;
       document.getElementById('statScore').textContent = `${t.score} pt`;
       document.getElementById('statRank').textContent = t.rank;
     }
@@ -2580,7 +2584,32 @@
             </div>
           </article>
         `;
-      }).join('');
+      }).join('') + (app.filter === 'all' || app.filter === 'build' ? renderEindgameCard() : '');
+    }
+
+    function renderEindgameCard() {
+      const rec = app.progress.completed.wb07;
+      const stars = rec ? rec.stars : 0;
+      const starHtml = [1, 2, 3].map(n => `<span class="${n <= stars ? 'star-on' : 'star-off'}">★</span>`).join('');
+      return `
+        <article class="job-card ${rec ? 'completed' : ''}" style="border-width:2px;">
+          <div class="job-card-head">
+            <span class="job-code">${EINDGAME.code} • ${EINDGAME.level}</span>
+            ${rec ? `<span class="badge badge-ok">Afgerond (${rec.score} pt)</span>` : `<span class="badge badge-neutral">Eindgame</span>`}
+          </div>
+          <div class="badge-row">
+            <span class="badge badge-combi">Verwarming + Water + Riolering</span>
+            <span class="badge badge-neutral">3D-woning</span>
+          </div>
+          <h3 class="job-title">${EINDGAME.title}</h3>
+          <p class="job-desc">Richt een complete woning in 3D in: keuken, toilet, badkamer, ketel en radiatoren. Sluit alle leidingen, afvoeren en beveiligingen goed aan en test de hele installatie.</p>
+          <div class="job-flow-preview">1. Inrichten → 2. Aansluiten → 3. Inregelen → 4. Proefdraaien & opleveren</div>
+          <div class="job-footer">
+            <div class="stars" aria-label="${stars} van 3 sterren">${starHtml}</div>
+            <a class="btn btn-sm ${rec ? '' : 'btn-primary'}" href="eindgame.html">${rec ? 'Opnieuw spelen' : 'Start eindgame →'}</a>
+          </div>
+        </article>
+      `;
     }
 
     function showOverview() {
@@ -2592,8 +2621,9 @@
     }
 
     function startNextUnfinished() {
-      const next = JOBS.find(j => !app.progress.completed[j.id]) || JOBS[0];
-      openJob(next.id);
+      const next = JOBS.find(j => !app.progress.completed[j.id]);
+      if (!next && !app.progress.completed.wb07) { window.location.href = 'eindgame.html'; return; }
+      openJob((next || JOBS[0]).id);
     }
 
     function openJob(jobId) {
@@ -4109,7 +4139,7 @@
       const code = buildVerificationCode(name, t);
       const nowStr = new Date().toLocaleString('nl-NL', { dateStyle: 'short', timeStyle: 'short' });
 
-      const rows = JOBS.map(j => {
+      const rows = ALL_JOBS.map(j => {
         const rec = app.progress.completed[j.id];
         return `<li style="margin-bottom:3px;"><strong>${j.code}</strong> ${j.title}: ${rec ? `${'★'.repeat(rec.stars)} (${rec.score} pt)` : '<em>Nog open</em>'}</li>`;
       }).join('');
@@ -4127,7 +4157,7 @@
           <span class="cert-code">${code}</span>
         </div>
         <div style="font-size:13px; margin-bottom:8px;">
-          Behaald: <strong>${t.completedCount}/${JOBS.length} klussen</strong> • <strong>${t.stars}/${JOBS.length * 3} sterren</strong> • <strong>${t.score} / ${JOBS.length * 100} punten</strong> • Rang: <strong>${t.rank}</strong>
+          Behaald: <strong>${t.completedCount}/${ALL_JOBS.length} klussen</strong> • <strong>${t.stars}/${ALL_JOBS.length * 3} sterren</strong> • <strong>${t.score} / ${ALL_JOBS.length * 100} punten</strong> • Rang: <strong>${t.rank}</strong>
         </div>
         <ul style="margin:0; padding-left:18px; font-size:12px; color:var(--ink-muted);">${rows}</ul>
       `;
@@ -4142,10 +4172,10 @@
       const lines = [
         `MONTEURPRO RESULTAAT — MBO College Westpoort (Installatietechniek)`,
         `Naam: ${name} | Klas: ${cls} | Datum: ${nowStr}`,
-        `Klussen afgerond: ${t.completedCount}/${JOBS.length} | Sterren: ${t.stars}/${JOBS.length * 3} | Score: ${t.score}/${JOBS.length * 100} pt | Rang: ${t.rank}`,
+        `Klussen afgerond: ${t.completedCount}/${ALL_JOBS.length} | Sterren: ${t.stars}/${ALL_JOBS.length * 3} | Score: ${t.score}/${ALL_JOBS.length * 100} pt | Rang: ${t.rank}`,
         `Verificatiecode: ${code}`,
         `---`,
-        ...JOBS.map(j => {
+        ...ALL_JOBS.map(j => {
           const rec = app.progress.completed[j.id];
           return `${j.code} (${j.level}) ${j.title}: ${rec ? `${rec.stars}/3 sterren (${rec.score} pt)` : 'Niet afgerond'}`;
         })
@@ -4193,6 +4223,7 @@
       try {
         const params = new URLSearchParams(window.location.search);
         const klus = (params.get('klus') || '').toLowerCase();
+        if (klus === 'wb07') { window.location.replace('eindgame.html'); return; }
         if (klus && JOBS.some(j => j.id === klus)) {
           openJob(klus);
           return;

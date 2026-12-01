@@ -16,6 +16,7 @@ Elke werkbon begeleidt studenten door **4 vaste stappen** met optionele leermees
 | **WB-04** | Rioollucht in badkamer & koud water wordt lauw | Water, Sanitair & Riolering | Storing & Diagnose | MBO 3 | Onderdruk door afgedopte ontspanning + ISSO 55.1 / Waterwerkbladen (legionella-hotspot koud water > 25 °C naast CV) |
 | **WB-05** | Hybride warmtepomp & vloerverwarming | Verwarming & Klimaat | Aanleg & Inregelen | MBO 3–4 | Vuil-/luchtscheider, buffervat, pomploze LTV-verdeler, maximaalthermostaat 50 °C, stooklijn & ΔT (5–7 K) vs. COP |
 | **WB-06** | Eindproef Meester-Monteur: Sportkantine | Combi (Verwarming + Water) | Eindproef Storing | MBO 4 | Vastzittende driewegklep, waterzijdig inregelen (kortsluitstroming), defecte keerklep in thermostaatkraan |
+| **WB-07** | Eindgame: Woning compleet installeren (3D) | Combi (Verwarming + Water + Riolering) | Eindgame 3D | MBO 2–4 | Toestellen in een 3D-woning plaatsen (keuken, toilet, badkamer, ketel, radiatoren), alle KW/WW/CV/gas/afvoer + beveiligingen aansluiten, inregelen en proefdraaien |
 
 ---
 
@@ -55,6 +56,7 @@ Je kunt via de parameter `?klus=` direct een specifieke werkbon openen per lesmo
 - `?klus=wb04` — Storing rioollucht & legionella-hotspot
 - `?klus=wb05` — Hybride warmtepomp & vloerverwarming inregelen
 - `?klus=wb06` — Eindproef Sportkantine
+- `?klus=wb07` — Eindgame 3D-woning (stuurt door naar `eindgame.html`)
 
 Voorbeeld:
 ```html
@@ -62,6 +64,14 @@ Voorbeeld:
 ```
 
 ---
+
+### Eindgame WB-07 (3D-woning) embedden
+
+```html
+<iframe src="https://meuwsene-rocva.github.io/Installatiegame/eindgame.html" width="100%" height="900" style="border: 1px solid #d5dde8; border-radius: 10px;" allowfullscreen></iframe>
+```
+
+De 3D-weergave gebruikt three.js, lokaal meegeleverd in de map `vendor/` (geen externe CDN nodig). Het resultaat van WB-07 wordt opgeslagen bij de andere werkbonnen en komt mee op het certificaat.
 
 ## 3. Resultaat inleveren door studenten in Canvas
 

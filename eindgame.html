@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MonteurPro — Eindgame WB-07: Woning compleet installeren</title>
+  <link rel="icon" type="image/png" href="logo-westpoort.png" />
+  <style>
+    :root {
+      --bg-page: #eef2f6; --bg-surface: #ffffff; --bg-subtle: #f6f8fb; --bg-board: #e9eff6;
+      --border: #d4dde8; --border-strong: #b4c2d4;
+      --ink: #142230; --ink-muted: #495b71; --ink-light: #6a7d93;
+      --accent-heat: #c84624; --accent-water: #1463a8; --accent-water-bg: #edf5fc; --accent-water-border: #b6d5f2;
+      --accent-brand: #183452; --accent-brand-hover: #244a72;
+      --ok: #14794b; --ok-bg: #e9f7ef; --ok-border: #a4dcc0;
+      --warn: #b0650b; --warn-bg: #fef7e9; --warn-border: #f1cf91;
+      --err: #be2525; --err-bg: #fdeded; --err-border: #f1b5b5;
+      --radius-sm: 6px; --radius-md: 10px; --radius-lg: 14px;
+      --shadow-sm: 0 1px 2px rgba(18,34,52,.06); --shadow-md: 0 4px 14px rgba(18,34,52,.08);
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body { background: var(--bg-page); color: var(--ink); font-family: var(--font-sans); font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+    button, input, select { font-family: inherit; font-size: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent-water); outline-offset: 2px; }
+    .app-shell { max-width: 1320px; margin: 0 auto; padding: 12px 16px 28px; }
+
+    .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 14px; background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 10px 16px; box-shadow: var(--shadow-sm); margin-bottom: 12px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-logo { width: 44px; height: 44px; border-radius: 8px; object-fit: cover; display: block; box-shadow: var(--shadow-sm); }
+    .brand-title { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; }
+    .brand-sub { font-size: 12px; color: var(--ink-muted); line-height: 1.2; }
+    .topbar-stats, .topbar-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+    .stat-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: var(--bg-subtle); border: 1px solid var(--border); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .stat-chip .muted { color: var(--ink-muted); font-weight: 500; }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); background: var(--bg-surface); color: var(--ink); font-weight: 600; text-decoration: none; transition: background .15s, border-color .15s; }
+    .btn:hover { background: var(--bg-subtle); }
+    .btn:disabled { opacity: .45; cursor: not-allowed; }
+    .btn-sm { padding: 5px 10px; font-size: 12.5px; }
+    .btn-primary { background: var(--accent-brand); border-color: var(--accent-brand); color: #fff; }
+    .btn-primary:hover { background: var(--accent-brand-hover); }
+    .btn-ok { background: var(--ok); border-color: var(--ok); color: #fff; }
+    .btn-ok:hover { background: #0f633d; }
+
+    .stepper { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px; }
+    .step { display: flex; align-items: center; gap: 9px; padding: 9px 12px; border-radius: var(--radius-md); background: var(--bg-surface); border: 1px solid var(--border); color: var(--ink-muted); font-weight: 600; font-size: 13px; text-align: left; }
+    .step .num { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--bg-board); font-size: 12px; flex-shrink: 0; }
+    .step.active { border-color: var(--accent-brand); color: var(--ink); box-shadow: 0 0 0 2px rgba(24,52,82,.12); }
+    .step.active .num { background: var(--accent-brand); color: #fff; }
+    .step.done { color: var(--ok); }
+    .step.done .num { background: var(--ok); color: #fff; }
+    .step:disabled { cursor: not-allowed; opacity: .7; }
+
+    .coach { display: flex; gap: 12px; align-items: flex-start; background: var(--accent-water-bg); border: 1px solid var(--accent-water-border); border-radius: var(--radius-md); padding: 10px 14px; margin-bottom: 12px; }
+    .coach-avatar { font-size: 24px; line-height: 1; }
+    .coach-text { flex: 1; }
+    .coach-text strong { color: var(--accent-water); }
+    .coach-tip { margin-top: 6px; font-size: 13px; color: var(--ink-muted); }
+
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 12px; align-items: start; }
+    .viewport { position: relative; background: var(--bg-board); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; height: 600px; box-shadow: var(--shadow-sm); }
+    #scene { width: 100%; height: 100%; display: block; touch-action: none; }
+    .vp-controls { position: absolute; top: 10px; left: 10px; display: flex; flex-wrap: wrap; gap: 6px; }
+    .vp-controls .btn.active { background: var(--accent-brand); color: #fff; border-color: var(--accent-brand); }
+    .legend { position: absolute; left: 10px; bottom: 10px; background: rgba(255,255,255,.92); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 6px 10px; font-size: 11.5px; display: grid; grid-template-columns: repeat(3, auto); gap: 3px 12px; }
+    .legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .legend i { width: 16px; height: 5px; border-radius: 3px; display: inline-block; }
+    .vp-hint { position: absolute; right: 10px; bottom: 10px; font-size: 11.5px; color: var(--ink-muted); background: rgba(255,255,255,.85); border-radius: var(--radius-sm); padding: 4px 8px; }
+    .webgl-fail { position: absolute; inset: 0; display: grid; place-items: center; padding: 30px; text-align: center; color: var(--ink-muted); }
+
+    .panel { background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 14px; box-shadow: var(--shadow-sm); max-height: 600px; overflow-y: auto; }
+    .panel h2 { font-size: 15px; margin: 0 0 8px; }
+    .panel h3 { font-size: 13px; margin: 14px 0 6px; color: var(--ink-muted); text-transform: uppercase; letter-spacing: .04em; }
+    .werkbon { background: var(--warn-bg); border: 1px solid var(--warn-border); border-radius: var(--radius-sm); padding: 8px 10px; font-size: 13px; }
+    .werkbon ul { margin: 4px 0 0; padding-left: 18px; }
+    .palette { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .pal { display: flex; align-items: center; gap: 7px; padding: 7px 8px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--bg-subtle); text-align: left; font-size: 12.5px; font-weight: 600; color: var(--ink); }
+    .pal .cnt { margin-left: auto; font-size: 11px; color: var(--ink-muted); background: #fff; border: 1px solid var(--border); border-radius: 999px; padding: 0 6px; }
+    .pal.sel { border-color: var(--accent-brand); background: #e6edf6; box-shadow: 0 0 0 2px rgba(24,52,82,.15); }
+    .pal:disabled { opacity: .4; cursor: default; }
+    .rooms { display: grid; gap: 6px; }
+    .room-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12.5px; }
+    .room-row .rn { min-width: 118px; font-weight: 600; }
+    .spot-btn { padding: 3px 8px; border-radius: 999px; border: 1px dashed var(--border-strong); background: #fff; font-size: 12px; }
+    .spot-btn.filled { border-style: solid; border-color: var(--ok-border); background: var(--ok-bg); color: var(--ok); }
+    .feedback { margin-top: 10px; padding: 9px 11px; border-radius: var(--radius-sm); font-size: 13px; }
+    .feedback.ok { background: var(--ok-bg); border: 1px solid var(--ok-border); color: #0e5a37; }
+    .feedback.err { background: var(--err-bg); border: 1px solid var(--err-border); color: #8f1b1b; }
+    .feedback.info { background: var(--bg-subtle); border: 1px solid var(--border); color: var(--ink-muted); }
+    .feedback ul { margin: 4px 0 0; padding-left: 18px; }
+    .fixlist { display: grid; gap: 5px; }
+    .fix { display: flex; align-items: center; gap: 8px; padding: 7px 9px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--bg-subtle); font-size: 13px; font-weight: 600; text-align: left; color: var(--ink); }
+    .fix .st { margin-left: auto; font-size: 12px; font-weight: 600; color: var(--ink-light); }
+    .fix.done .st { color: var(--ok); }
+    .fix.sel { border-color: var(--accent-brand); background: #e6edf6; }
+    .connform { margin-top: 10px; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 10px; background: #fbfcfe; }
+    .chks { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .chk { display: flex; align-items: center; gap: 7px; padding: 6px 8px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: #fff; font-size: 13px; cursor: pointer; }
+    .chk i { width: 14px; height: 6px; border-radius: 3px; display: inline-block; }
+    .field { display: grid; gap: 4px; margin-top: 9px; font-size: 13px; font-weight: 600; }
+    .field select, .field input[type=range] { width: 100%; }
+    .field select { padding: 6px 8px; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); background: #fff; font-weight: 500; }
+    .field .val { font-family: var(--font-mono); color: var(--accent-water); }
+    .field small { font-weight: 400; color: var(--ink-light); }
+    .tests { display: grid; gap: 6px; }
+    .test-btn { display: flex; align-items: center; gap: 9px; padding: 9px 10px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--bg-subtle); font-weight: 600; text-align: left; color: var(--ink); }
+    .test-btn .st { margin-left: auto; font-size: 12px; color: var(--ink-light); }
+    .test-btn.done { border-color: var(--ok-border); background: var(--ok-bg); }
+    .test-btn.done .st { color: var(--ok); }
+    .telemetry { margin-top: 10px; background: #0f1b28; color: #b9f5d0; font-family: var(--font-mono); font-size: 12px; border-radius: var(--radius-sm); padding: 10px; min-height: 120px; white-space: pre-wrap; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .result { text-align: center; padding: 10px 4px; }
+    .result .stars { font-size: 34px; color: #e2a400; letter-spacing: 4px; }
+    .result .big { font-size: 22px; font-weight: 700; }
+    .progressbar { height: 6px; border-radius: 3px; background: var(--bg-board); overflow: hidden; margin: 6px 0 2px; }
+    .progressbar > div { height: 100%; background: var(--ok); transition: width .3s; }
+    .toast { position: fixed; left: 50%; bottom: 22px; transform: translate(-50%, 10px); background: var(--ink); color: #fff; padding: 9px 16px; border-radius: 999px; font-size: 13px; opacity: 0; transition: opacity .2s, transform .2s; pointer-events: none; z-index: 50; }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    @media (max-width: 980px) {
+      .layout { grid-template-columns: 1fr; }
+      .viewport { height: 440px; }
+      .panel { max-height: none; }
+      .stepper { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three.module.js" } }
+  </script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <img class="brand-logo" src="logo-westpoort.png" alt="MBO College Westpoort" />
+        <div>
+          <h1 class="brand-title">MonteurPro — Eindgame WB-07</h1>
+          <div class="brand-sub">Woning compleet installeren • MBO College Westpoort • Installatietechniek</div>
+        </div>
+      </div>
+      <div class="topbar-stats">
+        <span class="stat-chip"><span class="muted">Stap</span> <span id="statStep">1/4</span></span>
+        <span class="stat-chip"><span class="muted">Fouten</span> <span id="statMistakes">0</span></span>
+        <span class="stat-chip"><span class="muted">Voortgang</span> <span id="statProgress">0%</span></span>
+      </div>
+      <div class="topbar-actions">
+        <a class="btn btn-sm" href="index.html">← Werkbonnen</a>
+        <button class="btn btn-sm" type="button" id="btnRestart">Opnieuw beginnen</button>
+      </div>
+    </header>
+
+    <nav class="stepper" id="stepper"></nav>
+
+    <section class="coach">
+      <div class="coach-avatar">👷</div>
+      <div class="coach-text">
+        <div id="coachText"></div>
+        <div class="coach-tip" id="coachTip"></div>
+      </div>
+      <button class="btn btn-sm" type="button" id="btnTip">💡 Tip</button>
+    </section>
+
+    <div class="layout">
+      <div class="viewport" id="viewport">
+        <canvas id="scene"></canvas>
+        <div class="vp-controls">
+          <button class="btn btn-sm active" data-view="beide" type="button">Hele woning</button>
+          <button class="btn btn-sm" data-view="bg" type="button">Begane grond</button>
+          <button class="btn btn-sm" data-view="verd" type="button">Verdieping</button>
+          <button class="btn btn-sm" id="btnCam" type="button">⟲ Camera</button>
+        </div>
+        <div class="legend">
+          <span><i style="background:#1e6fd9"></i>Koud water</span>
+          <span><i style="background:#e0452b"></i>Warm water</span>
+          <span><i style="background:#f5c400"></i>Gas</span>
+          <span><i style="background:#f08c00"></i>CV aanvoer</span>
+          <span><i style="background:#7a4cc2"></i>CV retour</span>
+          <span><i style="background:#6b7280"></i>Afvoer</span>
+        </div>
+        <div class="vp-hint">Slepen = draaien • scrollen = zoomen • rechts slepen = schuiven</div>
+      </div>
+      <aside class="panel" id="panel"></aside>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from './vendor/OrbitControls.js';
+
+    const STORAGE_KEY = 'monteurpro_mbo_v1';
+    const H = Math.PI / 2;
+    const EXPLODE = 2.6;
+
+    /* ---------------- DATA ---------------- */
+    const ROOMS = {
+      keuken:      { name: 'Keuken',            floor: 0, rects: [[0, 4, 0, 3.5]],               color: 0xf3ead8, req: ['aanrecht', 'vaatwasser'] },
+      woonkamer:   { name: 'Woonkamer',         floor: 0, rects: [[4, 10, 0, 8]],                color: 0xe9e3d6, req: ['radiator'] },
+      toilet:      { name: 'Toilet',            floor: 0, rects: [[0, 2, 3.5, 5.5]],             color: 0xdbe8f2, req: ['hangtoilet', 'fontein'] },
+      meterkast:   { name: 'Hal + meterkast',   floor: 0, rects: [[0, 4, 5.5, 8], [2, 4, 3.5, 5.5]], color: 0xe4e7ec, req: ['watermeter'] },
+      badkamer:    { name: 'Badkamer',          floor: 1, rects: [[0, 4, 0, 3.5]],               color: 0xd3e6f2, req: ['douche', 'wastafel'] },
+      installatie: { name: 'Installatieruimte', floor: 1, rects: [[0, 2, 3.5, 5.5]],             color: 0xe7e0ef, req: ['ketel'] },
+      slaap1:      { name: 'Slaapkamer 1',      floor: 1, rects: [[4, 10, 0, 4]],                color: 0xeee6da, req: ['radiator'] },
+      slaap2:      { name: 'Slaapkamer 2',      floor: 1, rects: [[4, 10, 4, 8]],                color: 0xebe2d3, req: ['radiator'] },
+      overloop:    { name: 'Overloop',          floor: 1, rects: [[0, 4, 5.5, 8], [2, 4, 3.5, 5.5]], color: 0xe4e7ec, req: [] }
+    };
+
+    const SPOTS = [
+      { id: 'M1', room: 'meterkast',   x: 0,    z: 7.3, rot: H },
+      { id: 'K1', room: 'keuken',      x: 1.2,  z: 0,   rot: 0 },
+      { id: 'K2', room: 'keuken',      x: 2.75, z: 0,   rot: 0 },
+      { id: 'T1', room: 'toilet',      x: 0,    z: 4.5, rot: H },
+      { id: 'T2', room: 'toilet',      x: 1.3,  z: 5.5, rot: Math.PI },
+      { id: 'W1', room: 'woonkamer',   x: 7,    z: 0,   rot: 0 },
+      { id: 'B1', room: 'badkamer',    x: 0.65, z: 0,   rot: 0 },
+      { id: 'B2', room: 'badkamer',    x: 2.75, z: 0,   rot: 0 },
+      { id: 'I1', room: 'installatie', x: 0,    z: 4.5, rot: H },
+      { id: 'S1', room: 'slaap1',      x: 7,    z: 0,   rot: 0 },
+      { id: 'S2', room: 'slaap2',      x: 7,    z: 8,   rot: Math.PI }
+    ];
+    SPOTS.forEach(s => { s.floor = ROOMS[s.room].floor; });
+    const SPOT = Object.fromEntries(SPOTS.map(s => [s.id, s]));
+    // virtual connection point for the gas meter (in de meterkast)
+    const GAS_SPOT = { id: 'GAS', room: 'meterkast', floor: 0, x: 0, z: 6.6, rot: H };
+
+    const ITEMS = {
+      watermeter: { name: 'Watermeter + hoofdkraan', icon: '💧', count: 1, cy: 0.45, dy: 0.3,
+        spec: { kw: 1, ww: 0, cv: 0, gas: 0, afv: ['geen'], bev: 'keerklep' },
+        place: 'De watermeter komt in de meterkast in de hal: daar komt de drinkwaterleiding de woning binnen.',
+        afvTip: 'Een watermeter heeft geen afvoer.',
+        bevTip: 'Direct na de watermeter hoort een controleerbare keerklep (EA). Die voorkomt dat water terugstroomt naar het openbare drinkwaternet.' },
+      aanrecht: { name: 'Aanrecht met spoelbak', icon: '🍽️', count: 1, cy: 0.5, dy: 0.4,
+        spec: { kw: 1, ww: 1, cv: 0, gas: 0, afv: ['40', '50'], bev: 'geen' },
+        place: 'Een aanrecht met spoelbak hoort in de keuken.',
+        afvTip: 'Een spoelbak sluit je aan op Ø40 mm (of Ø50 mm als de vaatwasser erop loost).',
+        bevTip: 'Een gewone keukenmengkraan heeft geen extra beveiliging nodig.' },
+      vaatwasser: { name: 'Vaatwasser', icon: '🫧', count: 1, cy: 0.3, dy: 0.3,
+        spec: { kw: 1, ww: 0, cv: 0, gas: 0, afv: ['40', '50'], bev: 'beluchter' },
+        place: 'De vaatwasser hoort naast de spoelbak in de keuken.',
+        wwExtra: 'Een vaatwasser sluit je alleen op koud water aan: hij warmt het water zelf op.',
+        afvTip: 'De vaatwasser loost op de keukenafvoer: Ø40 of Ø50 mm.',
+        bevTip: 'Een vaatwasser sluit je aan op een machinekraan met keerklep + beluchter: vuil water mag nooit terug de drinkwaterleiding in.' },
+      hangtoilet: { name: 'Hangtoilet', icon: '🚽', count: 1, cy: 0.95, dy: 0.22,
+        spec: { kw: 1, ww: 0, cv: 0, gas: 0, afv: ['90', '110'], bev: 'geen' },
+        place: 'Het hangtoilet hoort in de toiletruimte op de begane grond.',
+        wwExtra: 'Een toilet spoel je door met koud water. Warm water is hier verspilling.',
+        afvTip: 'Een toilet heeft een afvoer van Ø90 of Ø110 mm nodig.',
+        bevTip: 'Het inbouwreservoir heeft een vlotterkraan met vrije uitloop: geen extra beveiliging nodig.' },
+      fontein: { name: 'Fonteintje', icon: '🚰', count: 1, cy: 0.62, dy: 0.45,
+        spec: { kw: 1, ww: 0, cv: 0, gas: 0, afv: ['32', '40'], bev: 'geen' },
+        place: 'Een fonteintje hoort in de toiletruimte, zodat je je handen kunt wassen.',
+        wwExtra: 'Een fonteintje in het toilet krijgt alleen koud water.',
+        afvTip: 'Een fonteintje heeft een kleine afvoer: Ø32 of Ø40 mm.',
+        bevTip: 'Een fonteinkraan heeft geen extra beveiliging nodig.' },
+      douche: { name: 'Douche (thermostatisch)', icon: '🚿', count: 1, cy: 1.05, dy: 0.08,
+        spec: { kw: 1, ww: 1, cv: 0, gas: 0, afv: ['40', '50'], bev: 'geen' },
+        place: 'De douche hoort in de badkamer op de verdieping.',
+        afvTip: 'Een douche(put) sluit je aan op Ø40 of Ø50 mm.',
+        bevTip: 'Een thermostatische douchekraan heeft al ingebouwde keerkleppen: geen extra beveiliging.' },
+      wastafel: { name: 'Wastafel', icon: '🪥', count: 1, cy: 0.55, dy: 0.45,
+        spec: { kw: 1, ww: 1, cv: 0, gas: 0, afv: ['32', '40'], bev: 'geen' },
+        place: 'De wastafel hoort in de badkamer op de verdieping.',
+        afvTip: 'Een wastafel heeft een afvoer van Ø32 of Ø40 mm.',
+        bevTip: 'Een wastafelmengkraan heeft geen extra beveiliging nodig.' },
+      ketel: { name: 'HR-combiketel', icon: '🔥', count: 1, cy: 1.05, dy: 0.9,
+        spec: { kw: 1, ww: 1, cv: 1, gas: 1, afv: ['32'], bev: 'overstort' },
+        place: 'De HR-combiketel hangt in de installatieruimte op de verdieping (vlak bij de schacht en het dak voor de rookgasafvoer).',
+        wwMiss: 'De combiketel maakt het warme tapwater: de WW-uitgang moet aangesloten worden.',
+        cvMiss: 'De ketel verwarmt het CV-water: CV aanvoer + retour aansluiten.',
+        gasMiss: 'Zonder gas kan de HR-ketel niet branden.',
+        kwMiss: 'Koud water is nodig: de ketel maakt daar warm tapwater van (en je vult er de CV mee bij).',
+        afvTip: 'Een HR-ketel maakt condenswater: afvoeren via een sifon/trechter op Ø32 mm.',
+        bevTip: 'Een combiketel is een doorstromer: geen inlaatcombinatie nodig. Aan de CV-kant hoort een overstortventiel van 3 bar, afgevoerd via de trechter.' },
+      radiator: { name: 'Radiator', icon: '♨️', count: 3, cy: 0.15, dy: 0.15,
+        spec: { kw: 0, ww: 0, cv: 1, gas: 0, afv: ['geen'], bev: 'geen' },
+        place: 'Radiatoren komen in de verblijfsruimtes: de woonkamer en beide slaapkamers.',
+        kwExtra: 'Een radiator krijgt geen tapwater, alleen CV-water (aanvoer + retour).',
+        wwExtra: 'Een radiator krijgt geen tapwater, alleen CV-water (aanvoer + retour).',
+        cvMiss: 'Een radiator werkt alleen met CV aanvoer + retour.',
+        afvTip: 'Een radiator zit in een gesloten CV-circuit: geen afvoer.',
+        bevTip: 'De radiator is al beveiligd door het overstortventiel bij de ketel: geen extra beveiliging.' },
+      boiler: { name: 'Elektrische boiler 80 L', icon: '🛢️', count: 1, distractor: true,
+        place: 'Niet nodig! De HR-combiketel maakt al warm tapwater. Een extra boiler kost ruimte en energie (en vraagt een eigen groep in de meterkast).' }
+    };
+
+    const MEDIA = { kw: 'koud water (KW)', ww: 'warm water (WW)', cv: 'CV aanvoer + retour', gas: 'gas' };
+    const AFV_OPTS = [['geen', 'Geen afvoer'], ['32', 'Ø32 mm'], ['40', 'Ø40 mm'], ['50', 'Ø50 mm'], ['75', 'Ø75 mm'], ['90', 'Ø90 mm'], ['110', 'Ø110 mm']];
+    const BEV_OPTS = [['geen', 'Geen extra beveiliging'], ['keerklep', 'Controleerbare keerklep (EA)'], ['beluchter', 'Machinekraan met keerklep + beluchter'], ['inlaat', 'Inlaatcombinatie 8 bar'], ['overstort', 'Overstortventiel 3 bar (CV)']];
+    const CONN_ORDER = ['watermeter', 'ketel', 'aanrecht', 'vaatwasser', 'hangtoilet', 'fontein', 'douche', 'wastafel', 'radiator'];
+
+    const COLORS = { kw: 0x1e6fd9, ww: 0xe0452b, cva: 0xf08c00, cvr: 0x7a4cc2, gas: 0xf5c400, afv: 0x6b7280 };
+    const TYPES = ['kw', 'ww', 'cva', 'cvr', 'gas', 'afv'];
+    const RISER = { kw: [2.08, 3.6], ww: [2.18, 3.6], cva: [2.28, 3.6], cvr: [2.38, 3.6], gas: [2.5, 3.6], afv: [2.3, 3.95] };
+
+    const STEPS = [
+      { title: 'Inrichten', coach: '<strong>Stap 1 — Inrichten.</strong> Lees de werkbon. Kies rechts een toestel en klik daarna op een groene plek in de woning (of op een plek-knop per ruimte).',
+        tip: 'Natte ruimtes liggen in een woning meestal boven elkaar of naast de leidingschacht: dat houdt de leidingen kort. Niet alles in de lijst is nodig!' },
+      { title: 'Aansluiten', coach: '<strong>Stap 2 — Aansluiten.</strong> Kies per toestel welke leidingen, welke afvoermaat en welke beveiliging nodig zijn. Begin bij de watermeter: zonder water geen installatie.',
+        tip: 'Vraag je per toestel af: heeft het koud én warm water nodig? Maakt het zelf warm water? Wat loost het (fecaliën, condens, spoelwater)?' },
+      { title: 'Inregelen & veiligheid', coach: '<strong>Stap 3 — Inregelen & veiligheid.</strong> Stel de installatie goed af voordat je hem in bedrijf neemt.',
+        tip: 'Denk aan legionella (warm water), de werkdruk van een gesloten CV-installatie en hoe een afvoerstelsel moet "ademen".' },
+      { title: 'Proefdraaien & opleveren', coach: '<strong>Stap 4 — Proefdraaien.</strong> Test elke ruimte. Kijk in 3D hoe het water, gas en CV-water door de leidingen stroomt. Alles groen? Lever de woning op!',
+        tip: 'Een monteur levert pas op als alles getest is. Controleer ook of de afvoer vrij wegloopt en of alle radiatoren warm worden.' }
+    ];
+
+    const TESTS = [
+      { id: 'keuken', icon: '🚰', name: 'Keuken: kraan + vaatwasser', floor: 0,
+        flows: [['aanrecht', 'kw'], ['aanrecht', 'ww'], ['vaatwasser', 'kw'], ['aanrecht', 'afv'], ['vaatwasser', 'afv']],
+        log: s => ['Hoofdkraan open — leidingdruk 3,2 bar', 'Keukenkraan open: 9 l/min, druk zakt naar 2,8 bar ✓', `Warm water na 7 s: ${s.temp} °C aan de kraan ✓`, 'Vaatwasser vult: keerklep + beluchter werken ✓', `Afvoer loopt vrij weg (afschot ${s.slope} mm/m) ✓`] },
+      { id: 'toilet', icon: '🚽', name: 'Toilet: doorspoelen + fontein', floor: 0,
+        flows: [['hangtoilet', 'kw'], ['hangtoilet', 'afv'], ['fontein', 'kw'], ['fontein', 'afv']],
+        log: () => ['Inbouwreservoir vult in 40 s ✓', 'Doorspoelen: 6 liter via de toiletafvoer ✓', 'Fonteintje: koud water 5 l/min ✓', 'Standleiding ontspant via het dak: sifons blijven gevuld ✓'] },
+      { id: 'douche', icon: '🚿', name: 'Badkamer: douche 38 °C + wastafel', floor: 1, spray: true,
+        flows: [['douche', 'kw'], ['douche', 'ww'], ['douche', 'afv'], ['wastafel', 'kw'], ['wastafel', 'ww'], ['wastafel', 'afv']],
+        log: () => ['Thermostaatkraan op 38 °C', 'KW + WW mengen: 8 l/min ✓', 'Temperatuur stabiel 38 °C ± 0,5 ✓', 'Wastafel: KW + WW ok, afvoer vrij ✓', 'Douchegoot voert af zonder plassen ✓'] },
+      { id: 'cv', icon: '🔥', name: 'CV: ketel opstoken', floor: 1, heat: true,
+        flows: [['ketel', 'gas'], ['radiator', 'cva'], ['radiator', 'cvr']],
+        log: s => ['Gaskraan open, brander ontsteekt ✓', `CV-druk koud ${s.pressure.toFixed(1)} bar → warm ${(s.pressure + 0.3).toFixed(1)} bar ✓`, 'Aanvoer 70 °C / retour 50 °C ✓', 'Woonkamer + slaapkamers: radiatoren warm ✓', 'Rookgas- en condensafvoer ok ✓'] }
+    ];
+
+    /* ---------------- STATE ---------------- */
+    const S = {
+      step: 1, maxStep: 1, mistakes: 0, tipOpen: false,
+      selItem: null, placed: {}, connected: {}, selFix: null, form: null,
+      settings: { pressure: 0.8, temp: 50, slope: '0', vent: '' }, settingsOk: false,
+      tests: {}, running: null, finished: false, view: 'beide', feedback: null
+    };
+
+    /* ---------------- HELPERS ---------------- */
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 2200); }
+    const placedCount = item => Object.values(S.placed).filter(i => i === item).length;
+    const spotsWith = item => Object.keys(S.placed).filter(sid => S.placed[sid] === item);
+    const totalNeeded = SPOTS.length;
+    const fixturesInOrder = () => Object.keys(S.placed).sort((a, b) => CONN_ORDER.indexOf(S.placed[a]) - CONN_ORDER.indexOf(S.placed[b]) || a.localeCompare(b));
+    function typesFor(item) {
+      const sp = ITEMS[item].spec, t = [];
+      if (sp.kw) t.push('kw'); if (sp.ww) t.push('ww'); if (sp.cv) t.push('cva', 'cvr'); if (sp.gas) t.push('gas');
+      if (!sp.afv.includes('geen')) t.push('afv');
+      return t;
+    }
+    function floorY(f) { return f === 0 ? 0 : (S.view === 'beide' ? 2.8 + EXPLODE : 2.8); }
+    function progress() {
+      const p1 = Object.keys(S.placed).length / totalNeeded;
+      const p2 = Object.keys(S.connected).length / totalNeeded;
+      const p3 = S.settingsOk ? 1 : 0;
+      const p4 = Object.keys(S.tests).length / TESTS.length;
+      return Math.round((p1 + p2 + p3 + p4) * 25);
+    }
+    function scoreOf(m) { return { stars: m <= 2 ? 3 : m <= 5 ? 2 : 1, score: Math.max(50, 100 - 4 * m) }; }
+    function addMistake() { S.mistakes++; updateStats(); }
+
+    /* ---------------- 3D SCENE ---------------- */
+    let renderer, scene, camera, controls, raycaster, pointer;
+    const floorGroups = [], pipeGroup = new THREE.Group(), flowGroup = new THREE.Group();
+    const spotMarkers = {}, fixtureObjs = {}, hitTargets = [];
+    let flows = [], sprays = [], camGoal = null, heatStart = 0, webglOk = true;
+
+    function mat(color, o = {}) {
+      return new THREE.MeshStandardMaterial({ color, roughness: o.r ?? 0.65, metalness: o.m ?? 0.05, transparent: o.t != null, opacity: o.t ?? 1, emissive: o.e ?? 0x000000, emissiveIntensity: o.ei ?? 1, depthWrite: o.t == null || o.t > 0.6 });
+    }
+    function box(w, h, d, m, x, y, z) { const g = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); g.position.set(x, y, z); return g; }
+    function cyl(rt, rb, h, m, x, y, z, seg = 18) { const g = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), m); g.position.set(x, y, z); return g; }
+
+    function makeLabel(text, opts = {}) {
+      const c = document.createElement('canvas'); c.width = 512; c.height = 128;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = opts.bg || 'rgba(24,52,82,0.88)';
+      ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(8, 24, 496, 80, 40); else ctx.rect(8, 24, 496, 80); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.font = '600 42px Inter, Segoe UI, Arial, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(text, 256, 66);
+      const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true, sizeAttenuation: false }));
+      const w = (opts.w || 2.0) * 0.07; sp.scale.set(w, w / 4, 1); sp.renderOrder = 10;
+      return sp;
+    }
+
+    function buildFloor(f) {
+      const g = new THREE.Group();
+      const wallFar = mat(0xf7f4ee), wallNear = mat(0xdcd6cc), wallIn = mat(0xfbfaf7, { t: 0.92 });
+      Object.entries(ROOMS).filter(([, r]) => r.floor === f).forEach(([id, r]) => {
+        r.rects.forEach(([x0, x1, z0, z1]) => {
+          const p = box(x1 - x0, 0.12, z1 - z0, mat(r.color, { r: 0.85 }), (x0 + x1) / 2, -0.06, (z0 + z1) / 2);
+          g.add(p);
+        });
+        const [x0, x1, z0, z1] = r.rects[0];
+        const lbl = makeLabel(r.name, { w: id === 'meterkast' || id === 'installatie' ? 2.1 : 1.8 });
+        lbl.position.set((x0 + x1) / 2 + (id === 'toilet' || id === 'installatie' ? 0.1 : 0), 2.15, (z0 + z1) / 2 + (id === 'meterkast' || id === 'overloop' ? 0.6 : 0));
+        g.add(lbl);
+      });
+      // outer walls: far walls high, near walls low (dollhouse cut-away)
+      g.add(box(10.24, 2.6, 0.12, wallFar, 5, 1.3, -0.06));
+      g.add(box(0.12, 2.6, 8, wallFar, -0.06, 1.3, 4));
+      g.add(box(0.12, 0.35, 8.24, wallNear, 10.06, 0.175, 4));
+      g.add(box(10.12, 0.35, 0.12, wallNear, 5, 0.175, 8.06));
+      // interior walls
+      const iw = (x0, z0, x1, z1) => { const w = Math.abs(x1 - x0) || 0.08, d = Math.abs(z1 - z0) || 0.08; g.add(box(w, 1.0, d, wallIn, (x0 + x1) / 2, 0.5, (z0 + z1) / 2)); };
+      iw(4, 0, 4, 5.5); iw(4, 6.5, 4, 8); iw(0, 3.5, 2.0, 3.5); iw(2, 3.5, 2, 5.5); iw(0, 5.5, 2, 5.5);
+      if (f === 1) iw(4, 4, 10, 4);
+      // leidingschacht
+      const shaft = box(0.6, 2.75, 0.6, mat(0x9aa7b6, { t: 0.22 }), 2.3, 1.375, 3.8);
+      g.add(shaft);
+      const sl = makeLabel('Leidingschacht', { w: 1.5, bg: 'rgba(90,104,122,0.85)' }); sl.position.set(2.9, 1.25, 4.4); g.add(sl);
+      if (f === 0) {
+        // meterkast + gasmeter (statisch)
+        g.add(box(0.06, 2.2, 1.5, mat(0xc9a77c), 0.03, 1.1, 7.0));
+        g.add(box(0.22, 0.32, 0.3, mat(0xd9d4c4), 0.14, 1.1, 6.6));
+        g.add(box(0.05, 0.05, 0.05, mat(0xf5c400), 0.27, 1.0, 6.6));
+      }
+      return g;
+    }
+
+    function makeFixture(item) {
+      const g = new THREE.Group();
+      const white = mat(0xffffff, { r: 0.35 }), steel = mat(0xb9c2cc, { r: 0.3, m: 0.6 }), dark = mat(0x3b3f45, { r: 0.5 }), chrome = mat(0xdfe5ea, { r: 0.15, m: 0.9 });
+      if (item === 'watermeter') {
+        g.add(cyl(0.025, 0.025, 0.9, mat(0x1e6fd9), 0, 0.45, 0.1));
+        const body = cyl(0.08, 0.08, 0.1, mat(0x2a5d9f), 0, 0.5, 0.16); body.rotation.x = H; g.add(body);
+        const dial = cyl(0.06, 0.06, 0.01, white, 0, 0.5, 0.215); dial.rotation.x = H; g.add(dial);
+        g.add(box(0.14, 0.03, 0.03, mat(0xd62828), 0, 0.7, 0.14));
+      } else if (item === 'aanrecht') {
+        g.add(box(1.4, 0.86, 0.6, mat(0xf2efe9), 0, 0.43, 0.3));
+        g.add(box(1.44, 0.04, 0.63, dark, 0, 0.88, 0.31));
+        g.add(box(0.5, 0.03, 0.38, steel, -0.2, 0.9, 0.3));
+        g.add(cyl(0.015, 0.015, 0.25, chrome, -0.2, 1.02, 0.08));
+        g.add(box(0.02, 0.02, 0.2, chrome, -0.2, 1.14, 0.17));
+        for (let i = 0; i < 3; i++) g.add(box(0.44, 0.78, 0.01, mat(0xe6e0d6), -0.47 + i * 0.47, 0.43, 0.605));
+      } else if (item === 'vaatwasser') {
+        g.add(box(0.6, 0.84, 0.58, steel, 0, 0.42, 0.29));
+        g.add(box(0.62, 0.04, 0.6, dark, 0, 0.88, 0.3));
+        g.add(box(0.45, 0.03, 0.03, dark, 0, 0.74, 0.6));
+      } else if (item === 'hangtoilet') {
+        g.add(box(0.55, 1.15, 0.14, mat(0xe7ebef), 0, 0.575, 0.07));
+        g.add(box(0.24, 0.16, 0.01, chrome, 0, 0.98, 0.145));
+        const bowl = new THREE.Mesh(new THREE.SphereGeometry(0.2, 20, 14), white); bowl.scale.set(0.95, 0.55, 1.4); bowl.position.set(0, 0.38, 0.38); g.add(bowl);
+        g.add(box(0.38, 0.03, 0.5, white, 0, 0.44, 0.38));
+      } else if (item === 'fontein') {
+        g.add(box(0.4, 0.13, 0.25, white, 0, 0.82, 0.125));
+        g.add(cyl(0.012, 0.012, 0.16, chrome, 0, 0.95, 0.04));
+        g.add(cyl(0.02, 0.02, 0.35, mat(0xdfe5ea, { m: 0.8 }), 0, 0.6, 0.1));
+      } else if (item === 'douche') {
+        g.add(box(0.9, 0.06, 0.9, white, 0, 0.03, 0.45));
+        g.add(box(0.012, 1.95, 0.9, mat(0xbfe3f5, { t: 0.3, r: 0.05 }), 0.45, 1.0, 0.45));
+        g.add(cyl(0.012, 0.012, 1.1, chrome, -0.25, 1.5, 0.04));
+        const head = cyl(0.1, 0.1, 0.02, chrome, -0.25, 2.05, 0.2); g.add(head);
+        g.add(box(0.02, 0.02, 0.18, chrome, -0.25, 2.06, 0.1));
+        g.add(box(0.28, 0.07, 0.07, chrome, -0.25, 1.05, 0.05));
+      } else if (item === 'wastafel') {
+        g.add(box(0.6, 0.45, 0.45, mat(0x9b7a55), 0, 0.57, 0.23));
+        g.add(box(0.64, 0.12, 0.48, white, 0, 0.86, 0.24));
+        g.add(box(0.6, 0.7, 0.012, mat(0xcfe4ef, { r: 0.05, m: 0.7 }), 0, 1.55, 0.01));
+        g.add(cyl(0.012, 0.012, 0.16, chrome, 0, 0.99, 0.06));
+      } else if (item === 'ketel') {
+        g.add(box(0.45, 0.72, 0.32, white, 0, 1.46, 0.17));
+        const disp = box(0.16, 0.07, 0.006, new THREE.MeshStandardMaterial({ color: 0x0b2235, emissive: 0x2b7bd9, emissiveIntensity: 0.6 }), 0, 1.38, 0.333);
+        g.add(disp); g.userData.display = disp;
+        g.add(cyl(0.05, 0.05, 0.55, mat(0xb8bec6, { m: 0.5 }), 0, 2.08, 0.15));
+        [-0.15, -0.05, 0.05, 0.15].forEach((x, i) => g.add(cyl(0.012, 0.012, 0.12, mat([0x1e6fd9, 0xe0452b, 0xf5c400, 0xf08c00][i]), x, 1.04, 0.15)));
+      } else if (item === 'radiator') {
+        const rm = new THREE.MeshStandardMaterial({ color: 0xf4f4f2, roughness: 0.45, emissive: 0xff3b1f, emissiveIntensity: 0 });
+        for (let i = 0; i < 11; i++) g.add(box(0.07, 0.55, 0.09, rm, -0.5 + i * 0.1, 0.43, 0.1));
+        g.add(box(1.08, 0.03, 0.1, rm, 0, 0.72, 0.1));
+        g.userData.radMat = rm;
+      }
+      return g;
+    }
+
+    function spotWorldPos(sp, fwd = 0.5) {
+      return new THREE.Vector3(sp.x + Math.sin(sp.rot) * fwd, 0, sp.z + Math.cos(sp.rot) * fwd);
+    }
+
+    function initScene() {
+      const canvas = $('scene');
+      try {
+        renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+      } catch (e) {
+        webglOk = false;
+        const d = document.createElement('div'); d.className = 'webgl-fail';
+        d.innerHTML = '<div><strong>3D wordt niet ondersteund in deze browser.</strong><br>Je kunt de opdracht toch maken met de knoppen rechts.</div>';
+        $('viewport').appendChild(d);
+        return;
+      }
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0xe9eff6);
+      camera = new THREE.PerspectiveCamera(42, 1, 0.1, 200);
+      controls = new OrbitControls(camera, canvas);
+      controls.enableDamping = true; controls.dampingFactor = 0.08;
+      controls.maxPolarAngle = Math.PI * 0.49; controls.minDistance = 3; controls.maxDistance = 45;
+      controls.addEventListener('start', () => { camGoal = null; });
+
+      scene.add(new THREE.HemisphereLight(0xffffff, 0xb6bfcb, 1.6));
+      const sun = new THREE.DirectionalLight(0xffffff, 1.7); sun.position.set(9, 18, 12); scene.add(sun);
+      const fill = new THREE.DirectionalLight(0xffffff, 0.5); fill.position.set(-10, 6, -4); scene.add(fill);
+
+      const ground = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), mat(0xcfd8c6, { r: 1 }));
+      ground.rotation.x = -H; ground.position.y = -0.13; scene.add(ground);
+
+      for (let f = 0; f < 2; f++) { floorGroups[f] = buildFloor(f); scene.add(floorGroups[f]); }
+
+      const ringGeo = new THREE.TorusGeometry(0.26, 0.035, 8, 36);
+      const hitGeo = new THREE.CylinderGeometry(0.5, 0.5, 0.9, 12);
+      SPOTS.forEach(sp => {
+        const p = spotWorldPos(sp, 0.5);
+        const ring = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: 0x18b26b, transparent: true, opacity: 0.9 }));
+        ring.rotation.x = -H; ring.position.set(p.x, 0.04, p.z);
+        const hit = new THREE.Mesh(hitGeo, new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
+        hit.position.set(p.x, 0.45, p.z); hit.userData.spotId = sp.id;
+        const tag = makeLabel(sp.id, { w: 0.7, bg: 'rgba(20,121,75,0.9)' }); tag.position.set(p.x, 0.55, p.z);
+        floorGroups[sp.floor].add(ring, hit, tag);
+        spotMarkers[sp.id] = { ring, hit, tag };
+        hitTargets.push(hit);
+      });
+
+      scene.add(pipeGroup, flowGroup);
+      raycaster = new THREE.Raycaster(); pointer = new THREE.Vector2();
+
+      let down = null;
+      canvas.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY }; });
+      canvas.addEventListener('pointerup', e => {
+        if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6) { down = null; return; }
+        down = null;
+        const r = canvas.getBoundingClientRect();
+        pointer.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+        raycaster.setFromCamera(pointer, camera);
+        const targets = hitTargets.filter(h => floorGroups[SPOT[h.userData.spotId].floor].visible);
+        const hit = raycaster.intersectObjects(targets, false)[0];
+        if (hit) onSpotClick(hit.object.userData.spotId);
+      });
+      canvas.addEventListener('pointermove', e => {
+        const r = canvas.getBoundingClientRect();
+        pointer.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+        raycaster.setFromCamera(pointer, camera);
+        const targets = hitTargets.filter(h => floorGroups[SPOT[h.userData.spotId].floor].visible);
+        canvas.style.cursor = raycaster.intersectObjects(targets, false).length ? 'pointer' : 'grab';
+      });
+
+      new ResizeObserver(resize).observe($('viewport'));
+      resize();
+      applyView(true);
+      renderer.setAnimationLoop(animate);
+    }
+
+    function resize() {
+      if (!renderer) return;
+      const vp = $('viewport'); const w = vp.clientWidth, h = vp.clientHeight;
+      renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+    }
+
+    function camPreset() {
+      if (S.view === 'bg') return { pos: [13.5, 10, 15.5], target: [4.6, 0.6, 4] };
+      if (S.view === 'verd') return { pos: [13.5, 12.8, 15.5], target: [4.6, 3.4, 4] };
+      return { pos: [17.5, 12.5, 20], target: [4.6, 2.9, 4] };
+    }
+    function goCam(pos, target, instant) {
+      if (!camera) return;
+      if (instant) { camera.position.set(...pos); controls.target.set(...target); controls.update(); camGoal = null; return; }
+      camGoal = { pos: new THREE.Vector3(...pos), target: new THREE.Vector3(...target) };
+    }
+    function focusSpot(sid) {
+      if (!camera) return;
+      const sp = SPOT[sid]; const p = spotWorldPos(sp, 0.4); const y = floorY(sp.floor) + 0.8;
+      if (S.view !== 'beide' && ((S.view === 'bg') !== (sp.floor === 0))) setView(sp.floor === 0 ? 'bg' : 'verd');
+      goCam([p.x + 4.5, y + 4.2, p.z + 5.5], [p.x, y, p.z]);
+    }
+
+    function setView(v) {
+      S.view = v;
+      document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === v));
+      applyView(false);
+    }
+    function applyView(instant) {
+      if (!scene) return;
+      floorGroups[0].visible = S.view !== 'verd';
+      floorGroups[1].visible = S.view !== 'bg';
+      floorGroups[1].position.y = floorY(1);
+      rebuildPipes();
+      clearFlows();
+      const c = camPreset(); goCam(c.pos, c.target, instant);
+    }
+
+    function placeFixtureObj(sid) {
+      if (!scene) return;
+      const sp = SPOT[sid], item = S.placed[sid];
+      const obj = makeFixture(item);
+      obj.position.set(sp.x, 0, sp.z); obj.rotation.y = sp.rot;
+      floorGroups[sp.floor].add(obj);
+      fixtureObjs[sid] = obj;
+    }
+
+    /* ---- pipes ---- */
+    const pipeMats = {};
+    function pipeMat(t) { return pipeMats[t] || (pipeMats[t] = new THREE.MeshStandardMaterial({ color: COLORS[t], roughness: 0.4, metalness: 0.25 })); }
+    function segment(a, b, r, m, grp) {
+      const len = a.distanceTo(b); if (len < 0.001) return;
+      const c = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 10), m);
+      c.position.copy(a).add(b).multiplyScalar(0.5);
+      c.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize());
+      grp.add(c);
+      const j = new THREE.Mesh(new THREE.SphereGeometry(r * 1.15, 10, 8), m); j.position.copy(b); grp.add(j);
+    }
+    function polyline(pts, r, m, grp) { for (let i = 0; i < pts.length - 1; i++) segment(pts[i], pts[i + 1], r, m, grp); }
+    function yRun(f, t) { const y0 = floorY(f); return t === 'afv' ? y0 + 0.07 : y0 + 0.14 + TYPES.indexOf(t) * 0.035; }
+    // route from fixture connection to the riser in the shaft (same floor)
+    function route(sp, item, t) {
+      const i = TYPES.indexOf(t), off = (i - 2.5) * 0.075, r = sp.rot;
+      const tx = Math.cos(r), tz = -Math.sin(r), nx = Math.sin(r), nz = Math.cos(r);
+      const fx = sp.x + tx * off + nx * 0.07, fz = sp.z + tz * off + nz * 0.07;
+      const y0 = floorY(sp.floor);
+      const yc = y0 + (t === 'afv' ? ITEMS[item].dy : ITEMS[item].cy);
+      const yr = yRun(sp.floor, t); const [rx, rz] = RISER[t];
+      const V = (x, y, z) => new THREE.Vector3(x, y, z);
+      return [V(fx, yc, fz), V(fx, yr, fz), V(fx, yr, rz), V(rx, yr, rz)];
+    }
+    function riserPt(t, f) { const [rx, rz] = RISER[t]; return new THREE.Vector3(rx, yRun(f, t), rz); }
+
+    function rebuildPipes() {
+      if (!scene) return;
+      pipeGroup.children.slice().forEach(c => { pipeGroup.remove(c); c.geometry && c.geometry.dispose(); });
+      const floorsUsed = {}; TYPES.forEach(t => floorsUsed[t] = new Set());
+      const visibleFloor = f => floorGroups[f].visible;
+      Object.keys(S.connected).forEach(sid => {
+        const sp = SPOT[sid], item = S.placed[sid];
+        typesFor(item).forEach(t => {
+          floorsUsed[t].add(sp.floor);
+          if (visibleFloor(sp.floor)) polyline(route(sp, item, t), t === 'afv' ? 0.045 : 0.022, pipeMat(t), pipeGroup);
+        });
+        if (item === 'ketel') {
+          floorsUsed.gas.add(0);
+          if (visibleFloor(0)) polyline(route(GAS_SPOT, 'ketel', 'gas').map((v, k) => k === 0 ? v.setY(1.0) : v), 0.022, pipeMat('gas'), pipeGroup);
+        }
+      });
+      // risers in the shaft
+      TYPES.forEach(t => {
+        const fl = floorsUsed[t]; if (!fl.size) return;
+        if (t === 'afv') {
+          const top = S.settingsOk ? floorY(1) + 3.4 : yRun(Math.max(...fl), t);
+          polyline([new THREE.Vector3(RISER.afv[0], -0.7, RISER.afv[1]), new THREE.Vector3(RISER.afv[0], top, RISER.afv[1])], 0.055, pipeMat('afv'), pipeGroup);
+          if (S.settingsOk) {
+            const cap = cyl(0.09, 0.07, 0.12, pipeMat('afv'), RISER.afv[0], top + 0.06, RISER.afv[1]); pipeGroup.add(cap);
+          }
+          return;
+        }
+        if (fl.size > 1) polyline([riserPt(t, 0), riserPt(t, 1)], 0.022, pipeMat(t), pipeGroup);
+      });
+      if (S.settingsOk) {
+        const l = makeLabel('Ontspanning door dak', { w: 1.9, bg: 'rgba(90,104,122,0.9)' });
+        l.position.set(RISER.afv[0] + 0.2, floorY(1) + 3.75, RISER.afv[1]); pipeGroup.add(l);
+      }
+    }
+
+    /* ---- flows (animation during tests) ---- */
+    function clearFlows() {
+      flowGroup.children.slice().forEach(c => { flowGroup.remove(c); c.geometry && c.geometry.dispose(); });
+      flows = []; sprays = [];
+    }
+    function fullPath(sid, t) {
+      const sp = SPOT[sid], item = S.placed[sid];
+      const target = route(sp, item, t).reverse(); // riser -> fixture
+      if (t === 'afv') return route(sp, item, t).concat([new THREE.Vector3(RISER.afv[0], -0.7, RISER.afv[1])]);
+      let src;
+      if (t === 'kw') { const m = spotsWith('watermeter')[0]; src = route(SPOT[m], 'watermeter', 'kw'); }
+      else if (t === 'gas') src = route(GAS_SPOT, 'ketel', 'gas').map((v, k) => k === 0 ? v.setY(1.0) : v);
+      else { const k = spotsWith('ketel')[0]; src = route(SPOT[k], 'ketel', t === 'cvr' ? 'cvr' : t); }
+      const srcFloor = t === 'kw' || t === 'gas' ? 0 : 1;
+      let pts = src.concat([riserPt(t, srcFloor), riserPt(t, sp.floor)], target);
+      if (t === 'cvr') pts = pts.reverse(); // retour stroomt terug naar de ketel
+      return pts;
+    }
+    function addFlow(pts, color) {
+      const lens = [0]; for (let i = 1; i < pts.length; i++) lens.push(lens[i - 1] + pts[i].distanceTo(pts[i - 1]));
+      const total = lens[lens.length - 1]; if (total < 0.01) return;
+      const n = Math.max(3, Math.ceil(total / 0.55));
+      const m = new THREE.MeshBasicMaterial({ color });
+      const geo = new THREE.SphereGeometry(0.05, 8, 6);
+      const balls = []; for (let i = 0; i < n; i++) { const b = new THREE.Mesh(geo, m); flowGroup.add(b); balls.push(b); }
+      flows.push({ pts, lens, total, balls, speed: 1.6 });
+    }
+    function pointAt(f, s) {
+      const { pts, lens } = f; let i = 1; while (i < lens.length - 1 && lens[i] < s) i++;
+      const a = pts[i - 1], b = pts[i]; const seg = lens[i] - lens[i - 1] || 1;
+      return a.clone().lerp(b, Math.min(1, Math.max(0, (s - lens[i - 1]) / seg)));
+    }
+    function startTestVisuals(test) {
+      clearFlows();
+      if (!scene) return;
+      if (test.heat && S.view !== 'beide') setView('beide');
+      if (S.view === 'bg' && test.floor === 1) setView('beide');
+      if (S.view === 'verd' && test.floor === 0) setView('beide');
+      test.flows.forEach(([item, t]) => spotsWith(item).forEach(sid => addFlow(fullPath(sid, t), COLORS[t])));
+      if (test.spray) {
+        const sid = spotsWith('douche')[0]; const sp = SPOT[sid];
+        const hx = sp.x + Math.cos(sp.rot) * -0.25 + Math.sin(sp.rot) * 0.2, hz = sp.z - Math.sin(sp.rot) * -0.25 + Math.cos(sp.rot) * 0.2;
+        const m = new THREE.MeshBasicMaterial({ color: 0x6fb7ff, transparent: true, opacity: 0.8 });
+        const geo = new THREE.SphereGeometry(0.025, 6, 5);
+        for (let i = 0; i < 40; i++) { const d = new THREE.Mesh(geo, m); flowGroup.add(d); sprays.push({ d, x: hx + (Math.random() - 0.5) * 0.18, z: hz + (Math.random() - 0.5) * 0.18, ph: Math.random(), y0: floorY(sp.floor) }); }
+      }
+      if (test.heat) heatStart = performance.now();
+      const ks = spotsWith('ketel')[0];
+      if (ks && fixtureObjs[ks] && test.heat) fixtureObjs[ks].userData.display.material.emissive.setHex(0xff7a1a);
+      if (test.heat) { const c = camPreset(); goCam(c.pos, c.target); }
+      else { const sid0 = spotsWith(test.flows[0][0])[0]; if (sid0) focusSpot(sid0); }
+    }
+
+    function animate(time) {
+      const t = time / 1000;
+      // pulse spot rings
+      SPOTS.forEach(sp => {
+        const m = spotMarkers[sp.id]; if (!m) return;
+        const s = 1 + Math.sin(t * 3 + sp.x) * 0.08; m.ring.scale.set(s, s, s);
+      });
+      flows.forEach(f => f.balls.forEach((b, i) => {
+        const s = ((t * f.speed) + i * (f.total / f.balls.length)) % f.total;
+        b.position.copy(pointAt(f, s));
+      }));
+      sprays.forEach(p => { const k = (t * 1.6 + p.ph) % 1; p.d.position.set(p.x, p.y0 + 2.0 - k * 1.95, p.z); });
+      if (heatStart) {
+        const k = Math.min(1, (performance.now() - heatStart) / 4500);
+        spotsWith('radiator').forEach(sid => { const o = fixtureObjs[sid]; if (o) o.userData.radMat.emissiveIntensity = 0.55 * k; });
+      }
+      if (camGoal) {
+        camera.position.lerp(camGoal.pos, 0.08); controls.target.lerp(camGoal.target, 0.08);
+        if (camera.position.distanceTo(camGoal.pos) < 0.03) camGoal = null;
+      }
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    function updateMarkers() {
+      SPOTS.forEach(sp => {
+        const m = spotMarkers[sp.id]; if (!m) return;
+        const filled = !!S.placed[sp.id];
+        let show = false, color = 0x18b26b;
+        if (S.step === 1) { show = !filled; color = S.selItem ? 0x18b26b : 0x7fb89d; }
+        else if (S.step === 2) { show = filled && S.selFix === sp.id; color = 0x1463a8; }
+        m.ring.visible = show; m.tag.visible = show && S.step === 1;
+        m.ring.material.color.setHex(color);
+      });
+    }
+
+    /* ---------------- INTERACTION ---------------- */
+    function onSpotClick(sid) {
+      if (S.step === 1) placeAt(sid);
+      else if (S.step === 2 && S.placed[sid]) selectFixture(sid);
+    }
+
+    function placeAt(sid) {
+      if (S.placed[sid]) { toast('Deze plek is al ingericht.'); return; }
+      if (!S.selItem) { toast('Kies eerst rechts een toestel.'); return; }
+      const item = S.selItem, it = ITEMS[item], sp = SPOT[sid], room = ROOMS[sp.room];
+      const need = room.req.filter(i => i === item).length;
+      const have = Object.keys(S.placed).filter(s => SPOT[s].room === sp.room && S.placed[s] === item).length;
+      if (it.distractor || need <= have) {
+        addMistake();
+        S.feedback = { type: 'err', html: it.distractor ? `<strong>${esc(it.name)}:</strong> ${esc(it.place)}` : `<strong>${esc(it.name)} hoort niet in de ${esc(room.name.toLowerCase())}.</strong><br>${esc(it.place)}` };
+        if (it.distractor) { S.removedBoiler = true; S.selItem = null; }
+        renderPanel(); return;
+      }
+      S.placed[sid] = item; placeFixtureObj(sid);
+      S.feedback = { type: 'ok', html: `✓ ${esc(it.name)} geplaatst in de ${esc(room.name.toLowerCase())}.` };
+      if (placedCount(item) >= it.count) S.selItem = null;
+      if (Object.keys(S.placed).length === totalNeeded) {
+        S.maxStep = Math.max(S.maxStep, 2);
+        S.feedback = { type: 'ok', html: '<strong>Alles staat op zijn plek!</strong> Ga door naar stap 2: aansluiten.' };
+      }
+      renderAll();
+    }
+
+    function selectFixture(sid) {
+      S.selFix = sid; S.feedback = null;
+      S.form = { kw: false, ww: false, cv: false, gas: false, afv: 'geen', bev: 'geen' };
+      focusSpot(sid); renderAll();
+    }
+
+    function checkConnection() {
+      const sid = S.selFix, item = S.placed[sid], it = ITEMS[item], sp = it.spec, f = S.form, errs = [];
+      ['kw', 'ww', 'cv', 'gas'].forEach(k => {
+        if (!!f[k] === !!sp[k]) return;
+        if (sp[k]) errs.push(it[k + 'Miss'] || `${it.name} mist ${MEDIA[k]}.`);
+        else errs.push(it[k + 'Extra'] || (k === 'gas' ? 'Gas hoort in deze woning alleen bij de HR-ketel.' : k === 'cv' ? 'CV-leidingen horen alleen bij de ketel en de radiatoren.' : `${it.name} heeft geen ${MEDIA[k]} nodig.`));
+      });
+      if (!sp.afv.includes(f.afv)) errs.push('Afvoer: ' + it.afvTip);
+      if (f.bev !== sp.bev) errs.push('Beveiliging: ' + it.bevTip);
+      if (errs.length) {
+        addMistake();
+        S.feedback = { type: 'err', html: `<strong>Nog niet goed:</strong><ul>${errs.map(e => `<li>${esc(e)}</li>`).join('')}</ul>` };
+      } else {
+        S.connected[sid] = true; rebuildPipes();
+        const next = fixturesInOrder().find(s => !S.connected[s]);
+        S.feedback = { type: 'ok', html: `✓ <strong>${esc(it.name)}</strong> is goed aangesloten.${next ? '' : '<br><strong>Alle toestellen zijn aangesloten!</strong> Door naar stap 3.'}` };
+        if (next) { S.selFix = next; S.form = { kw: false, ww: false, cv: false, gas: false, afv: 'geen', bev: 'geen' }; focusSpot(next); }
+        else { S.selFix = null; S.maxStep = Math.max(S.maxStep, 3); }
+      }
+      renderAll();
+    }
+
+    function checkSettings() {
+      const s = S.settings, errs = [];
+      if (s.pressure < 1.5) errs.push('CV-druk te laag. Een koude, gesloten CV-installatie vul je tot 1,5–2,0 bar. Bij te weinig druk komt er lucht in en slaat de ketel af.');
+      if (s.pressure > 2.0) errs.push('CV-druk te hoog. Als het water warm wordt stijgt de druk; boven 3 bar gaat het overstortventiel open. Kies 1,5–2,0 bar.');
+      if (s.temp < 60) errs.push('Tapwater te koud ingesteld: legionella groeit tussen 25 en 50 °C. Stel minimaal 60 °C in.');
+      if (s.temp > 65) errs.push('Tapwater te heet: kans op verbranding en kalkafzetting. Kies 60–65 °C.');
+      if (['0', '2'].includes(s.slope)) errs.push('Te weinig afschot: vaste delen blijven liggen en de leiding verstopt. Gebruik 5–20 mm/m.');
+      if (s.slope === '50') errs.push('Te veel afschot: het water loopt weg en laat de vaste delen achter. Gebruik 5–20 mm/m.');
+      if (s.vent !== 'dak') errs.push(s.vent === 'dop' ? 'Een afgedopte standleiding geeft onderdruk bij het doorspoelen: sifons worden leeggezogen en het gaat stinken.' : s.vent === 'beluchter' ? 'Alleen een beluchter is niet genoeg: de hoofdstandleiding moet via het dak ontspannen (ontluchten), anders werkt hij niet goed bij overdruk.' : 'Kies hoe de standleiding aan de bovenkant wordt afgewerkt.');
+      if (errs.length) { addMistake(); S.feedback = { type: 'err', html: `<strong>Nog niet goed:</strong><ul>${errs.map(e => `<li>${esc(e)}</li>`).join('')}</ul>` }; }
+      else { S.settingsOk = true; S.maxStep = Math.max(S.maxStep, 4); rebuildPipes(); S.feedback = { type: 'ok', html: '✓ <strong>Installatie is goed ingeregeld.</strong> De standleiding is doorgetrokken door het dak. Door naar proefdraaien!' }; }
+      renderAll();
+    }
+
+    function runTest(id) {
+      if (S.running) return;
+      const test = TESTS.find(x => x.id === id);
+      S.running = id; S.log = []; S.feedback = null; renderPanel();
+      startTestVisuals(test);
+      const lines = test.log(S.settings);
+      lines.forEach((l, i) => setTimeout(() => {
+        S.log.push(l); const el = $('telemetry'); if (el) el.textContent = S.log.join('\n');
+        if (i === lines.length - 1) {
+          S.tests[id] = true; S.running = null;
+          if (Object.keys(S.tests).length === TESTS.length) S.feedback = { type: 'ok', html: '<strong>Alle tests geslaagd!</strong> Je kunt de woning opleveren.' };
+          renderAll(); const el2 = $('telemetry'); if (el2) el2.textContent = S.log.join('\n');
+        }
+      }, 800 * (i + 1)));
+    }
+
+    function deliver() {
+      S.finished = true;
+      const { stars, score } = scoreOf(S.mistakes);
+      let d = {}; try { d = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; } catch (e) { d = {}; }
+      d.completed = d.completed || {};
+      const prev = d.completed.wb07;
+      if (!prev || score >= (prev.score || 0)) d.completed.wb07 = { stars, score, mistakes: S.mistakes, completedAt: new Date().toISOString() };
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(d)); } catch (e) { /* opslag niet beschikbaar */ }
+      try { window.parent.postMessage({ type: 'MONTEURPRO_PROGRESS', job: 'wb07', stars, score }, '*'); } catch (e) { /* geen parent */ }
+      renderAll();
+    }
+
+    function restart() {
+      if (!confirm('Weet je zeker dat je opnieuw wilt beginnen?')) return;
+      Object.values(fixtureObjs).forEach(o => o.parent && o.parent.remove(o));
+      Object.keys(fixtureObjs).forEach(k => delete fixtureObjs[k]);
+      Object.assign(S, { step: 1, maxStep: 1, mistakes: 0, selItem: null, placed: {}, connected: {}, selFix: null, form: null,
+        settings: { pressure: 0.8, temp: 50, slope: '0', vent: '' }, settingsOk: false, tests: {}, running: null, finished: false, feedback: null, removedBoiler: false });
+      heatStart = 0; clearFlows(); rebuildPipes(); renderAll();
+    }
+
+    function goStep(n) {
+      if (n > S.maxStep || S.running) return;
+      S.step = n; S.feedback = null; S.tipOpen = false;
+      if (n === 2 && !S.selFix) { const next = fixturesInOrder().find(s => !S.connected[s]); if (next) selectFixture(next); }
+      if (n !== 4) { clearFlows(); heatStart = 0; spotsWith('radiator').forEach(sid => { const o = fixtureObjs[sid]; if (o) o.userData.radMat.emissiveIntensity = 0; }); }
+      renderAll();
+    }
+
+    /* ---------------- RENDER ---------------- */
+    function updateStats() {
+      $('statStep').textContent = `${S.step}/4`;
+      $('statMistakes').textContent = S.mistakes;
+      $('statProgress').textContent = progress() + '%';
+    }
+    function renderStepper() {
+      $('stepper').innerHTML = STEPS.map((s, i) => {
+        const n = i + 1, done = n < S.maxStep || (n === 4 && S.finished);
+        return `<button type="button" class="step ${S.step === n ? 'active' : ''} ${done ? 'done' : ''}" data-step="${n}" ${n > S.maxStep ? 'disabled' : ''}><span class="num">${done ? '✓' : n}</span>${s.title}</button>`;
+      }).join('');
+      $('coachText').innerHTML = STEPS[S.step - 1].coach;
+      $('coachTip').innerHTML = S.tipOpen ? '💡 ' + STEPS[S.step - 1].tip : '';
+    }
+    const fb = () => S.feedback ? `<div class="feedback ${S.feedback.type}">${S.feedback.html}</div>` : '';
+    const nextBtn = n => S.maxStep > n ? `<div class="actions"><button class="btn btn-primary" type="button" data-go="${n + 1}">Volgende stap: ${STEPS[n].title} →</button></div>` : '';
+
+    function panelStep1() {
+      const pal = Object.entries(ITEMS).filter(([id]) => !(id === 'boiler' && S.removedBoiler)).map(([id, it]) => {
+        const left = it.count - placedCount(id);
+        return `<button type="button" class="pal ${S.selItem === id ? 'sel' : ''}" data-item="${id}" ${left <= 0 ? 'disabled' : ''}><span>${it.icon}</span>${esc(it.name)}<span class="cnt">${left}×</span></button>`;
+      }).join('');
+      const rooms = Object.entries(ROOMS).filter(([, r]) => r.req.length).map(([rid, r]) => {
+        const spots = SPOTS.filter(s => s.room === rid).map(s => {
+          const it = S.placed[s.id];
+          return `<button type="button" class="spot-btn ${it ? 'filled' : ''}" data-spot="${s.id}">${it ? ITEMS[it].icon + ' ' + esc(ITEMS[it].name) : s.id + ' — leeg'}</button>`;
+        }).join('');
+        return `<div class="room-row"><span class="rn">${esc(r.name)} <small style="color:var(--ink-light)">(${r.floor ? 'verd.' : 'b.g.'})</small></span>${spots}</div>`;
+      }).join('');
+      const n = Object.keys(S.placed).length;
+      return `<h2>Stap 1 — Woning inrichten</h2>
+        <div class="werkbon"><strong>📋 Werkbon WB-07 — Nieuwbouw tussenwoning</strong>
+          <ul>
+            <li>Keuken: spoelen en afwassen met een machine</li>
+            <li>Toilet op de begane grond, met handen wassen</li>
+            <li>Badkamer boven: douchen en tanden poetsen</li>
+            <li>Verwarming + warm water met één toestel (gas)</li>
+            <li>Woonkamer en beide slaapkamers verwarmd</li>
+            <li>Drinkwateraansluiting in de meterkast</li>
+          </ul></div>
+        <div class="progressbar"><div style="width:${n / totalNeeded * 100}%"></div></div>
+        <small>${n} van ${totalNeeded} plekken ingericht</small>
+        <h3>1. Kies een toestel</h3><div class="palette">${pal}</div>
+        <h3>2. Klik op een plek (3D of hieronder)</h3><div class="rooms">${rooms}</div>
+        ${fb()}${nextBtn(1)}`;
+    }
+
+    function panelStep2() {
+      const list = fixturesInOrder().map(sid => {
+        const it = ITEMS[S.placed[sid]], done = S.connected[sid];
+        return `<button type="button" class="fix ${done ? 'done' : ''} ${S.selFix === sid ? 'sel' : ''}" data-fix="${sid}">${it.icon} ${esc(it.name)} <small style="color:var(--ink-light)">${ROOMS[SPOT[sid].room].name}</small><span class="st">${done ? '✓ aangesloten' : 'open'}</span></button>`;
+      }).join('');
+      let form = '';
+      if (S.selFix && !S.connected[S.selFix]) {
+        const it = ITEMS[S.placed[S.selFix]], f = S.form;
+        const chk = (k, label, color) => `<label class="chk"><input type="checkbox" data-f="${k}" ${f[k] ? 'checked' : ''}><i style="background:${color}"></i>${label}</label>`;
+        form = `<div class="connform"><strong>${it.icon} ${esc(it.name)}</strong> — ${ROOMS[SPOT[S.selFix].room].name}
+          <div class="field">Leidingen<div class="chks">
+            ${chk('kw', 'Koud water', '#1e6fd9')}${chk('ww', 'Warm water', '#e0452b')}
+            ${chk('cv', 'CV aanvoer + retour', 'linear-gradient(90deg,#f08c00 50%,#7a4cc2 50%)')}${chk('gas', 'Gas', '#f5c400')}
+          </div></div>
+          <label class="field">Afvoer<select data-f="afv">${AFV_OPTS.map(([v, l]) => `<option value="${v}" ${f.afv === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+          <label class="field">Beveiliging<select data-f="bev">${BEV_OPTS.map(([v, l]) => `<option value="${v}" ${f.bev === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+          <div class="actions"><button class="btn btn-primary" type="button" id="btnConn">Aansluiting controleren</button></div></div>`;
+      }
+      const n = Object.keys(S.connected).length;
+      return `<h2>Stap 2 — Alles aansluiten</h2>
+        <div class="progressbar"><div style="width:${n / totalNeeded * 100}%"></div></div>
+        <small>${n} van ${totalNeeded} toestellen aangesloten — kies een toestel in de lijst of klik het aan in 3D</small>
+        <h3>Toestellen</h3><div class="fixlist">${list}</div>${form}${fb()}${nextBtn(2)}`;
+    }
+
+    function panelStep3() {
+      const s = S.settings, dis = S.settingsOk ? 'disabled' : '';
+      const opt = (v, l, cur) => `<option value="${v}" ${cur === v ? 'selected' : ''}>${l}</option>`;
+      return `<h2>Stap 3 — Inregelen & veiligheid</h2>
+        <label class="field">CV-waterdruk (koude installatie) <span class="val" id="vP">${s.pressure.toFixed(1)} bar</span>
+          <input type="range" min="0.5" max="3" step="0.1" value="${s.pressure}" data-s="pressure" ${dis}><small>Manometer bij de ketel</small></label>
+        <label class="field">Warmwatertemperatuur combiketel <span class="val" id="vT">${s.temp} °C</span>
+          <input type="range" min="40" max="80" step="1" value="${s.temp}" data-s="temp" ${dis}><small>Instelling op het display van de ketel</small></label>
+        <label class="field">Afschot horizontale afvoerleidingen
+          <select data-s="slope" ${dis}>${[['0', '0 mm/m (waterpas)'], ['2', '2 mm/m'], ['5', '5 mm/m'], ['10', '10 mm/m'], ['20', '20 mm/m'], ['50', '50 mm/m']].map(([v, l]) => opt(v, l, s.slope)).join('')}</select></label>
+        <label class="field">Bovenkant standleiding (afvoer)
+          <select data-s="vent" ${dis}>${opt('', '— kies —', s.vent)}${opt('dop', 'Afdoppen op zolder', s.vent)}${opt('beluchter', 'Alleen een beluchter in de badkamer', s.vent)}${opt('dak', 'Doortrekken door het dak (ontspanning)', s.vent)}</select></label>
+        ${S.settingsOk ? '' : '<div class="actions"><button class="btn btn-primary" type="button" id="btnSettings">Instellingen controleren</button></div>'}
+        ${fb()}${nextBtn(3)}`;
+    }
+
+    function panelStep4() {
+      if (S.finished) {
+        const { stars, score } = scoreOf(S.mistakes);
+        return `<div class="result"><div style="font-size:40px">🏠✅</div><h2>Woning opgeleverd!</h2>
+          <div class="stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
+          <div class="big">${score} punten</div><p>${S.mistakes} ${S.mistakes === 1 ? 'fout' : 'fouten'} gemaakt tijdens de eindproef.</p>
+          <p style="color:var(--ink-muted);font-size:13px">Je resultaat is opgeslagen bij je werkbonnen (WB-07) en komt mee op je certificaat.</p>
+          <div class="actions" style="justify-content:center"><a class="btn btn-primary" href="index.html">← Terug naar werkbonnen</a><button class="btn" type="button" id="btnAgain">Nog een keer</button></div></div>`;
+      }
+      const tests = TESTS.map(t => `<button type="button" class="test-btn ${S.tests[t.id] ? 'done' : ''}" data-test="${t.id}" ${S.running ? 'disabled' : ''}><span>${t.icon}</span>${esc(t.name)}<span class="st">${S.tests[t.id] ? '✓ geslaagd' : S.running === t.id ? 'bezig…' : 'testen'}</span></button>`).join('');
+      const all = Object.keys(S.tests).length === TESTS.length;
+      return `<h2>Stap 4 — Proefdraaien & opleveren</h2>
+        <small>Start elke test en kijk in 3D mee hoe de installatie werkt.</small>
+        <h3>Tests</h3><div class="tests">${tests}</div>
+        <div class="telemetry" id="telemetry">${S.log && S.log.length ? esc(S.log.join('\n')) : 'Meetgegevens verschijnen hier…'}</div>
+        ${fb()}
+        <div class="actions"><button class="btn btn-ok" type="button" id="btnDeliver" ${all && !S.running ? '' : 'disabled'}>🏁 Woning opleveren</button></div>`;
+    }
+
+    function renderPanel() {
+      const p = $('panel');
+      p.innerHTML = [panelStep1, panelStep2, panelStep3, panelStep4][S.step - 1]();
+      updateStats(); updateMarkers();
+    }
+    function renderAll() { renderStepper(); renderPanel(); }
+
+    /* ---------------- EVENTS ---------------- */
+    $('panel').addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b || b.disabled) return;
+      if (b.dataset.item) { S.selItem = S.selItem === b.dataset.item ? null : b.dataset.item; S.feedback = null; renderPanel(); }
+      else if (b.dataset.spot) { if (S.placed[b.dataset.spot]) focusSpot(b.dataset.spot); else { focusSpot(b.dataset.spot); placeAt(b.dataset.spot); } }
+      else if (b.dataset.fix) selectFixture(b.dataset.fix);
+      else if (b.dataset.go) goStep(+b.dataset.go);
+      else if (b.dataset.test) runTest(b.dataset.test);
+      else if (b.id === 'btnConn') checkConnection();
+      else if (b.id === 'btnSettings') checkSettings();
+      else if (b.id === 'btnDeliver') deliver();
+      else if (b.id === 'btnAgain') restart();
+    });
+    $('panel').addEventListener('change', e => {
+      const el = e.target;
+      if (el.dataset.f) { S.form[el.dataset.f] = el.type === 'checkbox' ? el.checked : el.value; }
+      if (el.dataset.s && el.tagName === 'SELECT') S.settings[el.dataset.s] = el.value;
+    });
+    $('panel').addEventListener('input', e => {
+      const el = e.target; if (!el.dataset.s || el.type !== 'range') return;
+      const v = parseFloat(el.value); S.settings[el.dataset.s] = v;
+      if (el.dataset.s === 'pressure') $('vP').textContent = v.toFixed(1) + ' bar'; else $('vT').textContent = v + ' °C';
+    });
+    $('stepper').addEventListener('click', e => { const b = e.target.closest('[data-step]'); if (b && !b.disabled) goStep(+b.dataset.step); });
+    $('btnTip').addEventListener('click', () => { S.tipOpen = !S.tipOpen; renderStepper(); });
+    $('btnRestart').addEventListener('click', restart);
+    document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
+    $('btnCam').addEventListener('click', () => { const c = camPreset(); goCam(c.pos, c.target); });
+
+    initScene();
+    renderAll();
+    window.__eindgame = { S, ITEMS, SPOTS, placeAt, selectFixture, checkConnection, checkSettings, runTest, deliver, goStep, setView };
+  </script>
+</body>
+</html>
